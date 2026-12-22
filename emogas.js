@@ -153,7 +153,7 @@ function analizza(input) {
 
 /* ---------- 2. Fonti ---------- */
 
-//[chiave, gruppo, testo, indirizzo]. Il numero mostrato nella pagina è la posizione nell'elenco.
+//[chiave, gruppo, testo, indirizzo, dove]. "dove" c'è solo per le fonti riscontrate sul testo completo: pagine e raccomandazioni. Il numero mostrato nella pagina è la posizione nell'elenco.
 const FONTI = [
     ["abg", "Valori normali e ossigeno", "Arterial blood gas. StatPearls, NCBI Bookshelf NBK536919.", "https://www.ncbi.nlm.nih.gov/books/NBK536919/"],
     ["insuff", "", "Respiratory failure. StatPearls, NCBI Bookshelf NBK526127.", "https://www.ncbi.nlm.nih.gov/books/NBK526127/"],
@@ -187,22 +187,21 @@ const FONTI = [
     ["msdra", "", "Respiratory acidosis. MSD Manual Professional.", "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/respiratory-acidosis"],
     ["msdrk", "", "Respiratory alkalosis. MSD Manual Professional.", "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/respiratory-alkalosis"],
     ["sglt2", "", "Peters AL et al. Euglycemic diabetic ketoacidosis: a potential complication of treatment with SGLT2 inhibition. Diabetes Care 2015.", "https://read.qxmd.com/read/26078479/euglycemic-diabetic-ketoacidosis-a-potential-complication-of-treatment-with-sodium-glucose-cotransporter-2-inhibition"],
-    ["dka", "", "Hyperglycaemic crises in adults with diabetes: a consensus report. Diabetologia 2024;67:1455–79.", "https://doi.org/10.1007/s00125-024-06183-8"],
-    ["ssc", "", "Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/"],
+    ["dka", "", "Hyperglycaemic crises in adults with diabetes: a consensus report. Diabetologia 2024;67:1455–79.", "https://doi.org/10.1007/s00125-024-06183-8", "Liquidi p. 1463; insulina p. 1465; potassio e bicarbonato p. 1467; schema p. 1464."],
+    ["ssc", "", "Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/", "Liquidi racc. 5; pressione media racc. 9; noradrenalina racc. 37; bicarbonato racc. 71–72."],
     ["fomepizolo", "", "Fomepizole, Australian Public Assessment Report. Therapeutic Goods Administration 2017.", "https://www.tga.gov.au/sites/default/files/auspar-fomepizole-170817.docx"],
     ["extrip", "", "Ghannoum M et al. Extracorporeal treatment for ethylene glycol poisoning: recommendations from the EXTRIP workgroup. Crit Care 2023;27:56.", "https://doi.org/10.1186/s13054-022-04227-2"],
     ["niv", "", "Rochwerg B et al. Official ERS/ATS clinical practice guidelines: noninvasive ventilation for acute respiratory failure. Eur Respir J 2017;50:1602426.", "https://pubmed.ncbi.nlm.nih.gov/28860265/"],
     ["bts", "", "O'Driscoll BR et al. BTS guideline for oxygen use in adults in healthcare and emergency settings. Thorax 2017;72(Suppl 1):ii1–90.", "https://pubmed.ncbi.nlm.nih.gov/28507176/"],
     ["naloxone", "", "Naloxone a basse dosi titolate. University of Maryland, Emergency Medicine Educational Pearls.", "https://www.medschool.umaryland.edu/em/cme/umem-educational-pearls/?id=3089"],
 
-    ["ukka", "Potassio e sodio", "UK Kidney Association. Management of hyperkalaemia in adults. 2023, aggiornata a luglio 2026.", "https://guidelines.ukkidney.org/wp-content/uploads/2026/06/FINAL-VERSION-UKKA-CLINICAL-PRACTICE-GUIDELINE-MANAGEMENT-OF-HYPERKALAEMIA-IN-ADULTS-UPDATED-JULY-2026.pdf"],
-    ["ukkaalg", "", "UK Kidney Association. Hyperkalaemia algorithm, hospital. Luglio 2022.", "https://www.ukkidney.org/sites/default/files/APPENDIX%206%20-%20HYPERKALAEMIA%20ALGORITHM%20-%20HOSPITAL%20-%20REVISED%20-%20JULY%202022%20-%20V2.pdf"],
+    ["ukka", "Potassio e sodio", "UK Kidney Association. Management of hyperkalaemia in adults. 2023, aggiornata a luglio 2026.", "https://guidelines.ukkidney.org/wp-content/uploads/2026/06/FINAL-VERSION-UKKA-CLINICAL-PRACTICE-GUIDELINE-MANAGEMENT-OF-HYPERKALAEMIA-IN-ADULTS-UPDATED-JULY-2026.pdf", "ECG e monitor racc. 14.1–14.2; calcio 16.2; insulina e glucosio 16.3; salbutamolo 16.4; bicarbonato 16.5; ciclosilicato 16.6 e p. 107; controlli 17.1–17.2; dialisi 19.6; furosemide 7.1; schema p. 176."],
     ["kalto", "", "Hyperkalemia. StatPearls, NCBI Bookshelf NBK470284.", "https://www.ncbi.nlm.nih.gov/books/NBK470284/"],
     ["aafp", "", "Kim MJ, Valerio C, Knobloch GK. Potassium disorders: hypokalemia and hyperkalemia. Am Fam Physician 2023;107:59–70.", "https://www.aafp.org/afp/2023/0100/potassium-disorders-hypokalemia-hyperkalemia"],
     ["kcl", "", "Potassium chloride. StatPearls, NCBI Bookshelf NBK557785.", "https://www.ncbi.nlm.nih.gov/books/NBK557785/"],
     ["msdk", "", "Hypokalemia. MSD Manual Professional.", "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hypokalemia"],
     ["ambossk", "", "Electrolyte repletion. AMBOSS.", "https://www.amboss.com/us/knowledge/electrolyte-repletion"],
-    ["iponatremia", "", "Spasovski G et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia. Eur J Endocrinol 2014;170:G1–47.", "https://doi.org/10.1530/EJE-13-1020"],
+    ["iponatremia", "", "Spasovski G et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia. Eur J Endocrinol 2014;170:G1–47.", "https://doi.org/10.1530/EJE-13-1020", "Sintomi p. G10; sintomi gravi racc. 7.1; moderati 7.2; limiti 7.1.2.4 e 7.4; correzione troppo rapida 7.5."],
     ["hillier", "", "Hillier TA et al. Hyponatremia: evaluating the correction factor for hyperglycemia. Am J Med 1999;106:399–403.", "https://pubmed.ncbi.nlm.nih.gov/10225241/"],
     ["ipernatremia", "", "Hypernatremia. StatPearls, NCBI Bookshelf NBK441960.", "https://www.ncbi.nlm.nih.gov/books/NBK441960/"],
     ["iperna12", "", "Revisione sulla velocità di correzione dell'ipernatremia. PMC3894528.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3894528"]
@@ -227,14 +226,15 @@ function correzioni(r) {
     if (v.k != null && v.k >= 6) s.push({
         titolo: `Potassio alto (${n(v.k, 1)})`, urgente: v.k >= 6.5,
         voci: [
-            "<b>Prima di tutto</b>: ECG, e ripeti il prelievo se sospetti emolisi. Non aspettare il risultato se l'ECG è alterato.",
-            `<b>Proteggere il cuore, se l'ECG è alterato</b>: calcio gluconato 10% 30 ml ev in 10 minuti. Ripeti l'ECG e dai un'altra dose se le alterazioni restano.${rif("ukka")} Non abbassa il potassio.`,
-            `<b>Spostarlo nelle cellule</b>: insulina rapida 10 unità in 25 g di glucosio ev (per esempio 250 ml di glucosata al 10%). ${v.k >= 6.5 ? "Raccomandata da 6,5 in su." : "Tra 6,0 e 6,4 è un'opzione, non un obbligo."}${rif("ukka")}`,
-            `<b>Attenzione all'ipoglicemia</b>: controlla la glicemia prima e per almeno 6 ore dopo. Se parte sotto 126 mg/dl (7 mmol/l), continua con glucosata 10% a 50 ml/h per 5 ore.${rif("ukka")}`,
-            `<b>In aggiunta</b>: salbutamolo 10–20 mg in aerosol. Mai da solo; nei cardiopatici dose più bassa e monitor.${rif("ukka")}`,
-            `<b>Eliminarlo con il rene</b>: furosemide 40 mg ev se il paziente urina ed è sovraccarico. Se non lo è, prima fisiologica. L'effetto è imprevedibile: non usarla da sola se ci sono sintomi o ECG alterato.${rif("kalto", "aafp")}`,
-            `<b>Eliminarlo con l'intestino</b>: sodio zirconio ciclosilicato 10 g per bocca 3 volte al giorno, fino a 72 ore.${rif("ukkaalg")}`,
-            "<b>Se è anurico o non risponde</b>: chiama subito il nefrologo per la dialisi."],
+            "<b>Prima di tutto</b>: ECG a 12 derivazioni e ripeti il prelievo se sospetti emolisi. Non aspettare il risultato se l'ECG è alterato." + `${v.k >= 6.5 ? " Tieni il paziente sotto monitor." : ""}${rif("ukka")}`,
+            `<b>Proteggere il cuore, se l'ECG è alterato</b>: calcio gluconato 10% 30 ml ev in 10 minuti, in una vena grossa. Ripeti l'ECG e valuta un'altra dose dopo 5 minuti se le alterazioni restano. In arresto o quasi: calcio cloruro 10% 10 ml in 5 minuti. L'effetto dura circa un'ora.${rif("ukka")} Non abbassa il potassio.`,
+            `<b>Spostarlo nelle cellule</b>: insulina rapida 10 unità in 25 g di glucosio ev, in 15–30 minuti. Sono 250 ml di glucosata al 10%, 125 ml al 20% o 50 ml al 50%. ${v.k >= 6.5 ? "Raccomandata da 6,5 in su." : "Tra 6,0 e 6,4 è un'opzione, non un obbligo."}${rif("ukka")}`,
+            `<b>Attenzione all'ipoglicemia</b>: controlla la glicemia prima, ogni 30 minuti per 2 ore, poi ogni ora fino a 6 ore. Se parte sotto 126 mg/dl (7 mmol/l), continua con glucosata 10% a 50 ml/h per 5 ore.${rif("ukka")}`,
+            `<b>In aggiunta</b>: salbutamolo 10–20 mg in aerosol. ${v.k >= 6.5 ? "Mai da solo." : "Tra 6,0 e 6,4 è un'opzione."} Nei cardiopatici non più di 10 mg, con monitor.${rif("ukka")}`,
+            `<b>Eliminarlo con l'intestino</b>: sodio zirconio ciclosilicato 10 g per bocca 3 volte al giorno, fino a 72 ore. ${v.k >= 6.5 ? "Raccomandato da 6,5 in su." : "Tra 6,0 e 6,4 è un'opzione."} Fermalo quando il potassio è ≤ 5,0.${rif("ukka")}`,
+            `<b>Eliminarlo con il rene</b>: furosemide 40 mg ev solo se urina ed è sovraccarico; se non lo è, prima fisiologica. L'effetto è imprevedibile.${rif("kalto", "aafp")} La linea guida inglese non la mette tra i trattamenti dell'emergenza: la cita solo per l'iperkaliemia cronica, in chi urina e non è ipovolemico.${rif("ukka")}`,
+            `<b>Ricontrolla il potassio</b> a 1, 2, 4, 6 e 24 ore: dopo l'insulina può risalire. Se dopo 2 ore non è sotto 6,0, valuta una seconda infusione.${rif("ukka")}`,
+            `<b>Se resta ≥ 6,5 o è anurico</b>: chiama subito il nefrologo o il rianimatore per la dialisi.${rif("ukka")}`],
         attenzione: `Il bicarbonato non va usato di routine per abbassare il potassio.${rif("ukka")} Sospendi ACE-inibitori, sartani, antialdosteronici, FANS e supplementi di potassio. Se è una chetoacidosi, il potassio scenderà già con la terapia insulinica.`
     });
     else if (v.k != null && v.k > 5) s.push({
@@ -249,7 +249,7 @@ function correzioni(r) {
             `<b>Endovena</b> se è ≤ 2,5, se l'ECG è alterato, se ci sono sintomi o se non può assumerlo per bocca.${rif("aafp")} In vena periferica fino a 10 mEq/h; oltre servono accesso centrale e monitor.${rif("kcl")}`,
             `<b>Controlla il magnesio</b> e correggilo prima: se è basso il rene continua a perdere potassio.${rif("ambossk", "msdk")}`,
             `<b>Diluisci in fisiologica, non in glucosata</b>: il glucosio stimola l'insulina e abbassa ancora il potassio.${rif("ambossk")}`],
-        attenzione: "Mai in bolo. Prudenza se il rene funziona poco." + (l.includes("ma") ? ` Con un'acidosi il potassio totale è ancora più basso di quanto sembri. Se è una chetoacidosi e il potassio è sotto 3,5, rimanda l'insulina e reintegra a 10 mmol/h.${rif("dka")}` : "")
+        attenzione: "Mai in bolo. Prudenza se il rene funziona poco." + (l.includes("ma") ? ` Con un'acidosi il potassio totale è ancora più basso di quanto sembri. Se è una chetoacidosi e il potassio è sotto 3,5, rimanda l'insulina e reintegra a 10 mmol/h (10–20 secondo lo schema della stessa fonte).${rif("dka")}` : "")
     });
 
     if (l.includes("ma")) {
@@ -257,11 +257,13 @@ function correzioni(r) {
         voci.push(`<b>Si cura la causa</b>, non il numero.${rif("msdma")}`);
         if (alto) {
             voci.push(`<b>Se è sepsi o ipoperfusione${lattatoAlto ? " (il lattato è alto)" : ""}</b>: cristalloidi almeno 30 ml/kg nelle prime 3 ore, noradrenalina come primo vasopressore, pressione media di 65 mmHg.${rif("ssc")}`);
-            voci.push(`<b>Se è chetoacidosi</b>: liquidi, poi insulina 0,1 unità/kg/h, ma non prima che il potassio sia sopra 3,5. Potassio 20–30 mmol per litro di infusione quando scende sotto 5,0. Sotto 250 mg/dl di glicemia aggiungi glucosata 5–10% e dimezza l'insulina a 0,05.${rif("dka")}`);
+            voci.push(`<b>Se è chetoacidosi, liquidi</b>: fisiologica o soluzione bilanciata, 500–1000 ml/h per le prime 2–4 ore. Meno, e con cautela, se è anziano, cardiopatico o nefropatico.${rif("dka")}`);
+            voci.push(`<b>Se è chetoacidosi, insulina</b>: 0,1 unità/kg/h ev, ma non prima che il potassio sia sopra 3,5. Sotto 250 mg/dl di glicemia aggiungi glucosata 5–10% e dimezza l'insulina a 0,05, senza fermarla finché la chetoacidosi non è risolta.${rif("dka")}`);
+            voci.push(`<b>Se è chetoacidosi, potassio</b>: quando è tra 3,5 e 5,0 e il paziente urina, aggiungilo a ogni litro di infusione per tenerlo tra 4 e 5. La fonte non è coerente sulla dose: 20–30 mmol per litro nel testo, 10–20 nello schema. Ricontrollalo dopo 2 ore, poi ogni 4.${rif("dka")}`);
             voci.push(`<b>Se sospetti metanolo o glicole etilenico</b>: fomepizolo 15 mg/kg ev di carico${rif("fomepizolo")}, e chiama il centro antiveleni e il nefrologo per la dialisi.${rif("extrip")}`);
         }
         if (!r.gap || r.gap.livello <= 0 || r.gap.rapporto < 0.8) voci.push(`<b>Se si perdono bicarbonati</b> (diarrea, acidosi tubulare): reintegra liquidi e potassio. Se la causa è troppa fisiologica, passa a una soluzione bilanciata.${rif("msdma")}`);
-        voci.push(`<b>Bicarbonato di sodio</b>: solo in casi scelti. Nello shock settico se pH ≤ 7,20 con danno renale AKIN 2–3, non per migliorare l'emodinamica.${rif("ssc")} Nella chetoacidosi solo se pH &lt; 7,0.${rif("dka")}`
+        voci.push(`<b>Bicarbonato di sodio</b>: solo in casi scelti. Nello shock settico se pH ≤ 7,20 con danno renale AKIN 2–3, non per migliorare l'emodinamica.${rif("ssc")} Nella chetoacidosi solo se pH &lt; 7,0: 100 mmol in 400 ml di acqua sterile, ripetibili ogni 2 ore finché il pH supera 7,0.${rif("dka")}`
             + (v.ph > 7.2 ? ` <strong>Qui il pH è ${n(v.ph, 2)}: per queste due indicazioni non è previsto.</strong>` : ""));
         s.push({
             titolo: "Acidosi metabolica", urgente: v.ph < 7.2, voci,
@@ -315,9 +317,10 @@ function correzioni(r) {
         titolo: `Sodio basso (${n(v.na)})`, urgente: v.na < 125,
         voci: [
             `<b>Guarda la glicemia</b>: ogni 100 mg/dl sopra 100 abbassano il sodio di circa 2,4.${rif("hillier")} In quel caso si cura la glicemia.`,
-            `<b>Solo se i sintomi sono gravi</b> (convulsioni, coma, vomito, distress): soluzione ipertonica al 3%, 150 ml in 20 minuti. Ricontrolla e ripeti fino a 2 volte, o finché il sodio sale di 5.${rif("iponatremia")}`,
-            "<b>Se non ci sono sintomi gravi</b>: hai tempo. Osmolarità, sodio urinario e volemia guidano la terapia."],
-        attenzione: `Non correggere più di 10 mmol/l nelle prime 24 ore e 8 al giorno dopo: rischio di demielinizzazione osmotica.${rif("iponatremia")}`
+            `<b>Se i sintomi sono gravi</b> (vomito, distress cardiorespiratorio, sonnolenza profonda, convulsioni, coma): soluzione ipertonica al 3%, 150 ml in 20 minuti. Ricontrolla il sodio e ripeti fino a 2 volte, o finché sale di 5.${rif("iponatremia")}`,
+            `<b>Se i sintomi sono moderati</b> (nausea senza vomito, confusione, cefalea): cerca subito la causa e valuta una sola infusione da 150 ml al 3% in 20 minuti.${rif("iponatremia")}`,
+            `<b>Se non ci sono sintomi</b>: hai tempo. Osmolarità, sodio urinario e volemia guidano la terapia.${rif("iponatremia")}`],
+        attenzione: `Non correggere più di 10 mmol/l nelle prime 24 ore e 8 al giorno dopo, fino a 130: rischio di demielinizzazione osmotica. Se sale troppo in fretta, ferma la terapia e chiama subito un esperto per riabbassarlo. Correggere il potassio fa salire anche il sodio.${rif("iponatremia")}`
     });
     if (v.na != null && v.na > 145) {
         const f = v.na / 140 - 1;
@@ -671,7 +674,7 @@ if (typeof document !== "undefined") {
     document.body.classList.toggle("compatto", !$("mostra").checked);
     document.querySelectorAll("[data-rif]").forEach(e => { e.innerHTML = rif(...e.dataset.rif.split(" ")); });
     $("fonti").innerHTML = FONTI.map((f, i) => (f[1] ? `${i ? "</ol>" : ""}<h4>${f[1]}</h4><ol start="${i + 1}">` : "")
-        + `<li id="fonte-${i + 1}">${f[3] ? `<a href="${f[3]}" target="_blank" rel="noopener">${f[2]}</a>` : f[2]}</li>`).join("") + "</ol>";
+        + `<li id="fonte-${i + 1}">${f[3] ? `<a href="${f[3]}" target="_blank" rel="noopener">${f[2]}</a>` : f[2]}${f[4] ? `<br><b>Riscontrata sul testo completo.</b> ${f[4]}` : ""}</li>`).join("") + "</ol>";
     riempi({});
     aggiorna();
 }
