@@ -85,6 +85,8 @@
                 <ol id="passi" class="passi"></ol>
             </section>
 
+            <section id="correzioni"></section>
+
             <section>
                 <h2>Dove cade il paziente</h2>
                 <div id="mappa" class="mappa"></div>
@@ -104,7 +106,7 @@
                     <h3>L'idea di base</h3>
                     <p>Il pH dipende dal rapporto tra una base e un acido: bicarbonati (rene) su CO<sub>2</sub> (polmone).</p>
                     <p class="equazione">pH ∝ HCO<sub>3</sub><sup>−</sup> / PaCO<sub>2</sub></p>
-                    <p>Se uno si sposta, l'altro lo segue nella stessa direzione per salvare il rapporto. Questo è il compenso. Il polmone risponde in minuti o ore, il rene in giorni.</p>
+                    <p>Se uno si sposta, l'altro lo segue nella stessa direzione per salvare il rapporto. Questo è il compenso. Il polmone risponde in minuti o ore, il rene in giorni.<span data-rif="berend"></span></p>
                 </article>
                 <article>
                     <h3>Le parole che si confondono</h3>
@@ -115,7 +117,7 @@
                     <h3>Gli errori classici</h3>
                     <ul>
                         <li>Fermarsi al pH normale senza calcolare il gap.</li>
-                        <li>Dimenticare l'albumina: a 2 g/dl nasconde 5 punti di gap.</li>
+                        <li>Dimenticare l'albumina: a 2 g/dl nasconde 5 punti di gap.<span data-rif="figge"></span></li>
                         <li>Vedere una PaCO<sub>2</sub> di 40 in un'acidosi metabolica grave o in un attacco d'asma e stare tranquilli: vuol dire che il paziente si sta stancando.</li>
                         <li>Leggere la PaO<sub>2</sub> senza sapere la FiO<sub>2</sub>.</li>
                     </ul>
@@ -127,34 +129,31 @@
                 <table>
                     <thead><tr><th>Disturbo</th><th>pH</th><th>Cosa cambia</th><th>Compenso atteso</th></tr></thead>
                     <tbody>
-                        <tr><th>Acidosi metabolica</th><td>↓</td><td>HCO<sub>3</sub><sup>−</sup> ↓</td><td>PaCO<sub>2</sub> = 1,5 × HCO<sub>3</sub><sup>−</sup> + 8 (± 2)</td></tr>
-                        <tr><th>Alcalosi metabolica</th><td>↑</td><td>HCO<sub>3</sub><sup>−</sup> ↑</td><td>PaCO<sub>2</sub> = 40 + 0,7 × (HCO<sub>3</sub><sup>−</sup> − 24) (± 5, di rado oltre 55)</td></tr>
-                        <tr><th>Acidosi respiratoria</th><td>↓</td><td>PaCO<sub>2</sub> ↑</td><td>Ogni 10 mmHg in più, HCO<sub>3</sub><sup>−</sup> +1 se acuta, +3,5 se cronica</td></tr>
-                        <tr><th>Alcalosi respiratoria</th><td>↑</td><td>PaCO<sub>2</sub> ↓</td><td>Ogni 10 mmHg in meno, HCO<sub>3</sub><sup>−</sup> −2 se acuta, −4 se cronica</td></tr>
+                        <tr><th>Acidosi metabolica</th><td>↓</td><td>HCO<sub>3</sub><sup>−</sup> ↓</td><td>PaCO<sub>2</sub> = 1,5 × HCO<sub>3</sub><sup>−</sup> + 8 (± 2)<span data-rif="winter k360"></span></td></tr>
+                        <tr><th>Alcalosi metabolica</th><td>↑</td><td>HCO<sub>3</sub><sup>−</sup> ↑</td><td>PaCO<sub>2</sub> = 40 + 0,7 × (HCO<sub>3</sub><sup>−</sup> − 24) (± 5, di rado oltre 55)<span data-rif="javaheri k360"></span></td></tr>
+                        <tr><th>Acidosi respiratoria</th><td>↓</td><td>PaCO<sub>2</sub> ↑</td><td>Ogni 10 mmHg in più, HCO<sub>3</sub><sup>−</sup> +1 se acuta, +3,5 se cronica<span data-rif="brackett martinu k360"></span></td></tr>
+                        <tr><th>Alcalosi respiratoria</th><td>↑</td><td>PaCO<sub>2</sub> ↓</td><td>Ogni 10 mmHg in meno, HCO<sub>3</sub><sup>−</sup> −2 se acuta, −4 se cronica<span data-rif="arbus krapf k360"></span></td></tr>
                     </tbody>
                 </table>
             </div>
 
             <h3>Glossario</h3>
             <dl>
-                <div><dt>PaO<sub>2</sub></dt><dd>Pressione dell'ossigeno nel sangue arterioso. Normale 80–105 mmHg.</dd></div>
-                <div><dt>PaCO<sub>2</sub></dt><dd>Pressione dell'anidride carbonica. Dice quanto il paziente ventila. Normale 35–45 mmHg.</dd></div>
-                <div><dt>HCO<sub>3</sub><sup>−</sup></dt><dd>Bicarbonati, la riserva di base. Normale 22–26 mmol/l. L'emogas li calcola, non li misura.</dd></div>
-                <div><dt>FiO<sub>2</sub></dt><dd>Quota di ossigeno nell'aria respirata. Con gli occhialini è una stima: circa 21% più 3–4% per ogni litro al minuto.</dd></div>
-                <div><dt>P/F (Horowitz)</dt><dd>PaO<sub>2</sub> diviso FiO<sub>2</sub> in decimali. Normale sopra 400.</dd></div>
-                <div><dt>Gradiente A-a</dt><dd>Ossigeno nell'alveolo meno ossigeno nel sangue. In aria ambiente il limite è età/4 + 4.</dd></div>
-                <div><dt>Gap anionico</dt><dd>(Na + K) − (Cl + HCO<sub>3</sub><sup>−</sup>). Normale 12–16, oppure 8–12 senza il potassio. Alcuni laboratori hanno limiti più bassi: guarda i tuoi.</dd></div>
-                <div><dt>Delta ratio</dt><dd>Aumento del gap diviso calo dei bicarbonati. Svela un secondo disturbo metabolico.</dd></div>
-                <div><dt>Eccesso di basi (BE)</dt><dd>Quanta base c'è di troppo, tolto l'effetto della CO<sub>2</sub>. Normale tra −2 e +2: negativo è acidosi metabolica, positivo alcalosi metabolica. Qui non viene usato.</dd></div>
-                <div><dt>Quoziente respiratorio</dt><dd>CO<sub>2</sub> prodotta diviso O<sub>2</sub> consumato. Con una dieta mista è 0,8.</dd></div>
+                <div><dt>PaO<sub>2</sub></dt><dd>Pressione dell'ossigeno nel sangue arterioso. Normale 80–100 mmHg.<span data-rif="abg"></span></dd></div>
+                <div><dt>PaCO<sub>2</sub></dt><dd>Pressione dell'anidride carbonica. Dice quanto il paziente ventila. Normale 35–45 mmHg.<span data-rif="abg"></span></dd></div>
+                <div><dt>HCO<sub>3</sub><sup>−</sup></dt><dd>Bicarbonati, la riserva di base. Normale 22–26 mmol/l. L'emogas li calcola, non li misura.<span data-rif="abg"></span></dd></div>
+                <div><dt>FiO<sub>2</sub></dt><dd>Quota di ossigeno nell'aria respirata. Con gli occhialini è una stima: circa 21% più 3–4% per ogni litro al minuto. Quella reale cambia con il respiro.<span data-rif="fio2"></span></dd></div>
+                <div><dt>P/F (Horowitz)</dt><dd>PaO<sub>2</sub> diviso FiO<sub>2</sub> in decimali. Normale sopra 400.<span data-rif="pf"></span></dd></div>
+                <div><dt>Gradiente A-a</dt><dd>Ossigeno nell'alveolo meno ossigeno nel sangue. In aria ambiente il limite è età/4 + 4.<span data-rif="alveolare mellemgaard"></span></dd></div>
+                <div><dt>Gap anionico</dt><dd>(Na + K) − (Cl + HCO<sub>3</sub><sup>−</sup>). Normale 12–16, oppure 8–12 senza il potassio. Alcuni laboratori hanno limiti più bassi: guarda i tuoi.<span data-rif="gapnorma kraut"></span></dd></div>
+                <div><dt>Delta ratio</dt><dd>Aumento del gap diviso calo dei bicarbonati. Svela un secondo disturbo metabolico.<span data-rif="delta rastegar"></span></dd></div>
+                <div><dt>Eccesso di basi (BE)</dt><dd>Quanta base c'è di troppo, tolto l'effetto della CO<sub>2</sub>. Normale tra −2 e +2: negativo è acidosi metabolica, positivo alcalosi metabolica. Qui non viene usato.<span data-rif="abg"></span></dd></div>
+                <div><dt>Quoziente respiratorio</dt><dd>CO<sub>2</sub> prodotta diviso O<sub>2</sub> consumato. Con una dieta mista è 0,8.<span data-rif="alveolare"></span></dd></div>
             </dl>
 
             <h3>Fonti</h3>
-            <ul class="fonti">
-                <li>Berend K et al. Physiological approach to assessment of acid-base disturbances. N Engl J Med 2014;371:1434–45.</li>
-                <li>ARDS Definition Task Force. Acute respiratory distress syndrome: the Berlin definition. JAMA 2012;307:2526–33.</li>
-                <li>Figge J et al. Anion gap and hypoalbuminemia. Crit Care Med 1998;26:1807–10.</li>
-            </ul>
+            <p>Le frasi senza numero sono pratica clinica generale e non hanno una fonte specifica. Dosi e soglie sono state riscontrate a dicembre 2026 su abstract ed estratti, non sui testi completi: prima di usarle apri la fonte.</p>
+            <div id="fonti" class="fonti"></div>
             <p class="nota">Le formule del compenso variano leggermente da un testo all'altro. Questo strumento aiuta a ragionare e non sostituisce il giudizio clinico. I valori restano nel tuo browser: niente viene salvato o inviato.</p>
         </div>
     </section>

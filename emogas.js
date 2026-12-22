@@ -1,12 +1,14 @@
 /* Analisi dell'emogas.
    Parte 1: analizza() fa solo i conti e non tocca la pagina.
-   Parte 2: testi delle spiegazioni.
-   Parte 3: interfaccia. */
+   Parte 2: elenco delle fonti.
+   Parte 3: correzioni proposte.
+   Parte 4: testi delle spiegazioni.
+   Parte 5: interfaccia. */
 
 /* ---------- 1. Calcoli ---------- */
 
 const NORMA = {
-    ph: [7.35, 7.45], paco2: [35, 45], hco3: [22, 26], pao2: [80, 105],
+    ph: [7.35, 7.45], paco2: [35, 45], hco3: [22, 26], pao2: [80, 100],
     na: [135, 145], k: [3.5, 5], cl: [98, 106], lattato: [0, 2]
 };
 
@@ -149,9 +151,189 @@ function analizza(input) {
     return r;
 }
 
-if (typeof module !== "undefined") module.exports = { analizza };
+/* ---------- 2. Fonti ---------- */
 
-/* ---------- 2. Testi ---------- */
+//[chiave, gruppo, testo, indirizzo]. Il numero mostrato nella pagina è la posizione nell'elenco.
+const FONTI = [
+    ["abg", "Valori normali e ossigeno", "Arterial blood gas. StatPearls, NCBI Bookshelf NBK536919.", "https://www.ncbi.nlm.nih.gov/books/NBK536919/"],
+    ["insuff", "", "Respiratory failure. StatPearls, NCBI Bookshelf NBK526127.", "https://www.ncbi.nlm.nih.gov/books/NBK526127/"],
+    ["ahrf", "", "Acute hypoxemic respiratory failure. MSD Manual Professional.", "https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-failure-and-mechanical-ventilation/acute-hypoxemic-respiratory-failure-ahrf-ards"],
+    ["pf", "", "PaO2/FiO2 ratio. LITFL.", "https://litfl.com/pao2-fio2-ratio/"],
+    ["berlin", "", "ARDS Definition Task Force. Acute respiratory distress syndrome: the Berlin definition. JAMA 2012;307:2526–33.", "https://doi.org/10.1001/jama.2012.5669"],
+    ["alveolare", "", "Alveolar gas equation. StatPearls. Come limite del gradiente usa (età + 10)/4, cioè 1,5 mmHg in meno di età/4 + 4.", "https://www.statpearls.com/point-of-care/17417"],
+    ["mellemgaard", "", "Mellemgaard K. The alveolar-arterial oxygen difference: its size and components in normal man. Acta Physiol Scand 1966;67:10–20.", "https://pubmed.ncbi.nlm.nih.gov/5963295/"],
+    ["fio2", "", "Fraction of inspired oxygen. StatPearls, NCBI Bookshelf NBK560867.", "https://www.ncbi.nlm.nih.gov/books/NBK560867/"],
+
+    ["berend", "Acido-base e compensi", "Berend K, de Vries APJ, Gans ROB. Physiological approach to assessment of acid-base disturbances. N Engl J Med 2014;371:1434–45.", ""],
+    ["k360", "", "Formule lineari del compenso per i quattro disturbi. Kidney360 2022;3:1458–66, tabella 3.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/table/T3"],
+    ["winter", "", "Albert MS, Dell RB, Winters RW. Quantitative displacement of acid-base equilibrium in metabolic acidosis. Ann Intern Med 1967;66:312–22.", "https://doi.org/10.7326/0003-4819-66-2-312"],
+    ["javaheri", "", "Javaheri S et al. Compensatory hypoventilation in metabolic alkalosis. Chest 1982.", "https://www.qxmd.com/r/6799256"],
+    ["brackett", "", "Brackett NC, Cohen JJ, Schwartz WB. Carbon dioxide titration curve of normal man. N Engl J Med 1965;272:6–12.", "https://doi.org/10.1056/NEJM196501072720102"],
+    ["martinu", "", "Martinu T, Menzies D, Dial S. Re-evaluation of acid-base prediction rules in patients with chronic respiratory acidosis. Can Respir J 2003;10:311–5. In 18 pazienti con BPCO stabile il compenso cronico era più alto: 5,1 ogni 10 mmHg invece di 3,5.", "https://pubmed.ncbi.nlm.nih.gov/14530822/"],
+    ["arbus", "", "Arbus GS et al. Characterization and clinical application of the “significance band” for acute respiratory alkalosis. N Engl J Med 1969;280:117–23.", "https://doi.org/10.1056/NEJM196901162800301"],
+    ["krapf", "", "Krapf R et al. Chronic respiratory alkalosis. N Engl J Med 1991;324:1394–401.", "https://pubmed.ncbi.nlm.nih.gov/1902283/"],
+    ["adrogue", "", "Adrogué HJ, Madias NE. Management of life-threatening acid-base disorders. N Engl J Med 1998;338:26–34 e 107–11.", "https://pubmed.ncbi.nlm.nih.gov/9420343/"],
+
+    ["gapnorma", "Gap anionico e lattato", "Anion gap. AMBOSS. Riporta 10–16 con il potassio e 6–12 senza.", "https://www.amboss.com/us/snippet/Anion_gap"],
+    ["kraut", "", "Kraut JA, Madias NE. Serum anion gap: its uses and limitations in clinical medicine. Clin J Am Soc Nephrol 2007;2:162–74.", "https://doi.org/10.2215/CJN.03020906"],
+    ["figge", "", "Figge J et al. Anion gap and hypoalbuminemia. Crit Care Med 1998;26:1807–10.", "https://pubmed.ncbi.nlm.nih.gov/9824071/"],
+    ["delta", "", "Delta gap and delta ratio. Deranged Physiology.", "https://derangedphysiology.com/main/cicm-primary-exam/acid-base-physiology/Chapter-705/delta-gap-and-delta-ratio"],
+    ["rastegar", "", "Rastegar A. Use of the ΔAG/ΔHCO3 ratio in the diagnosis of mixed acid-base disorders. J Am Soc Nephrol 2007. Invita alla cautela: nel singolo paziente il rapporto varia molto.", "https://doi.org/10.1681/ASN.2006121408"],
+    ["batlle", "", "Batlle DC et al. The use of the urinary anion gap in the diagnosis of hyperchloremic metabolic acidosis. N Engl J Med 1988. Non affidabile se la funzione renale è ridotta.", "https://pubmed.ncbi.nlm.nih.gov/3344005/"],
+    ["lattato", "", "Lactic acidosis. StatPearls, NCBI Bookshelf NBK470202.", "https://www.ncbi.nlm.nih.gov/books/NBK470202/"],
+
+    ["msdma", "Cause e trattamento dei disturbi", "Metabolic acidosis. MSD Manual Professional.", "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/metabolic-acidosis"],
+    ["msdmk", "", "Metabolic alkalosis. MSD Manual Professional.", "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/metabolic-alkalosis"],
+    ["msdra", "", "Respiratory acidosis. MSD Manual Professional.", "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/respiratory-acidosis"],
+    ["msdrk", "", "Respiratory alkalosis. MSD Manual Professional.", "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/respiratory-alkalosis"],
+    ["sglt2", "", "Peters AL et al. Euglycemic diabetic ketoacidosis: a potential complication of treatment with SGLT2 inhibition. Diabetes Care 2015.", "https://read.qxmd.com/read/26078479/euglycemic-diabetic-ketoacidosis-a-potential-complication-of-treatment-with-sodium-glucose-cotransporter-2-inhibition"],
+    ["dka", "", "Hyperglycaemic crises in adults with diabetes: a consensus report. Diabetologia 2024;67:1455–79.", "https://doi.org/10.1007/s00125-024-06183-8"],
+    ["ssc", "", "Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/"],
+    ["fomepizolo", "", "Fomepizole, Australian Public Assessment Report. Therapeutic Goods Administration 2017.", "https://www.tga.gov.au/sites/default/files/auspar-fomepizole-170817.docx"],
+    ["extrip", "", "Ghannoum M et al. Extracorporeal treatment for ethylene glycol poisoning: recommendations from the EXTRIP workgroup. Crit Care 2023;27:56.", "https://doi.org/10.1186/s13054-022-04227-2"],
+    ["niv", "", "Rochwerg B et al. Official ERS/ATS clinical practice guidelines: noninvasive ventilation for acute respiratory failure. Eur Respir J 2017;50:1602426.", "https://pubmed.ncbi.nlm.nih.gov/28860265/"],
+    ["bts", "", "O'Driscoll BR et al. BTS guideline for oxygen use in adults in healthcare and emergency settings. Thorax 2017;72(Suppl 1):ii1–90.", "https://pubmed.ncbi.nlm.nih.gov/28507176/"],
+    ["naloxone", "", "Naloxone a basse dosi titolate. University of Maryland, Emergency Medicine Educational Pearls.", "https://www.medschool.umaryland.edu/em/cme/umem-educational-pearls/?id=3089"],
+
+    ["ukka", "Potassio e sodio", "UK Kidney Association. Management of hyperkalaemia in adults. 2023, aggiornata a luglio 2026.", "https://guidelines.ukkidney.org/wp-content/uploads/2026/06/FINAL-VERSION-UKKA-CLINICAL-PRACTICE-GUIDELINE-MANAGEMENT-OF-HYPERKALAEMIA-IN-ADULTS-UPDATED-JULY-2026.pdf"],
+    ["ukkaalg", "", "UK Kidney Association. Hyperkalaemia algorithm, hospital. Luglio 2022.", "https://www.ukkidney.org/sites/default/files/APPENDIX%206%20-%20HYPERKALAEMIA%20ALGORITHM%20-%20HOSPITAL%20-%20REVISED%20-%20JULY%202022%20-%20V2.pdf"],
+    ["kalto", "", "Hyperkalemia. StatPearls, NCBI Bookshelf NBK470284.", "https://www.ncbi.nlm.nih.gov/books/NBK470284/"],
+    ["aafp", "", "Kim MJ, Valerio C, Knobloch GK. Potassium disorders: hypokalemia and hyperkalemia. Am Fam Physician 2023;107:59–70.", "https://www.aafp.org/afp/2023/0100/potassium-disorders-hypokalemia-hyperkalemia"],
+    ["kcl", "", "Potassium chloride. StatPearls, NCBI Bookshelf NBK557785.", "https://www.ncbi.nlm.nih.gov/books/NBK557785/"],
+    ["msdk", "", "Hypokalemia. MSD Manual Professional.", "https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/hypokalemia"],
+    ["ambossk", "", "Electrolyte repletion. AMBOSS.", "https://www.amboss.com/us/knowledge/electrolyte-repletion"],
+    ["iponatremia", "", "Spasovski G et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia. Eur J Endocrinol 2014;170:G1–47.", "https://doi.org/10.1530/EJE-13-1020"],
+    ["hillier", "", "Hillier TA et al. Hyponatremia: evaluating the correction factor for hyperglycemia. Am J Med 1999;106:399–403.", "https://pubmed.ncbi.nlm.nih.gov/10225241/"],
+    ["ipernatremia", "", "Hypernatremia. StatPearls, NCBI Bookshelf NBK441960.", "https://www.ncbi.nlm.nih.gov/books/NBK441960/"],
+    ["iperna12", "", "Revisione sulla velocità di correzione dell'ipernatremia. PMC3894528.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3894528"]
+];
+
+//Rimando numerato alle fonti: rif("winter", "k360")
+function rif(...chiavi) {
+    return "<sup class=\"rif\">" + chiavi.map(k => {
+        const i = FONTI.findIndex(f => f[0] === k);
+        if (i < 0) throw new Error("Fonte sconosciuta: " + k);
+        return `<a href="#fonte-${i + 1}" title="${FONTI[i][2].replace(/"/g, "&quot;")}">${i + 1}</a>`;
+    }).join(",") + "</sup>";
+}
+
+/* ---------- 3. Correzioni proposte ---------- */
+
+//Ogni scheda: titolo, urgente, voci (in ordine di priorità), attenzione
+function correzioni(r) {
+    const v = r.v, l = r.lista, s = [];
+    const lattatoAlto = v.lattato != null && v.lattato > 2;
+
+    if (v.k != null && v.k >= 6) s.push({
+        titolo: `Potassio alto (${n(v.k, 1)})`, urgente: v.k >= 6.5,
+        voci: [
+            "<b>Prima di tutto</b>: ECG, e ripeti il prelievo se sospetti emolisi. Non aspettare il risultato se l'ECG è alterato.",
+            `<b>Proteggere il cuore, se l'ECG è alterato</b>: calcio gluconato 10% 30 ml ev in 10 minuti. Ripeti l'ECG e dai un'altra dose se le alterazioni restano.${rif("ukka")} Non abbassa il potassio.`,
+            `<b>Spostarlo nelle cellule</b>: insulina rapida 10 unità in 25 g di glucosio ev (per esempio 250 ml di glucosata al 10%). ${v.k >= 6.5 ? "Raccomandata da 6,5 in su." : "Tra 6,0 e 6,4 è un'opzione, non un obbligo."}${rif("ukka")}`,
+            `<b>Attenzione all'ipoglicemia</b>: controlla la glicemia prima e per almeno 6 ore dopo. Se parte sotto 126 mg/dl (7 mmol/l), continua con glucosata 10% a 50 ml/h per 5 ore.${rif("ukka")}`,
+            `<b>In aggiunta</b>: salbutamolo 10–20 mg in aerosol. Mai da solo; nei cardiopatici dose più bassa e monitor.${rif("ukka")}`,
+            `<b>Eliminarlo con il rene</b>: furosemide 40 mg ev se il paziente urina ed è sovraccarico. Se non lo è, prima fisiologica. L'effetto è imprevedibile: non usarla da sola se ci sono sintomi o ECG alterato.${rif("kalto", "aafp")}`,
+            `<b>Eliminarlo con l'intestino</b>: sodio zirconio ciclosilicato 10 g per bocca 3 volte al giorno, fino a 72 ore.${rif("ukkaalg")}`,
+            "<b>Se è anurico o non risponde</b>: chiama subito il nefrologo per la dialisi."],
+        attenzione: `Il bicarbonato non va usato di routine per abbassare il potassio.${rif("ukka")} Sospendi ACE-inibitori, sartani, antialdosteronici, FANS e supplementi di potassio. Se è una chetoacidosi, il potassio scenderà già con la terapia insulinica.`
+    });
+    else if (v.k != null && v.k > 5) s.push({
+        titolo: `Potassio un po' alto (${n(v.k, 1)})`,
+        voci: ["Escludi l'emolisi e ripeti il dosaggio.", "Rivedi i farmaci: ACE-inibitori, sartani, antialdosteronici, FANS, supplementi.", "Fai un ECG se sta salendo o se c'è insufficienza renale."]
+    });
+
+    if (v.k != null && v.k < 3.5) s.push({
+        titolo: `Potassio basso (${n(v.k, 1)})`, urgente: v.k <= 2.5,
+        voci: [
+            `<b>Per bocca se possibile</b>: potassio cloruro in dosi divise, perché dosi singole alte irritano lo stomaco.${rif("msdk")}`,
+            `<b>Endovena</b> se è ≤ 2,5, se l'ECG è alterato, se ci sono sintomi o se non può assumerlo per bocca.${rif("aafp")} In vena periferica fino a 10 mEq/h; oltre servono accesso centrale e monitor.${rif("kcl")}`,
+            `<b>Controlla il magnesio</b> e correggilo prima: se è basso il rene continua a perdere potassio.${rif("ambossk", "msdk")}`,
+            `<b>Diluisci in fisiologica, non in glucosata</b>: il glucosio stimola l'insulina e abbassa ancora il potassio.${rif("ambossk")}`],
+        attenzione: "Mai in bolo. Prudenza se il rene funziona poco." + (l.includes("ma") ? ` Con un'acidosi il potassio totale è ancora più basso di quanto sembri. Se è una chetoacidosi e il potassio è sotto 3,5, rimanda l'insulina e reintegra a 10 mmol/h.${rif("dka")}` : "")
+    });
+
+    if (l.includes("ma")) {
+        const voci = [], alto = !r.gap || r.gap.livello > 0;
+        voci.push(`<b>Si cura la causa</b>, non il numero.${rif("msdma")}`);
+        if (alto) {
+            voci.push(`<b>Se è sepsi o ipoperfusione${lattatoAlto ? " (il lattato è alto)" : ""}</b>: cristalloidi almeno 30 ml/kg nelle prime 3 ore, noradrenalina come primo vasopressore, pressione media di 65 mmHg.${rif("ssc")}`);
+            voci.push(`<b>Se è chetoacidosi</b>: liquidi, poi insulina 0,1 unità/kg/h, ma non prima che il potassio sia sopra 3,5. Potassio 20–30 mmol per litro di infusione quando scende sotto 5,0. Sotto 250 mg/dl di glicemia aggiungi glucosata 5–10% e dimezza l'insulina a 0,05.${rif("dka")}`);
+            voci.push(`<b>Se sospetti metanolo o glicole etilenico</b>: fomepizolo 15 mg/kg ev di carico${rif("fomepizolo")}, e chiama il centro antiveleni e il nefrologo per la dialisi.${rif("extrip")}`);
+        }
+        if (!r.gap || r.gap.livello <= 0 || r.gap.rapporto < 0.8) voci.push(`<b>Se si perdono bicarbonati</b> (diarrea, acidosi tubulare): reintegra liquidi e potassio. Se la causa è troppa fisiologica, passa a una soluzione bilanciata.${rif("msdma")}`);
+        voci.push(`<b>Bicarbonato di sodio</b>: solo in casi scelti. Nello shock settico se pH ≤ 7,20 con danno renale AKIN 2–3, non per migliorare l'emodinamica.${rif("ssc")} Nella chetoacidosi solo se pH &lt; 7,0.${rif("dka")}`
+            + (v.ph > 7.2 ? ` <strong>Qui il pH è ${n(v.ph, 2)}: per queste due indicazioni non è previsto.</strong>` : ""));
+        s.push({
+            titolo: "Acidosi metabolica", urgente: v.ph < 7.2, voci,
+            attenzione: `Il bicarbonato può dare sovraccarico di sodio e liquidi, ipokaliemia e aumento della CO<sub>2</sub>.${rif("msdma")}` + (l.includes("ra") ? " <strong>Qui la CO<sub>2</sub> è già più alta dell'atteso: senza una ventilazione adeguata può peggiorare l'acidosi.</strong>" : "")
+        });
+    }
+
+    if (l.includes("mk")) s.push({
+        titolo: "Alcalosi metabolica", urgente: v.ph > 7.6,
+        voci: [
+            `<b>Se è ipovolemico o il cloro urinario è sotto 20</b>: fisiologica ev, 50–100 ml/h in più delle perdite, finché il cloro urinario supera 25.${rif("msdmk")}`,
+            `<b>Potassio e magnesio</b>: reintegrali, soprattutto nelle forme che non rispondono alla fisiologica.${rif("msdmk")}`,
+            `<b>Se è sovraccarico</b> (scompenso, diuretici) o dopo un'ipercapnia: acetazolamide 250–375 mg per bocca o ev, 1–2 volte al giorno.${rif("msdmk")}`,
+            "<b>Togli la causa</b>: antiemetici, riduci diuretici o aspirazione gastrica."],
+        attenzione: "L'acetazolamide fa perdere potassio: correggilo prima. Evitala se il paziente trattiene CO<sub>2</sub> e non riesce a ventilare di più."
+    });
+
+    if (l.includes("ra")) s.push({
+        titolo: "Acidosi respiratoria", urgente: v.ph < 7.25,
+        voci: [
+            `<b>Si corregge ventilando</b>: libera le vie aeree e tratta la causa.${rif("msdra")}`,
+            `<b>Ventilazione non invasiva</b>: nella BPCO riacutizzata con pH ≤ 7,35, PaCO<sub>2</sub> > 45 e frequenza oltre 20–24 nonostante la terapia.${rif("niv")}`,
+            `<b>Se sospetti oppioidi</b>: naloxone 0,04 mg ev ogni 2–3 minuti, finché respira bene.${rif("naloxone")} Il bersaglio è il respiro, non il risveglio. L'effetto può finire prima di quello dell'oppioide.`,
+            `<b>Ossigeno titolato</b>: SpO<sub>2</sub> 88–92% se è a rischio di ritenzione.${rif("bts")}`,
+            "<b>Intubazione</b> se perde coscienza, si esaurisce o non migliora con la NIV."],
+        attenzione: `Il bicarbonato è quasi sempre controindicato. Se la CO<sub>2</sub> è alta da tempo falla scendere piano, in ore: altrimenti compare un'alcalosi.${rif("msdra")}`
+    });
+
+    if (l.includes("rk")) s.push({
+        titolo: "Alcalosi respiratoria",
+        voci: [
+            `<b>Si cura la causa</b>: di per sé non è pericolosa e il pH di solito non va corretto.${rif("msdrk")}`,
+            "<b>Cerca e tratta</b> ipossia, dolore, febbre, sepsi, embolia polmonare.",
+            "<b>Se è ventilato</b>: riduci frequenza o volume corrente."],
+        attenzione: `Evita il sacchetto di carta: può causare ipossia.${rif("msdrk")}` + (l.includes("ma") ? " Se l'alcalosi compensa anche un'acidosi metabolica, sedare il paziente può farla precipitare." : "")
+    });
+
+    if (r.ossigeno && (r.ossigeno.tipo || r.ossigeno.grado > 1)) {
+        const rischio = v.paco2 > 45;
+        s.push({
+            titolo: "Ossigeno basso", urgente: v.pao2 < 60,
+            voci: [
+                `<b>Bersaglio per questo paziente</b>: SpO<sub>2</sub> ${rischio ? "88–92%, perché la CO<sub>2</sub> è alta" : "94–98%, oppure 88–92% se è a rischio di ritenzione"}.${rif("bts")}`,
+                `<b>Come iniziare</b>: occhialini 2–6 l/min o maschera semplice 5–10 l/min. Se la SpO<sub>2</sub> è sotto 85%, maschera con reservoir.${rif("bts")}`,
+                "<b>Ripeti l'emogas</b> dopo 30–60 minuti, prima se peggiora, per controllare anche la CO<sub>2</sub>.",
+                "<b>Se non basta</b>: alti flussi, CPAP, NIV o intubazione, con il rianimatore."]
+        });
+    }
+
+    if (v.na != null && v.na < 135) s.push({
+        titolo: `Sodio basso (${n(v.na)})`, urgente: v.na < 125,
+        voci: [
+            `<b>Guarda la glicemia</b>: ogni 100 mg/dl sopra 100 abbassano il sodio di circa 2,4.${rif("hillier")} In quel caso si cura la glicemia.`,
+            `<b>Solo se i sintomi sono gravi</b> (convulsioni, coma, vomito, distress): soluzione ipertonica al 3%, 150 ml in 20 minuti. Ricontrolla e ripeti fino a 2 volte, o finché il sodio sale di 5.${rif("iponatremia")}`,
+            "<b>Se non ci sono sintomi gravi</b>: hai tempo. Osmolarità, sodio urinario e volemia guidano la terapia."],
+        attenzione: `Non correggere più di 10 mmol/l nelle prime 24 ore e 8 al giorno dopo: rischio di demielinizzazione osmotica.${rif("iponatremia")}`
+    });
+    if (v.na != null && v.na > 145) {
+        const f = v.na / 140 - 1;
+        s.push({
+            titolo: `Sodio alto (${n(v.na)})`, urgente: v.na > 160,
+            voci: [
+                `<b>Se è in shock o molto disidratato</b>: prima fisiologica.${rif("ipernatremia")}`,
+                `<b>Poi acqua libera</b>: per bocca o sondino se possibile, altrimenti glucosata 5% ev.${rif("ipernatremia")}`,
+                `<b>Quanta</b>: peso × 0,6 (uomo) o 0,5 (donna) × (Na/140 − 1). Per 70 kg sono circa ${n(70 * 0.5 * f, 1)}–${n(70 * 0.6 * f, 1)} litri, più le perdite in corso.${rif("ipernatremia")}`],
+            attenzione: `Se dura da più di 48 ore o non sai da quanto, non scendere più di 12 mmol/l al giorno: rischio di edema cerebrale.${rif("iperna12", "ipernatremia")}`
+        });
+    }
+    return s.sort((a, b) => !!b.urgente - !!a.urgente);
+}
+
+/* ---------- 4. Testi ---------- */
 
 const n = (x, d = 0) => { const s = x.toFixed(d); return (Number(s) === 0 ? (0).toFixed(d) : s).replace(".", ",").replace("-", "−"); };
 const maiuscola = s => s[0].toUpperCase() + s.slice(1);
@@ -160,7 +342,7 @@ const CO2 = "PaCO<sub>2</sub>", HCO3 = "HCO<sub>3</sub><sup>−</sup>", PO2 = "P
 const CAUSE = {
     maAlto: ["Acidosi metabolica a gap aumentato", "Si è accumulato un acido che non si misura.", [
         "<b>Lattato</b>: shock, sepsi, ipossia, ischemia, convulsioni, metformina",
-        "<b>Chetoni</b>: diabete, alcol, digiuno. Occhio agli SGLT2-inibitori: chetoacidosi anche con glicemia quasi normale",
+        "<b>Chetoni</b>: diabete, alcol, digiuno. Occhio agli SGLT2-inibitori: chetoacidosi anche con glicemia quasi normale" + rif("sglt2"),
         "<b>Insufficienza renale</b> avanzata (solfati, fosfati)",
         "<b>Tossici</b>: metanolo, glicole etilenico, salicilati; paracetamolo cronico (5-oxoprolina)"],
         "Da chiedere: lattato, chetoni, glicemia, creatinina. Se non torna, osmolarità misurata e tossicologico."],
@@ -168,7 +350,7 @@ const CAUSE = {
         "<b>Intestino</b>: diarrea, fistole, derivazioni urinarie",
         "<b>Rene</b>: acidosi tubulari, insufficienza renale iniziale",
         "<b>Iatrogena</b>: tanta soluzione fisiologica, acetazolamide"],
-        "Se la causa non è evidente, il gap anionico urinario (Na + K − Cl) aiuta: negativo fa pensare all'intestino, positivo al rene."],
+        "Se la causa non è evidente, il gap anionico urinario (Na + K − Cl) aiuta: negativo fa pensare all'intestino, positivo al rene. Non vale se la funzione renale è ridotta." + rif("batlle")],
     ma: ["Acidosi metabolica", "Per restringere le cause serve il gap anionico: inserisci sodio e cloro.", [
         "<b>Gap aumentato</b>: lattato, chetoni, insufficienza renale, tossici",
         "<b>Gap normale</b>: diarrea, acidosi tubulare renale, eccesso di fisiologica"], ""],
@@ -181,7 +363,7 @@ const CAUSE = {
         "<b>Polmoni e vie aeree</b>: BPCO riacutizzata, asma grave con esaurimento, edema polmonare grave",
         "<b>Centro del respiro</b>: oppioidi, benzodiazepine, lesioni cerebrali",
         "<b>Pompa</b>: malattie neuromuscolari, obesità-ipoventilazione, deformità toraciche"],
-        "Nella BPCO riacutizzata, pH sotto 7,35 con PaCO<sub>2</sub> sopra 45 nonostante la terapia è la zona in cui si valuta la ventilazione non invasiva. L'ossigeno va titolato, di solito a SpO<sub>2</sub> 88–92%."],
+        "Nella BPCO riacutizzata, pH sotto 7,35 con PaCO<sub>2</sub> sopra 45 nonostante la terapia è la zona in cui si valuta la ventilazione non invasiva." + rif("niv")],
     rk: ["Alcalosi respiratoria", "Il paziente ventila troppo ed elimina CO<sub>2</sub> in eccesso.", [
         "<b>Ipossia</b>: polmonite, embolia polmonare, edema polmonare, alta quota",
         "<b>Stimolo centrale</b>: dolore, ansia, febbre, sepsi iniziale, ictus, salicilati",
@@ -225,12 +407,12 @@ function frasiVerdetto(r) {
 function avvisi(r) {
     const v = r.v, a = [];
     if (r.incongruente) a.push(`<b>I tre valori non sono coerenti.</b> Con ${CO2} ${n(v.paco2)} e ${HCO3} ${n(v.hco3, 1)} il pH dovrebbe essere ${n(r.phAtteso, 2)}, non ${n(v.ph, 2)}. Controlla la trascrizione, o che ${HCO3} venga dallo stesso prelievo.`);
-    if (v.ph < 7.2) a.push("<b>Acidemia grave</b> (pH sotto 7,20): rischio di aritmie, ipotensione e scarsa risposta alle amine.");
-    if (v.ph > 7.6) a.push("<b>Alcalemia grave</b> (pH sopra 7,60): rischio di aritmie, convulsioni e vasocostrizione cerebrale.");
+    if (v.ph < 7.2) a.push("<b>Acidemia grave</b> (pH sotto 7,20): rischio di aritmie, ipotensione e scarsa risposta alle amine. Quanto pesa dipende soprattutto dalla causa." + rif("adrogue"));
+    if (v.ph > 7.6) a.push("<b>Alcalemia grave</b> (pH sopra 7,60): rischio di aritmie, convulsioni e vasocostrizione cerebrale." + rif("adrogue"));
     if (v.pao2 != null && v.pao2 < 60) a.push(`<b>${PO2} sotto 60.</b> Qui la saturazione crolla rapidamente.` + (v.pao2 < 45 ? " Confronta con il saturimetro: potrebbe essere un prelievo venoso." : ""));
     if (v.k != null && v.k >= 6) a.push("<b>Potassio ≥ 6.</b> Fai un ECG e escludi l'emolisi del campione.");
     if (v.k != null && v.k < 3) a.push("<b>Potassio sotto 3.</b> Rischio aritmico, soprattutto se c'è alcalosi. Controlla ECG e magnesio.");
-    if (v.lattato != null && v.lattato >= 4) a.push("<b>Lattato ≥ 4.</b> Cerca segni di ipoperfusione e ripeti il dosaggio per vedere l'andamento.");
+    if (v.lattato != null && v.lattato >= 4) a.push("<b>Lattato ≥ 4.</b> Cerca segni di ipoperfusione e ripeti il dosaggio per vedere l'andamento." + rif("lattato"));
     return a;
 }
 
@@ -241,7 +423,7 @@ function passi(r) {
     p.push({
         titolo: "Il pH è acido o basico?",
         esito: ["Acidemia", "pH nella norma", "Alcalemia"][r.statoPh + 1],
-        conto: `pH ${n(v.ph, 2)} · normale 7,35–7,45`,
+        conto: `pH ${n(v.ph, 2)} · normale 7,35–7,45${rif("abg")}`,
         testo: "Il pH ti dice chi sta vincendo, non quanti disturbi ci sono. " + (r.statoPh
             ? "Il compenso non riporta quasi mai il pH del tutto alla norma, quindi il lato in cui si trova indica il disturbo principale."
             : r.primario.tipo === "normale" ? "Un pH normale però non basta: due disturbi opposti possono annullarsi, per questo si guardano comunque CO<sub>2</sub>, bicarbonati e gap."
@@ -252,7 +434,7 @@ function passi(r) {
     p.push({
         titolo: "La colpa è del respiro o del metabolismo?",
         esito: t === "singolo" ? maiuscola(DISTURBI[r.primario.chiave]) : t === "misto" ? "Tutti e due" : t === "normale" ? "Nessun disturbo primario" : "Non determinabile",
-        conto: `${CO2} ${n(v.paco2)} mmHg (${["bassa", "normale", "alta"][c2 + 1]}, 35–45) · ${HCO3} ${n(v.hco3, 1)} mmol/l (${direzione[h2 + 1]}, 22–26)${r.hco3Stimato ? " · calcolato da pH e PaCO<sub>2</sub>" : ""}`,
+        conto: `${CO2} ${n(v.paco2)} mmHg (${["bassa", "normale", "alta"][c2 + 1]}, 35–45) · ${HCO3} ${n(v.hco3, 1)} mmol/l (${direzione[h2 + 1]}, 22–26)${rif("abg")}${r.hco3Stimato ? " · calcolato da pH e PaCO<sub>2</sub>" : ""}`,
         testo: `La CO<sub>2</sub> è un acido e la governa il polmone, in minuti. Il bicarbonato è una base e lo governa il rene, in giorni. Cerca quale dei due spinge il pH dalla parte in cui si trova: quello è il colpevole, l'altro sta compensando. `
             + ({ ma: "Qui il bicarbonato basso spiega l'acidità.", mk: "Qui il bicarbonato alto spiega l'alcalinità.", ra: "Qui la CO<sub>2</sub> alta spiega l'acidità.", rk: "Qui la CO<sub>2</sub> bassa spiega l'alcalinità." }[r.primario.chiave] || (t === "misto" ? "Qui spingono entrambi nella stessa direzione." : ""))
             + ` <span class="trucco">Trucco: se pH e ${CO2} si muovono nella stessa direzione il disturbo è metabolico, se vanno in direzioni opposte è respiratorio.</span>`
@@ -278,8 +460,8 @@ function passi(r) {
             titolo: "Il compenso è quello giusto?",
             esito: c.extra ? "No: c'è anche un'" + DISTURBI[c.extra]
                 : "Sì" + ({ acuta: ", da disturbo acuto", cronica: ", da disturbo cronico", intermedia: ", tra acuto e cronico" }[c.fase] || ""),
-            conto: met ? `${CO2} attesa ${n(c.min)}–${n(c.max)} · misurata ${n(v.paco2)}<br>${formula}`
-                : `${HCO3} atteso ${n(c.acuto, 1)} se acuto, ${n(c.cronico, 1)} se cronico (± 2) · misurato ${n(v.hco3, 1)}`,
+            conto: met ? `${CO2} attesa ${n(c.min)}–${n(c.max)} · misurata ${n(v.paco2)}<br>${formula}${c.chiave === "ma" ? rif("winter", "k360") : rif("javaheri", "k360")}`
+                : `${HCO3} atteso ${n(c.acuto, 1)} se acuto, ${n(c.cronico, 1)} se cronico (± 2) · misurato ${n(v.hco3, 1)}${c.chiave === "ra" ? rif("brackett", "martinu", "k360") : rif("arbus", "krapf", "k360")}`,
             testo: spiega + (extra ? ` <strong>${extra}</strong>` : c.fase === "intermedia" ? " <strong>Un valore a metà fa pensare a un disturbo di pochi giorni, o a una riacutizzazione su cronico.</strong>" : "")
                 + (met ? "" : " Acuto o cronico va sempre confermato con la storia clinica.")
         });
@@ -301,21 +483,21 @@ function passi(r) {
         if (g.livello > 0) testo += g.nascosta ? "<strong>Un gap così alto indica un'acidosi metabolica anche se pH e bicarbonati non la mostrano.</strong> "
             : r.lista.includes("ma") ? "" : "Qui è solo poco aumentato e senza acidosi metabolica: da solo è poco specifico. ";
         if (g.livello < 0) testo += "Un gap sotto la norma di solito non conta; se è molto basso pensa ad albumina bassa, errore di laboratorio o paraproteine. ";
-        if (g.rapporto != null) testo += `<br><br><b>Delta ratio ${n(g.rapporto, 1)}</b> (${n(g.eccesso, 1)} / ${n(24 - v.hco3, 1)}). Confronta quanto è salito il gap con quanto sono scesi i bicarbonati. `
+        if (g.rapporto != null) testo += `<br><br><b>Delta ratio ${n(g.rapporto, 1)}</b> (${n(g.eccesso, 1)} / ${n(24 - v.hco3, 1)}). Confronta quanto è salito il gap con quanto sono scesi i bicarbonati${rif("delta")}. È un indizio, non una prova${rif("rastegar")}. `
             + (g.rapporto < 0.4 ? "Sotto 0,4: prevale la perdita di bicarbonati, cioè una componente ipercloremica."
                 : g.rapporto < 0.8 ? "Tra 0,4 e 0,8: acidosi a gap aumentato e a gap normale insieme."
                     : g.rapporto <= 2 ? "Tra 0,8 e 2: basta la sola acidosi a gap aumentato a spiegare tutto."
                         : "Sopra 2: i bicarbonati partivano già alti, per un'alcalosi metabolica o per una ritenzione cronica di CO<sub>2</sub>.");
-        testo += v.albumina == null ? "<br><br><b>Albumina non inserita.</b> Se è bassa, il gap vero è più alto di questo: aggiungi 2,5 per ogni g/dl sotto 4."
+        testo += v.albumina == null ? "<br><br><b>Albumina non inserita.</b> Se è bassa, il gap vero è più alto di questo: aggiungi 2,5 per ogni g/dl sotto 4." + rif("figge")
             : "";
         if (v.lattato != null) testo += `<br><br><b>Lattato ${n(v.lattato, 1)}</b>: ` + (v.lattato > 2
-            ? "sopra 2 è aumentato." + (g.eccesso > v.lattato + 5 ? " Però non basta a spiegare tutto il gap: cerca anche chetoni, insufficienza renale e tossici." : "") : "normale" + (g.livello > 0 ? ": cerca un altro acido." : "."));
+            ? `sopra 2 è aumentato.${rif("lattato")}` + (g.eccesso > v.lattato + 5 ? " Però non basta a spiegare tutto il gap: cerca anche chetoni, insufficienza renale e tossici." : "") : "normale" + (g.livello > 0 ? ": cerca un altro acido." : "."));
         p.push({
             titolo: "Ci sono acidi nascosti? (gap anionico)",
             esito: g.livello > 0 ? "Gap aumentato" : g.livello < 0 ? "Gap sotto la norma" : "Gap normale",
             conto: `(${n(v.na)}${g.conK ? " + " + n(v.k, 1) : ""}) − (${n(v.cl)} + ${n(v.hco3, 1)}) = ${n(g.grezzo, 1)}`
-                + (v.albumina != null ? ` · corretto per albumina ${n(g.gap, 1)}` : "")
-                + `<br>Normale ${g.norma[0]}–${g.norma[1]} ${g.conK ? "con il potassio" : "senza il potassio"}`,
+                + (v.albumina != null ? ` · corretto per albumina ${n(g.gap, 1)}${rif("figge")}` : "")
+                + `<br>Normale ${g.norma[0]}–${g.norma[1]} ${g.conK ? "con il potassio" : "senza il potassio"}${rif("gapnorma", "kraut")}`,
             testo
         });
     }
@@ -326,13 +508,13 @@ function passi(r) {
         testo: `Senza ${PO2} e ${FIO2} l'ossigenazione non si valuta. Se il prelievo è venoso lascia ${PO2} vuota: non dice nulla sui polmoni.`
     });
     else {
-        let testo = `<b>${PO2}</b>: sotto 80 è ipossiemia, sotto 60 è insufficienza respiratoria. Se il paziente è in ossigeno si usa invece il P/F, sotto 300. Con l'età qualche punto in meno è normale.<br><br>`
-            + `<b>P/F</b> è ${PO2} diviso ${FIO2}: serve a confrontare pazienti con quantità di ossigeno diverse. Una ${PO2} di 90 è ottima in aria ambiente e pessima al 60%. Sopra 400 è normale; a 300, 200 e 100 stanno le soglie dell'ARDS, che però richiede anche il quadro clinico, la radiologia e una PEEP di almeno 5.`;
+        let testo = `<b>${PO2}</b>: sotto 80 è ipossiemia, sotto 60 è insufficienza respiratoria. Se il paziente è in ossigeno si usa invece il P/F, sotto 300. Con l'età qualche punto in meno è normale.${rif("insuff", "ahrf")}<br><br>`
+            + `<b>P/F</b> è ${PO2} diviso ${FIO2}: serve a confrontare pazienti con quantità di ossigeno diverse. Una ${PO2} di 90 è ottima in aria ambiente e pessima al 60%. Sopra 400 è normale; a 300, 200 e 100 stanno le soglie dell'ARDS, che però richiede anche il quadro clinico, la radiologia e una PEEP di almeno 5.${rif("pf", "berlin")}`;
         if (o.gradiente != null) {
-            testo += `<br><br><b>Gradiente alveolo-arterioso</b>: quanto ossigeno si perde tra alveolo e sangue. L'alveolo dovrebbe contenerne ${n(o.alveolare)} mmHg, nel sangue ce ne sono ${n(v.pao2)}. `;
+            testo += `<br><br><b>Gradiente alveolo-arterioso</b>: quanto ossigeno si perde tra alveolo e sangue. L'alveolo dovrebbe contenerne ${n(o.alveolare)} mmHg, nel sangue ce ne sono ${n(v.pao2)}.${rif("alveolare")} `;
             if (o.gradiente < -5) testo += `<strong>Un gradiente negativo è impossibile: la ${FIO2} reale è probabilmente più alta di quella inserita.</strong>`;
             else if (!o.ariaAmbiente) testo += "Il limite per età vale solo in aria ambiente: con l'ossigeno il gradiente sale anche nei sani, quindi qui guarda il P/F.";
-            else if (o.alterato == null) testo += "Inserisci l'età per sapere se è normale: il limite è età/4 + 4.";
+            else if (o.alterato == null) testo += "Inserisci l'età per sapere se è normale: il limite è età/4 + 4." + rif("alveolare", "mellemgaard");
             else if (o.alterato) testo += "È sopra il limite per età, quindi il problema è nel polmone o nel suo circolo: polmonite, embolia, edema, fibrosi, shunt.";
             else testo += o.grado ? (v.paco2 > 45 ? "È normale: il polmone scambia bene, il paziente semplicemente ventila poco. Pensa a sedativi, sistema nervoso, muscoli."
                 : "È normale nonostante la PaO<sub>2</sub> ridotta: controlla la pressione atmosferica (quota) e i valori inseriti.") : "È entro il limite per età: lo scambio funziona.";
@@ -341,14 +523,14 @@ function passi(r) {
             titolo: "Come sta l'ossigeno?",
             esito: o.tipo ? "Insufficienza respiratoria di tipo " + o.tipo : o.grado ? "Ipossiemia lieve" : o.gradoPf > 1 ? "P/F ridotto" : o.alterato ? "PaO<sub>2</sub> normale, gradiente aumentato" : "Ossigenazione nella norma",
             conto: `${PO2} ${n(v.pao2)} mmHg con ${FIO2} ${n(v.fio2 * 100)}% · P/F ${n(o.pf)} (${["normale", "poco ridotto", "ridotto", "molto ridotto", "gravemente ridotto"][o.gradoPf]})`
-                + (o.gradiente != null ? `<br>Gradiente A-a ${n(o.gradiente)} mmHg${o.ariaAmbiente && o.atteso != null ? ` · limite per età ${n(o.atteso)}` : ""}` : ""),
+                + (o.gradiente != null ? `<br>Gradiente A-a ${n(o.gradiente)} mmHg${o.ariaAmbiente && o.atteso != null ? ` · limite per età ${n(o.atteso)}${rif("alveolare", "mellemgaard")}` : ""}` : ""),
             testo
         });
     }
     return p;
 }
 
-/* ---------- 3. Interfaccia ---------- */
+/* ---------- 5. Interfaccia ---------- */
 
 const ESEMPI = [
     ["Chetoacidosi diabetica", { ph: 7.12, paco2: 19, hco3: 6, pao2: 112, fio2: 21, anni: 24, na: 134, k: 5.6, cl: 99, lattato: 1.8 }],
@@ -357,6 +539,7 @@ const ESEMPI = [
     ["Embolia polmonare", { ph: 7.50, paco2: 28, hco3: 21.5, pao2: 62, fio2: 21, anni: 55, na: 139, k: 3.9, cl: 107 }],
     ["Sepsi con albumina bassa", { ph: 7.24, paco2: 34, hco3: 14, pao2: 78, fio2: 40, anni: 68, na: 136, k: 4.8, cl: 106, albumina: 2, lattato: 6.5 }],
     ["Overdose da oppioidi", { ph: 7.18, paco2: 72, hco3: 26, pao2: 55, fio2: 21, anni: 30, na: 140, k: 4.5, cl: 103 }],
+    ["Insufficienza renale con potassio alto", { ph: 7.29, paco2: 26, hco3: 12, pao2: 96, fio2: 21, anni: 70, na: 136, k: 7.1, cl: 100 }],
     ["Tutto normale", { ph: 7.41, paco2: 39, hco3: 24, pao2: 95, fio2: 21, anni: 35, na: 140, k: 4.1, cl: 105 }]
 ];
 
@@ -445,7 +628,7 @@ if (typeof document !== "undefined") {
             $("titolo").textContent = r.errori.length ? "Controlla i valori" : vuoto ? "Inserisci pH e PaCO₂ per iniziare" : "Manca " + r.mancanti.map(k => NOMI[k]).join(" e ");
             $("sintesi").textContent = r.errori.length ? "Sembra un errore di battitura: " + r.errori.map(k => NOMI[k]).join(", ") + "."
                 : "Il risultato si aggiorna mentre scrivi. Se non ricordi come funziona, prova un esempio qui sopra.";
-            $("avvisi").innerHTML = $("passi").innerHTML = $("cause").innerHTML = "";
+            $("avvisi").innerHTML = $("passi").innerHTML = $("cause").innerHTML = $("correzioni").innerHTML = "";
             $("dettagli").hidden = true;
             return;
         }
@@ -456,9 +639,14 @@ if (typeof document !== "undefined") {
         $("sintesi").innerHTML = (esempio ? `<b>Esempio: ${esempio}.</b> ` : "") + frasiVerdetto(r);
         $("avvisi").innerHTML = avvisi(r).map(a => `<li>${a}</li>`).join("");
         $("passi").innerHTML = passi(r).map(p => `<li><h3>${p.titolo}</h3><p class="esito">${p.esito}</p>${p.conto ? `<p class="conto">${p.conto}</p>` : ""}<p class="spiega">${p.testo}</p></li>`).join("");
+        const schede = correzioni(r), minore = r.v.anni != null && r.v.anni < 18;
+        $("correzioni").innerHTML = !schede.length ? "" : `<h2>Come correggere</h2>` + (minore
+            ? `<p class="premessa">Le dosi di questa sezione valgono solo per gli adulti, quindi per questo paziente non le mostro. Usa un riferimento pediatrico.</p>`
+            : `<p class="premessa">Proposte per adulti, da adattare al paziente e ai protocolli del tuo reparto. Controlla allergie, funzione renale e controindicazioni prima di prescrivere.${r.incongruente || r.primario.tipo === "incoerente" ? " <strong>I valori inseriti non sono coerenti tra loro: verificali prima di trattare.</strong>" : ""}</p>
+            <div class="schede">${schede.map(c => `<article><h3>${c.titolo}${c.urgente ? " <span class=\"urgente\">Urgente</span>" : ""}</h3><ul>${c.voci.map(x => `<li>${x}</li>`).join("")}</ul>${c.attenzione ? `<p class="attenzione"><b>Attenzione.</b> ${c.attenzione}</p>` : ""}</article>`).join("")}</div>`);
         $("cause").innerHTML = r.lista.length ? "<h2>A cosa pensare</h2><div class=\"griglia-cause\">" + r.lista.map(k => {
-            const [t, perche, voci, poi] = testoCausa(k, r.gap);
-            return `<article><h3>${t}</h3><p>${perche}</p><ul>${voci.map(x => `<li>${x}</li>`).join("")}</ul>${poi ? `<p class="poi">${poi}</p>` : ""}</article>`;
+            const [t, perche, voci, poi] = testoCausa(k, r.gap), fonte = rif({ ma: "msdma", mk: "msdmk", ra: "msdra", rk: "msdrk" }[k]);
+            return `<article><h3>${t}</h3><p>${perche}${fonte}</p><ul>${voci.map(x => `<li>${x}</li>`).join("")}</ul>${poi ? `<p class="poi">${poi}</p>` : ""}</article>`;
         }).join("") + "</div>" : "";
     };
 
@@ -481,6 +669,11 @@ if (typeof document !== "undefined") {
     $("svuota").addEventListener("click", () => { esempio = null; $("esempi").value = ""; riempi({}); aggiorna(); $("ph").focus(); });
     $("mostra").addEventListener("change", e => document.body.classList.toggle("compatto", !e.target.checked));
     document.body.classList.toggle("compatto", !$("mostra").checked);
+    document.querySelectorAll("[data-rif]").forEach(e => { e.innerHTML = rif(...e.dataset.rif.split(" ")); });
+    $("fonti").innerHTML = FONTI.map((f, i) => (f[1] ? `${i ? "</ol>" : ""}<h4>${f[1]}</h4><ol start="${i + 1}">` : "")
+        + `<li id="fonte-${i + 1}">${f[3] ? `<a href="${f[3]}" target="_blank" rel="noopener">${f[2]}</a>` : f[2]}</li>`).join("") + "</ol>";
     riempi({});
     aggiorna();
 }
+
+if (typeof module !== "undefined") module.exports = { analizza, correzioni, FONTI };
