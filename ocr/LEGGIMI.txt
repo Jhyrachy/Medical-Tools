@@ -1,0 +1,8 @@
+Lettore di testo usato da emogas.html per leggere la foto del referto.
+Gira tutto nel browser: la foto non viene inviata a nessuno.
+
+tesseract.min.js, worker.min.js        tesseract.js 7.0.0        https://github.com/naptha/tesseract.js
+tesseract-core-simd-lstm.wasm.js       tesseract.js-core 7.0.0   https://github.com/naptha/tesseract.js-core
+eng.traineddata.gz                     @tesseract.js-data/eng, 4.0.0_best_int
+
+Licenza Apache 2.0: vedi LICENSE. Il pacchetto npm dei dati (@tesseract.js-data/eng) dichiara invece licenza MIT. I file sono quelli originali dei pacchetti npm, senza il rimando alle source map.

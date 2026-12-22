@@ -7,6 +7,8 @@
     <title>Analisi Emogas</title>
     <meta name="author" content="Dr Jacopo Pieri">
     <meta name="description" content="Analisi guidata dell'emogas, con la spiegazione di ogni passaggio">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
     <link rel="stylesheet" href="emogas.css">
 </head>
 
@@ -18,6 +20,17 @@
 
     <main>
         <form id="modulo">
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'emogas</span></label>
+                <p class="aiuto">Inquadra solo la stampa, da vicino e senza ombre. La foto resta sul tuo dispositivo: non viene inviata né salvata.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details>
+                    <summary>Oppure incolla il testo</summary>
+                    <p class="aiuto">Se la foto non si legge bene: aprila nel telefono, tieni premuto sul testo, copialo e incollalo qui.</p>
+                    <textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="pH 7,31&#10;pCO2 52 mmHg"></textarea>
+                    <button type="button" id="leggi-testo">Leggi il testo</button>
+                </details>
+            </div>
             <div class="azioni">
                 <select id="esempi" aria-label="Carica un esempio"></select>
                 <button type="button" id="svuota">Svuota</button>
@@ -64,6 +77,8 @@
         </form>
 
         <div class="risultati">
+            <section id="verifica" class="verifica" hidden></section>
+
             <section id="verdetto" class="verdetto vuoto">
                 <div aria-live="polite">
                     <h2 id="titolo">Inserisci pH e PaCO₂ per iniziare</h2>
@@ -77,6 +92,8 @@
 
             <ul id="avvisi" class="avvisi"></ul>
 
+            <section id="correzioni"></section>
+
             <section id="dettagli" hidden>
                 <div class="testata">
                     <h2>Il ragionamento, passo per passo</h2>
@@ -84,8 +101,6 @@
                 </div>
                 <ol id="passi" class="passi"></ol>
             </section>
-
-            <section id="correzioni"></section>
 
             <section>
                 <h2>Dove cade il paziente</h2>
@@ -159,5 +174,7 @@
     </section>
 
     <script src="emogas.js"></script>
+
+    <script src="emogas-ocr.js"></script>
 </body>
 </html>
