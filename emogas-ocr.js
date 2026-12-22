@@ -17,6 +17,9 @@ const ETICHETTE = {
     k: /(?<![A-Z])C?K(?![A-Z])|POTASSI/,
     cl: /(?<![A-Z])C?C[LI1|](?![A-Z0-9])|CLORO|CLORURO|CHLORIDE/,
     lattato: /(?<![A-Z])C?LAC(?![A-Z])|LATTAT|LACTAT/,
+    hb: /(?<![A-Z0-9])[CO0]?T?H[B8]C?(?![A-Z0-9])|EMOGLOB|HEMOGLOB/,
+    ca: /(?<![A-Z])[CI]?CA(\s?[2Z](?![.,\d])|\+)?(?![A-Z])|CALCIO/,
+    glicemia: /(?<![A-Z])[CO0]?GLU(?![A-Z])|GLICEMIA|GLUCOS/,
     albumina: /ALBUMIN/,
     anni: /(?<![A-Z])(ETA['’`]?|ETÀ|AGE)(?![A-Z])/
 };
@@ -27,11 +30,14 @@ const ESCLUDI = {
     paco2: /[2Z]\s?\(?\s?T\b/,
     pao2: /[2Z]\s?\(?\s?T\b|\/\s?F|A\s?[-–,]\s?A|P\s?50/,
     fio2: /P\s?A?[O0Q][2Z]?\s?[\/(]|H\s?B|\/\s?F/,
+    //Le frazioni dell'emoglobina (FO2Hb, COHb, MetHb) sono in percentuale: non sono l'emoglobina
+    hb: /F\s?[O0QCMH]|[O0Q][,.;2Z]?\s?H\s?B|MET|SAT/,
+    ca: /7[.,]4/,
     na: /GAP/, k: /GAP/, cl: /GAP/
 };
 
 //I decimali si perdono facilmente: questi valori sono sempre stampati con la virgola
-const SEMPRE_DECIMALE = ["ph", "k", "lattato"];
+const SEMPRE_DECIMALE = ["ph", "k", "lattato", "hb", "ca"];
 
 const pulisci = s => s.toUpperCase().replace(/[₂²]/g, "2").replace(/[₃³]/g, "3").replace(/[⁺]/g, "+").replace(/[⁻−–—]/g, "-");
 
@@ -76,10 +82,26 @@ function interpreta(k, letto) {
     }
     if (k === "fio2" && x <= 1) x *= 100;
     if (k === "albumina" && x > 10) x /= 10;
+    //Unità diverse da quelle del calcolatore: l'unità stampata decide la conversione
+    let gia = false;
+    if (k === "hb") {
+        if (/^\s*%/.test(letto.resto)) return null;
+        if (/^\s*G\s?\/\s?[L1I|]/.test(letto.resto)) { x /= 10; gia = true; }
+        else if (/^\s*M\s?M/.test(letto.resto)) { x = Math.round(x * 16.11) / 10; dubbio = "unita"; }
+    }
+    if (k === "ca") {
+        if (/^\s*M\s?G/.test(letto.resto)) { x = Math.round(x / 4.008 * 100) / 100; dubbio = "unita"; }
+        else if (intero && x >= 30) { x /= 100; dubbio = "virgola"; }
+        else if (x > 3) dubbio = "unita";
+    }
+    if (k === "glicemia") {
+        if (/^\s*M\s?M/.test(letto.resto)) { x = Math.round(x * 18.016); dubbio = dubbio || "unita"; }
+        else if (x < 40) dubbio = "unita";
+    }
     const min = k === "fio2" ? 15 : PLAUSIBILE[k][0], max = k === "fio2" ? 100 : PLAUSIBILE[k][1];
     if (intero && x > max && x / 10 >= min && x / 10 <= max) { x /= 10; dubbio = "virgola"; }
-    if (intero && SEMPRE_DECIMALE.includes(k)) {
-        if (x >= 10 && x / 10 >= min) x /= 10;   //gli analizzatori stampano sempre la virgola: 11 è 1,1
+    if (intero && !gia && SEMPRE_DECIMALE.includes(k)) {
+        if (x >= 10 && x / 10 >= min && !["hb", "ca"].includes(k)) x /= 10;   //gli analizzatori stampano sempre la virgola: 11 è 1,1
         dubbio = "virgola";
     }
     if (x < min || x > max) return null;
@@ -158,7 +180,7 @@ function controlla(r) {
     r.incoerente = !!(ph && paco2 && hco3 && Math.abs(phCalcolato(paco2.valore, hco3.valore) - ph.valore) > 0.04);
     if (r.incoerente) [ph, paco2, hco3].forEach(v => { v.dubbio = v.dubbio || "terna"; });
     //Valori da emergenza: una lettura sbagliata qui farebbe danni, quindi si confermano sempre
-    const critici = { ph: x => x < 7.2 || x > 7.6, k: x => x >= 6 || x <= 2.5, na: x => x < 125 || x > 160, paco2: x => x > 70, pao2: x => x < 45, lattato: x => x >= 4 };
+    const critici = { ph: x => x < 7.2 || x > 7.6, k: x => x >= 6 || x <= 2.5, na: x => x < 125 || x > 160, paco2: x => x > 70, pao2: x => x < 45, lattato: x => x >= 4, hb: x => x < 7, ca: x => x < 0.9 || x > 1.6, glicemia: x => x < 70 || x >= 400 };
     for (const k in critici) if (r.valori[k] && !r.valori[k].dubbio && critici[k](r.valori[k].valore)) r.valori[k].dubbio = "critico";
     return r;
 }
@@ -388,7 +410,7 @@ async function leggiFoto(file, avanzamento) {
         }
         let r = unisci(prima, await leggiTela(worker, prepara(tela, true)));
         //Se manca qualcosa, terza lettura cercando parole sparse invece di un blocco di testo
-        if (["ph", "paco2", "pao2", "hco3", "fio2", "na", "k", "cl", "lattato"].some(k => !r.valori[k] || r.valori[k].ricavata)) {
+        if (["ph", "paco2", "pao2", "hco3", "fio2", "na", "k", "cl", "lattato", "hb", "ca", "glicemia"].some(k => !r.valori[k] || r.valori[k].ricavata)) {
             await worker.setParameters({ tessedit_pageseg_mode: "11" });
             const altra = await leggiTela(worker, prepara(tela, false));
             for (const k in altra.valori) if (!r.valori[k] || (r.valori[k].ricavata && !altra.valori[k].ricavata)) r.valori[k] = Object.assign(altra.valori[k], { dubbio: altra.valori[k].dubbio || "unica" });
@@ -420,7 +442,7 @@ if (typeof document !== "undefined") {
 
     //Mostra i valori letti; entrano nel calcolatore solo dopo la conferma
     const mostra = (r, righe) => {
-        const trovati = Object.keys(ETICHETTE).filter(k => r.valori[k]), utili = ["ph", "paco2", "pao2", "hco3", "na", "k", "cl", "lattato"];
+        const trovati = Object.keys(ETICHETTE).filter(k => r.valori[k]), utili = ["ph", "paco2", "pao2", "hco3", "na", "k", "cl", "lattato", "hb", "ca", "glicemia"];
         if (!trovati.length) {
             chiudi();
             stato(r.tela ? "Non sono riuscito a leggere nessun valore. Riprova più da vicino, con il foglio piatto e senza ombre, inquadrando solo la stampa." : "In questo testo non trovo valori di emogas.", true);

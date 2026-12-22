@@ -9,19 +9,21 @@
 
 const NORMA = {
     ph: [7.35, 7.45], paco2: [35, 45], hco3: [22, 26], pao2: [80, 100],
-    na: [135, 145], k: [3.5, 5], cl: [98, 106], lattato: [0, 2]
+    na: [135, 145], k: [3.5, 5], cl: [98, 106], lattato: [0, 2],
+    hb: [12, 17], ca: [1.15, 1.33], glicemia: [70, 140]
 };
 
 //Limiti oltre i quali il valore è quasi certamente un errore di battitura
 const PLAUSIBILE = {
     ph: [6.5, 8], paco2: [5, 200], hco3: [1, 80], pao2: [10, 700], fio2: [0.15, 1], anni: [0, 120],
     na: [90, 200], k: [1, 12], cl: [50, 160], albumina: [0.5, 7], lattato: [0, 40],
+    hb: [2, 25], ca: [0.3, 4], glicemia: [10, 1500],
     patm: [250, 800], ph2o: [20, 80], rq: [0.6, 1.2]
 };
 
 const NOMI = {
     ph: "pH", paco2: "PaCO₂", hco3: "HCO₃⁻", pao2: "PaO₂", fio2: "FiO₂", anni: "Età", na: "Na⁺", k: "K⁺",
-    cl: "Cl⁻", albumina: "Albumina", lattato: "Lattato", patm: "Pressione atmosferica", ph2o: "Pressione del vapore acqueo", rq: "Quoziente respiratorio"
+    cl: "Cl⁻", albumina: "Albumina", lattato: "Lattato", hb: "Emoglobina", ca: "Ca²⁺", glicemia: "Glicemia", patm: "Pressione atmosferica", ph2o: "Pressione del vapore acqueo", rq: "Quoziente respiratorio"
 };
 
 const DISTURBI = {
@@ -190,7 +192,7 @@ const FONTI = [
     ["msdrk", "", "Respiratory alkalosis. MSD Manual Professional.", "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/respiratory-alkalosis"],
     ["sglt2", "", "Peters AL et al. Euglycemic diabetic ketoacidosis: a potential complication of treatment with SGLT2 inhibition. Diabetes Care 2015.", "https://read.qxmd.com/read/26078479/euglycemic-diabetic-ketoacidosis-a-potential-complication-of-treatment-with-sodium-glucose-cotransporter-2-inhibition"],
     ["dka", "", "Hyperglycaemic crises in adults with diabetes: a consensus report. Diabetologia 2024;67:1455–79.", "https://doi.org/10.1007/s00125-024-06183-8", "Liquidi p. 1463; insulina p. 1465; potassio e bicarbonato p. 1467; schema p. 1464."],
-    ["ssc", "", "Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/", "Liquidi racc. 5; pressione media racc. 9; noradrenalina racc. 37; antibiotico racc. 12; drenaggio della sede infetta racc. 27, p. 1201; bicarbonato racc. 71–72."],
+    ["ssc", "", "Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/", "Liquidi racc. 5; pressione media racc. 9; noradrenalina racc. 37; antibiotico racc. 12; drenaggio della sede infetta racc. 27, p. 1201; trasfusione racc. 61; glicemia racc. 69; bicarbonato racc. 71–72."],
     ["fomepizolo", "", "Fomepizole, Australian Public Assessment Report. Therapeutic Goods Administration 2017.", "https://www.tga.gov.au/sites/default/files/auspar-fomepizole-170817.docx"],
     ["extrip", "", "Ghannoum M et al. Extracorporeal treatment for ethylene glycol poisoning: recommendations from the EXTRIP workgroup. Crit Care 2023;27:56.", "https://doi.org/10.1186/s13054-022-04227-2"],
     ["niv", "", "Rochwerg B et al. Official ERS/ATS clinical practice guidelines: noninvasive ventilation for acute respiratory failure. Eur Respir J 2017;50:1602426.", "https://pubmed.ncbi.nlm.nih.gov/28860265/", "BPCO domanda 1, p. 4–6; edema polmonare domanda 2, p. 6."],
@@ -206,7 +208,15 @@ const FONTI = [
     ["iponatremia", "", "Spasovski G et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia. Eur J Endocrinol 2014;170:G1–47.", "https://doi.org/10.1530/EJE-13-1020", "Sintomi p. G10; TURP p. G20; sintomi gravi racc. 7.1; moderati 7.2; limiti 7.1.2.4 e 7.4; correzione troppo rapida 7.5."],
     ["hillier", "", "Hillier TA et al. Hyponatremia: evaluating the correction factor for hyperglycemia. Am J Med 1999;106:399–403.", "https://pubmed.ncbi.nlm.nih.gov/10225241/"],
     ["ipernatremia", "", "Hypernatremia. StatPearls, NCBI Bookshelf NBK441960.", "https://www.ncbi.nlm.nih.gov/books/NBK441960/"],
-    ["iperna12", "", "Revisione sulla velocità di correzione dell'ipernatremia. PMC3894528.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3894528"]
+    ["iperna12", "", "Revisione sulla velocità di correzione dell'ipernatremia. PMC3894528.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3894528"],
+
+    ["aabb", "Emoglobina, calcio e glicemia", "Carson JL et al. Red blood cell transfusion: 2023 AABB international guidelines. JAMA 2023;330:1892–902.", "https://pubmed.ncbi.nlm.nih.gov/37824153/"],
+    ["ipocalcemia", "", "Turner J et al. Emergency management of acute hypocalcaemia in adult patients. Society for Endocrinology. Endocr Connect 2016;5:G7–8.", "https://doi.org/10.1530/EC-16-0056"],
+    ["catrauma", "", "Ionized calcium in the trauma patient. University of Maryland, Emergency Medicine Educational Pearls. Definisce grave un calcio ionizzato sotto 0,9 mmol/l.", "https://www.medschool.umaryland.edu/em/cme/umem-educational-pearls/?id=4228"],
+    ["ipercalcemia", "", "Walsh J et al. Emergency management of acute hypercalcaemia in adult patients. Society for Endocrinology. Endocr Connect 2016;5:G9–11.", "https://doi.org/10.1530/EC-16-0055"],
+    ["ipercagradi", "", "Hypercalcemia: practice essentials. Medscape. Gradi secondo il calcio ionizzato.", "https://www.emedicine.com/med/topic1068.htm"],
+    ["jbds", "", "Joint British Diabetes Societies. The hospital management of hypoglycaemia in adults with diabetes mellitus. Gennaio 2023.", "https://abcd.care/sites/default/files/site_uploads/JBDS_Guidelines_Current/JBDS_01_Hypo_Guideline_with_QR_code_January_2023.pdf"],
+    ["ada", "", "American Diabetes Association. Diabetes care in the hospital: Standards of Care in Diabetes 2024.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10725815"]
 ];
 
 //Rimando numerato alle fonti: rif("winter", "k360")
@@ -231,7 +241,7 @@ function correzioni(r) {
             "<b>Prima di tutto</b>: ECG a 12 derivazioni e ripeti il prelievo se sospetti emolisi. Non aspettare il risultato se l'ECG è alterato." + `${v.k >= 6.5 ? " Tieni il paziente sotto monitor." : ""}${rif("ukka")}`,
             `<b>Proteggere il cuore, se l'ECG è alterato</b> (T appuntite, P piatte o assenti, QRS largo, bradicardia): calcio gluconato 10% 30 ml ev in 10 minuti, in una vena grossa. Ripeti l'ECG e valuta un'altra dose dopo 5 minuti se le alterazioni restano. In arresto o quasi: calcio cloruro 10% 10 ml in 5 minuti. L'effetto dura circa un'ora.${rif("ukka")} Non abbassa il potassio.`,
             `<b>Spostarlo nelle cellule</b>: insulina rapida 10 unità in 25 g di glucosio ev, in 15–30 minuti. Sono 250 ml di glucosata al 10%, 125 ml al 20% o 50 ml al 50%. ${v.k >= 6.5 ? "Raccomandata da 6,5 in su." : "Tra 6,0 e 6,4 è un'opzione, non un obbligo."}${rif("ukka")}`,
-            `<b>Attenzione all'ipoglicemia</b>: controlla la glicemia prima, ogni 30 minuti per 2 ore, poi ogni ora fino a 6 ore. Se parte sotto 126 mg/dl (7 mmol/l), continua con glucosata 10% a 50 ml/h per 5 ore.${rif("ukka")}`,
+            `<b>Attenzione all'ipoglicemia</b>: controlla la glicemia prima, ogni 30 minuti per 2 ore, poi ogni ora fino a 6 ore. Se parte sotto 126 mg/dl (7 mmol/l), continua con glucosata 10% a 50 ml/h per 5 ore.${rif("ukka")}` + (v.glicemia != null && v.glicemia < 126 ? ` <strong>Qui parte da ${n(v.glicemia)}: serve.</strong>` : ""),
             `<b>Cerca un'ostruzione</b>: globo vescicale, idronefrosi, catetere chiuso. Se c'è, il drenaggio è la cura della causa; la ritenzione urinaria è tra quelle reversibili.${rif("ukka")} Ma con l'ECG alterato prima viene il calcio.`,
             "<b>Sospendi</b> ACE-inibitori, sartani, antialdosteronici, FANS e supplementi di potassio."],
         chiama: v.k >= 6.5 ? `<b>Anestesista e nefrologo subito</b>, mentre inizi la terapia.${rif("ukka")}` : "<b>Internista o nefrologo</b>. Anestesista subito se l'ECG è alterato, se il paziente è debole o se il potassio sale in fretta.",
@@ -347,7 +357,7 @@ function correzioni(r) {
     if (v.na != null && v.na < 135) s.push({
         titolo: `Sodio basso (${n(v.na)})`, urgente: v.na < 125,
         subito: [
-            `<b>Guarda la glicemia</b>: ogni 100 mg/dl sopra 100 abbassano il sodio di circa 2,4.${rif("hillier")} In quel caso si cura la glicemia.`,
+            `<b>Guarda la glicemia</b>: ogni 100 mg/dl sopra 100 abbassano il sodio di circa 2,4.${rif("hillier")} In quel caso si cura la glicemia.` + (v.glicemia > 180 ? ` <strong>Qui, corretto per la glicemia di ${n(v.glicemia)}, il sodio sarebbe circa ${n(v.na + 2.4 * (v.glicemia - 100) / 100)}.</strong>` : ""),
             `<b>Se è durante o dopo una TURP</b>: pensa all'assorbimento del liquido di irrigazione. Ferma l'irrigazione con glicina e misura l'osmolarità: spesso è normale, e allora l'ipertonica non è la risposta automatica.${rif("iponatremia")}`,
             "<b>Guarda i sintomi</b>: vomito, sonnolenza, convulsioni e coma sono gravi; nausea, confusione e cefalea moderati.",
             "<b>Non dare soluzioni ipotoniche</b> (glucosata 5%) e rivedi i farmaci, soprattutto i tiazidici."],
@@ -373,6 +383,78 @@ function correzioni(r) {
             attenzione: `Se dura da più di 48 ore o non sai da quanto, non scendere più di 12 mmol/l al giorno: rischio di edema cerebrale.${rif("iperna12", "ipernatremia")}`
         });
     }
+
+    if (v.hb != null && v.hb < 12) s.push({
+        titolo: `Emoglobina bassa (${n(v.hb, 1)})`, urgente: v.hb < 7,
+        subito: [
+            "<b>Cerca un sanguinamento</b>: ematuria con coaguli, drenaggi, ferita, addome, feci nere. Controlla pressione, frequenza e diuresi.",
+            "<b>Conferma con un emocromo</b> e confronta con i valori precedenti. Se il campione è diluito da un'infusione il numero è falso.",
+            v.hb < 10 ? "<b>Gruppo e prove crociate</b>, coagulazione, due accessi venosi se sanguina. Rivedi anticoagulanti e antiaggreganti." : "<b>Ripeti il controllo</b> se è un calo recente o se è appena operato. Rivedi anticoagulanti e antiaggreganti.",
+            `<b>Quando trasfondere, se è stabile e non sanguina</b>: sotto 7 g/dl. Sotto 8 se è cardiopatico o dopo chirurgia ortopedica, sotto 7,5 dopo cardiochirurgia.${rif("aabb")} `
+                + (v.hb < 7 ? "<strong>Qui è sotto 7: valuta la trasfusione adesso.</strong>" : v.hb < 8 ? "<strong>Qui è tra 7 e 8: decidono cuore e sintomi.</strong>" : "<strong>Qui è sopra queste soglie.</strong>")],
+        chiama: v.hb < 7 ? "<b>Anestesista subito</b> se sanguina o è instabile. Altrimenti internista o centro trasfusionale adesso."
+            : "<b>Anestesista subito</b> se sanguina, è ipoteso o tachicardico, anche con un'emoglobina discreta. Altrimenti internista se la causa non è chiara.",
+        voci: [
+            "<b>Se è stabile</b>: un'unità alla volta, poi rivaluta il paziente e ripeti l'emoglobina.",
+            `<b>Non guardare solo il numero</b>: ischemia cardiaca, ipossia grave ed emorragia in corso giustificano una soglia più alta.${rif("ssc")}`,
+            "<b>La saturazione può ingannare</b>: può essere 100% e l'ossigeno trasportato essere comunque poco." + (lattatoAlto ? " Qui il lattato è alto: è un motivo in più per non aspettare." : "")],
+        attenzione: "In un'emorragia acuta l'emoglobina scende tardi: all'inizio può sembrare normale. Le soglie qui sopra non valgono se sta sanguinando."
+    });
+
+    if (v.ca != null && v.ca < NORMA.ca[0]) s.push({
+        titolo: `Calcio ionizzato basso (${n(v.ca, 2)})`, urgente: v.ca < 0.9,
+        subito: [
+            "<b>Cerca i sintomi</b>: formicolii a bocca e dita, crampi, spasmi, laringospasmo, convulsioni.",
+            "<b>ECG</b>: guarda se il QT è lungo.",
+            "<b>Controlla magnesio, fosforo, creatinina e potassio</b>. Se il magnesio è basso il calcio non risale finché non lo correggi.",
+            v.ph > 7.45 ? "<b>Attenzione al pH</b>: l'alcalosi abbassa da sola il calcio ionizzato. Qui il pH è alto: curarla può bastare." : "<b>Pensa alle cause</b>: trasfusioni massive, sepsi, insufficienza renale, pancreatite, chirurgia di collo o tiroide."],
+        chiama: v.ca < 0.9 ? `<b>Anestesista subito</b>: sotto 0,9 è considerato grave.${rif("catrauma")}` : "<b>Anestesista subito</b> se ci sono sintomi o il QT è lungo. Altrimenti internista, in giornata.",
+        voci: [
+            `<b>Se ci sono sintomi o il QT è lungo</b>: calcio gluconato 10% 10–20 ml in 50–100 ml di glucosata 5%, ev in 10 minuti sotto monitor. Si può ripetere finché i sintomi passano.${rif("ipocalcemia")}`,
+            `<b>Poi infusione</b>: 100 ml di calcio gluconato 10% in 1 litro di fisiologica o glucosata 5%, a 50–100 ml/h. Non nell'insufficienza renale terminale o in dialisi.${rif("ipocalcemia")}`],
+        attenzione: "Non mescolarlo con il bicarbonato: precipita. Prudenza se prende digossina. Usa una vena grossa: fuori vena danneggia i tessuti."
+    });
+    if (v.ca != null && v.ca > NORMA.ca[1]) s.push({
+        titolo: `Calcio ionizzato alto (${n(v.ca, 2)})`, urgente: v.ca >= 2,
+        subito: [
+            "<b>Ripeti il dosaggio</b> con calcio totale, albumina, creatinina e paratormone.",
+            "<b>Cerca i sintomi</b>: sete, poliuria, stipsi, vomito, confusione. Fai un ECG.",
+            "<b>Sospendi</b> tiazidici, calcio e vitamina D.",
+            "<b>Pensa alle cause</b>: iperparatiroidismo (spesso con calcoli) e tumori, compresi rene e metastasi ossee.",
+            `<b>Se è disidratato</b>: fisiologica ev, è la prima terapia.${rif("ipercalcemia")}`],
+        chiama: v.ca >= 2 ? `<b>Anestesista o internista subito</b>: da 2,0 in su l'aumento è almeno moderato.${rif("ipercagradi")}` : "<b>Internista</b>. Subito se è confuso, disidratato o l'ECG è alterato.",
+        voci: [
+            `<b>Quanta fisiologica</b>: 4–6 litri nelle 24 ore, meno se è anziano, cardiopatico o nefropatico.${rif("ipercalcemia")} Altre indicazioni si fermano a circa 3 litri.`,
+            `<b>Dopo aver reidratato</b>, se resta alto: acido zoledronico 4 mg ev in 15 minuti, più lento e a dose ridotta se il rene funziona poco.${rif("ipercalcemia")}`],
+        attenzione: "Se c'è un'ostruzione da calcoli, i liquidi non bastano: va drenata."
+    });
+
+    if (v.glicemia != null && v.glicemia < 70) s.push({
+        titolo: `Glicemia bassa (${n(v.glicemia)})`, urgente: true,
+        subito: [
+            "<b>Tratta subito</b>, poi conferma con lo stick. Non aspettare il laboratorio.",
+            `<b>Se è sveglio e deglutisce</b>: 15–20 g di zuccheri rapidi per bocca.${rif("jbds")}`,
+            `<b>Se è sonnolento, confuso o digiuno</b>: glucosio ev, 100 ml al 20% o 200 ml al 10%, in 10–15 minuti. Senza vena: glucagone 1 mg im.${rif("jbds")}`,
+            `<b>Ricontrolla dopo 10–15 minuti</b> e ripeti se è ancora bassa.${rif("jbds")} Quando è risalita, dai carboidrati lenti.`,
+            "<b>Ferma l'insulina in infusione</b> e rivedi insulina e ipoglicemizzanti, soprattutto le sulfaniluree."],
+        chiama: "<b>Anestesista subito</b> se non è sveglio o ha convulsioni. Internista se si ripete, se prende sulfaniluree o se non è diabetico.",
+        voci: [
+            `<b>Sotto 54 mg/dl</b> compaiono i sintomi neurologici.${rif("ada")}`,
+            `<b>Il glucagone può non funzionare</b> con sulfaniluree, alcol, epatopatia o malnutrizione.${rif("jbds")}`],
+        attenzione: "Con le sulfaniluree e l'insulina lenta può ripetersi per molte ore, di più se il rene funziona poco: continua i controlli."
+    });
+    if (v.glicemia != null && v.glicemia > 180) s.push({
+        titolo: `Glicemia alta (${n(v.glicemia)})`, urgente: v.glicemia >= 600 || (v.glicemia >= 200 && r.gap && r.gap.livello > 0 && l.includes("ma")),
+        subito: [
+            l.includes("ma") ? `<b>Misura subito i chetoni</b>: glicemia alta e acidosi metabolica insieme fanno pensare a una chetoacidosi.${rif("dka")}` : "<b>Misura i chetoni</b> se è diabetico, vomita o sta male. Qui non risulta un'acidosi metabolica.",
+            "<b>Conferma con lo stick</b> dall'altro braccio: un'infusione di glucosata falsa il risultato.",
+            "<b>Cerca la causa</b>: infezione, cortisone, insulina saltata, nutrizione artificiale.",
+            "<b>Controlla idratazione, potassio e creatinina</b>."],
+        chiama: v.glicemia >= 600 ? "<b>Internista subito</b>, anestesista se è sonnolento: può essere uno stato iperosmolare." : l.includes("ma") ? "<b>Internista subito</b> se i chetoni sono alti. Anestesista se è sonnolento o ipoteso." : "<b>Internista o diabetologo</b> se resta sopra 180.",
+        voci: [
+            `<b>Se resta sopra 180</b>: si inizia l'insulina, con obiettivo 140–180 mg/dl.${rif("ada", "ssc")}`],
+        attenzione: `Non dare insulina prima di conoscere il potassio: lo abbassa.${v.k != null && v.k < 3.5 ? " <strong>Qui è già basso: va reintegrato prima.</strong>" : ""} Con gli SGLT2-inibitori (gliflozine) la chetoacidosi può esserci anche con glicemia sotto 200.${rif("dka")}`
+    });
     return s.sort((a, b) => !!b.urgente - !!a.urgente);
 }
 
@@ -455,6 +537,13 @@ function avvisi(r) {
     if (v.pao2 != null && v.pao2 < 60) a.push(`<b>${PO2} sotto 60.</b> Qui la saturazione crolla rapidamente.` + (v.pao2 < 45 ? " Confronta con il saturimetro: potrebbe essere un prelievo venoso." : ""));
     if (v.k != null && v.k >= 6) a.push("<b>Potassio ≥ 6.</b> Fai un ECG e escludi l'emolisi del campione.");
     if (v.k != null && v.k < 3) a.push("<b>Potassio sotto 3.</b> Rischio aritmico, soprattutto se c'è alcalosi. Controlla ECG e magnesio.");
+    if (v.hb != null && v.hb < 7) a.push("<b>Emoglobina sotto 7.</b> Cerca un sanguinamento e valuta la trasfusione." + rif("aabb"));
+    else if (v.hb != null && v.hb < 12) a.push("<b>Emoglobina bassa.</b> Cerca un sanguinamento e confrontala con i valori precedenti. Nell'uomo il limite è 13.");
+    if (v.hb != null && v.hb > 17) a.push("<b>Emoglobina alta.</b> Spesso è disidratazione o ipossia cronica. Ripeti con un emocromo.");
+    if (v.ca != null && v.ca < NORMA.ca[0]) a.push(`<b>Calcio ionizzato ${v.ca < 0.9 ? "molto basso" : "basso"}.</b> Guarda QT e sintomi, e controlla il magnesio.`);
+    if (v.ca != null && v.ca > NORMA.ca[1]) a.push("<b>Calcio ionizzato alto.</b> Ripeti il dosaggio e controlla idratazione ed ECG.");
+    if (v.glicemia != null && v.glicemia < 70) a.push("<b>Ipoglicemia.</b> Va trattata subito, prima di tutto il resto." + rif("jbds"));
+    if (v.glicemia != null && v.glicemia > 180) a.push("<b>Glicemia alta.</b>" + (r.lista.includes("ma") ? " Con un'acidosi metabolica misura subito i chetoni." : " Ricontrollala e cerca la causa."));
     if (v.lattato != null && v.lattato >= 4) a.push("<b>Lattato ≥ 4.</b> Cerca segni di ipoperfusione e ripeti il dosaggio per vedere l'andamento." + rif("lattato"));
     return a;
 }
@@ -578,14 +667,14 @@ function passi(r) {
 /* ---------- 5. Interfaccia ---------- */
 
 const ESEMPI = [
-    ["Chetoacidosi diabetica", { ph: 7.12, paco2: 19, hco3: 6, pao2: 112, fio2: 21, anni: 24, na: 134, k: 5.6, cl: 99, lattato: 1.8 }],
+    ["Chetoacidosi diabetica", { ph: 7.12, paco2: 19, hco3: 6, pao2: 112, fio2: 21, anni: 24, na: 134, k: 5.6, cl: 99, lattato: 1.8, hb: 15.2, ca: 1.2, glicemia: 480 }],
     ["BPCO riacutizzata", { ph: 7.26, paco2: 72, hco3: 31, pao2: 58, fio2: 28, anni: 72, na: 139, k: 4.4, cl: 97 }],
     ["Vomito ripetuto", { ph: 7.51, paco2: 47, hco3: 37, pao2: 88, fio2: 21, anni: 40, na: 137, k: 2.9, cl: 89 }],
     ["Embolia polmonare", { ph: 7.50, paco2: 28, hco3: 21.5, pao2: 62, fio2: 21, anni: 55, na: 139, k: 3.9, cl: 107 }],
-    ["Sepsi con albumina bassa", { ph: 7.24, paco2: 34, hco3: 14, pao2: 78, fio2: 40, anni: 68, na: 136, k: 4.8, cl: 106, albumina: 2, lattato: 6.5 }],
+    ["Sepsi con albumina bassa", { ph: 7.24, paco2: 34, hco3: 14, pao2: 78, fio2: 40, anni: 68, na: 136, k: 4.8, cl: 106, albumina: 2, lattato: 6.5, hb: 8.4, ca: 1.02, glicemia: 195 }],
     ["Overdose da oppioidi", { ph: 7.18, paco2: 72, hco3: 26, pao2: 55, fio2: 21, anni: 30, na: 140, k: 4.5, cl: 103 }],
-    ["Insufficienza renale con potassio alto", { ph: 7.29, paco2: 26, hco3: 12, pao2: 96, fio2: 21, anni: 70, na: 136, k: 7.1, cl: 100 }],
-    ["Tutto normale", { ph: 7.41, paco2: 39, hco3: 24, pao2: 95, fio2: 21, anni: 35, na: 140, k: 4.1, cl: 105 }]
+    ["Insufficienza renale con potassio alto", { ph: 7.29, paco2: 26, hco3: 12, pao2: 96, fio2: 21, anni: 70, na: 136, k: 7.1, cl: 100, hb: 9.1, ca: 1.08, glicemia: 104 }],
+    ["Tutto normale", { ph: 7.41, paco2: 39, hco3: 24, pao2: 95, fio2: 21, anni: 35, na: 140, k: 4.1, cl: 105, hb: 14, ca: 1.22, glicemia: 92 }]
 ];
 
 //Mappa: PaCO2 in orizzontale, HCO3 in verticale. A pH costante i punti stanno su una retta per l'origine.
@@ -649,7 +738,7 @@ if (typeof document !== "undefined") {
         if (x < PLAUSIBILE[k][0] || x > PLAUSIBILE[k][1]) return "da controllare";
         if (k === "albumina") return x < 3.5 ? "↓ bassa" : "";
         if (!NORMA[k]) return "";
-        return ["↓ basso", "", "↑ alto"][livello(x, NORMA[k]) + 1];
+        return (["hb", "glicemia"].includes(k) ? ["↓ bassa", "", "↑ alta"] : ["↓ basso", "", "↑ alto"])[livello(x, NORMA[k]) + 1];
     };
 
     const aggiorna = () => {
