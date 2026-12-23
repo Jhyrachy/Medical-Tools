@@ -240,22 +240,26 @@ function correzioni(r) {
         subito: [
             "<b>Prima di tutto</b>: ECG a 12 derivazioni e ripeti il prelievo se sospetti emolisi. Non aspettare il risultato se l'ECG è alterato." + `${v.k >= 6.5 ? " Tieni il paziente sotto monitor." : ""}${rif("ukka")}`,
             `<b>Proteggere il cuore, se l'ECG è alterato</b> (T appuntite, P piatte o assenti, QRS largo, bradicardia): calcio gluconato 10% 30 ml ev in 10 minuti, in una vena grossa. Ripeti l'ECG e valuta un'altra dose dopo 5 minuti se le alterazioni restano. In arresto o quasi: calcio cloruro 10% 10 ml in 5 minuti. L'effetto dura circa un'ora.${rif("ukka")} Non abbassa il potassio.`,
-            `<b>Spostarlo nelle cellule</b>: insulina rapida 10 unità in 25 g di glucosio ev, in 15–30 minuti. Sono 250 ml di glucosata al 10%, 125 ml al 20% o 50 ml al 50%. ${v.k >= 6.5 ? "Raccomandata da 6,5 in su." : "Tra 6,0 e 6,4 è un'opzione, non un obbligo."}${rif("ukka")}`,
+            `<b>Glucosata con insulina, per abbassarlo in fretta</b>: insulina rapida 10 unità in 25 g di glucosio ev, in 15–30 minuti. Sono 250 ml di glucosata al 10%, 125 ml al 20% o 50 ml al 50%. ${v.k >= 6.5 ? "Raccomandata da 6,5 in su." : "Tra 6,0 e 6,4 è un'opzione, non un obbligo."}${rif("ukka")}`,
             `<b>Attenzione all'ipoglicemia</b>: controlla la glicemia prima, ogni 30 minuti per 2 ore, poi ogni ora fino a 6 ore. Se parte sotto 126 mg/dl (7 mmol/l), continua con glucosata 10% a 50 ml/h per 5 ore.${rif("ukka")}` + (v.glicemia != null && v.glicemia < 126 ? ` <strong>Qui parte da ${n(v.glicemia)}: serve.</strong>` : ""),
+            `<b>Furosemide, per eliminarlo con le urine</b>: 20–40 mg ev, solo se urina ed è sovraccarico. Se è ipovolemico, prima fisiologica.${rif("aafp")} Si aggiunge all'insulina, non la sostituisce: l'effetto è imprevedibile.${rif("kalto")}`,
             `<b>Cerca un'ostruzione</b>: globo vescicale, idronefrosi, catetere chiuso. Se c'è, il drenaggio è la cura della causa; la ritenzione urinaria è tra quelle reversibili.${rif("ukka")} Ma con l'ECG alterato prima viene il calcio.`,
             "<b>Sospendi</b> ACE-inibitori, sartani, antialdosteronici, FANS e supplementi di potassio."],
         chiama: v.k >= 6.5 ? `<b>Anestesista e nefrologo subito</b>, mentre inizi la terapia.${rif("ukka")}` : "<b>Internista o nefrologo</b>. Anestesista subito se l'ECG è alterato, se il paziente è debole o se il potassio sale in fretta.",
         voci: [
+            `<b>Sulla furosemide le fonti non concordano</b>: quella americana la mette tra le opzioni dell'emergenza,${rif("aafp")} la linea guida inglese solo nell'iperkaliemia cronica.${rif("ukka")} 20–40 mg è la dose abituale per l'edema: per il potassio non ne esiste una riconosciuta.${rif("aafp", "kalto")}`,
             `<b>In aggiunta</b>: salbutamolo 10–20 mg in aerosol. ${v.k >= 6.5 ? "Mai da solo." : "Tra 6,0 e 6,4 è un'opzione."} Nei cardiopatici non più di 10 mg, con monitor.${rif("ukka")}`,
             `<b>Eliminarlo con l'intestino</b>: sodio zirconio ciclosilicato 10 g per bocca 3 volte al giorno, fino a 72 ore. ${v.k >= 6.5 ? "Raccomandato da 6,5 in su." : "Tra 6,0 e 6,4 è un'opzione."} Fermalo quando il potassio è ≤ 5,0.${rif("ukka")}`,
-            `<b>Eliminarlo con il rene</b>: furosemide 20–40 mg ev solo se urina ed è sovraccarico; se è ipovolemico, prima fisiologica.${rif("aafp")} Sono le dosi abituali per l'edema: per il potassio non ne esiste una riconosciuta e l'effetto è imprevedibile.${rif("aafp", "kalto")} La fonte americana la mette tra le opzioni dell'emergenza, la linea guida inglese solo nell'iperkaliemia cronica.${rif("ukka")}`,
             `<b>Ricontrolla il potassio</b> a 1, 2, 4, 6 e 24 ore: dopo l'insulina può risalire. Se dopo 2 ore non è sotto 6,0, valuta una seconda infusione.${rif("ukka")}`,
             `<b>Se resta ≥ 6,5 o è anurico</b>: chiama subito il nefrologo o il rianimatore per la dialisi.${rif("ukka")}`],
         attenzione: `Il bicarbonato non va usato di routine per abbassare il potassio${rif("ukka")}: ha senso solo se c'è un'acidosi metabolica, e non nell'insufficienza renale terminale.${rif("aafp")} Se è una chetoacidosi, il potassio scenderà già con la terapia insulinica.`
     });
     else if (v.k != null && v.k > 5) s.push({
         titolo: `Potassio un po' alto (${n(v.k, 1)})`,
-        subito: ["Escludi l'emolisi e ripeti il dosaggio.", "Rivedi i farmaci: ACE-inibitori, sartani, antialdosteronici, FANS, supplementi.", v.k >= 5.5 ? "Fai un ECG." : "Fai un ECG se sta salendo o se c'è insufficienza renale.", "Se le urine sono poche, ecografia: cerca globo vescicale o idronefrosi."],
+        subito: ["Escludi l'emolisi e ripeti il dosaggio.", "Rivedi i farmaci: ACE-inibitori, sartani, antialdosteronici, FANS, supplementi.", v.k >= 5.5 ? "Fai un ECG." : "Fai un ECG se sta salendo o se c'è insufficienza renale.", "Se le urine sono poche, ecografia: cerca globo vescicale o idronefrosi.",
+            `<b>Glucosata con insulina: di solito non ancora.</b> La linea guida la prevede da 6,0 in su.${rif("ukka")} Può dare ipoglicemia.`,
+            `<b>Furosemide: solo se urina ed è sovraccarico</b>, 20–40 mg ev. Non se è disidratato.${rif("aafp")}`,
+            `<b>Se l'ECG è alterato o il potassio sale in fretta</b>, non aspettare il 6: calcio gluconato 10% 30 ml ev in 10 minuti${rif("ukka")} e chiama subito l'anestesista, che decide anche per l'insulina.`],
         chiama: "<b>Internista</b> se resta alto al secondo prelievo o se la creatinina sale."
     });
 
@@ -743,6 +747,16 @@ if (typeof document !== "undefined") {
         return (["hb", "glicemia"].includes(k) ? ["↓ bassa", "", "↑ alta"] : ["↓ basso", "", "↑ alto"])[livello(x, NORMA[k]) + 1];
     };
 
+    const mostraCorrezioni = r => {
+        const schede = correzioni(r), minore = r.v.anni != null && r.v.anni < 18;
+        const elenco = x => `<ul>${x.map(y => `<li>${y}</li>`).join("")}</ul>`;
+        $("correzioni").innerHTML = !schede.length ? "" : `<h2>Cosa fare subito</h2>` + (minore
+            ? `<p class="premessa">Le indicazioni di questa sezione valgono solo per gli adulti, quindi per questo paziente non le mostro. Chiama il pediatra o l'anestesista.</p>`
+            : `<p class="premessa">Primo livello, per adulti. Controlla allergie, funzione renale e controindicazioni prima di prescrivere.${r.incongruente || r.primario.tipo === "incoerente" ? " <strong>I valori inseriti non sono coerenti tra loro: verificali prima di trattare.</strong>" : ""}</p>
+            <div class="schede">${schede.map(c => `<article><h3>${c.titolo}${c.urgente ? " <span class=\"urgente\">Urgente</span>" : ""}</h3>${elenco(c.subito)}<p class="chiama"><b>Chi chiamare.</b> ${c.chiama}</p>`
+                + (c.voci ? `<details><summary>Approfondisci: il secondo livello</summary>${elenco(c.voci)}${c.attenzione ? `<p class="attenzione"><b>Attenzione.</b> ${c.attenzione}</p>` : ""}</details>` : "") + "</article>").join("")}</div>`);
+    };
+
     const aggiorna = () => {
         const v = {}, nonNumeri = [];
         campi.forEach(k => {
@@ -764,7 +778,10 @@ if (typeof document !== "undefined") {
             $("titolo").textContent = r.errori.length ? "Controlla i valori" : vuoto ? "Inserisci pH e PaCO₂ per iniziare" : "Manca " + r.mancanti.map(k => NOMI[k]).join(" e ");
             $("sintesi").textContent = r.errori.length ? "Sembra un errore di battitura: " + r.errori.map(k => NOMI[k]).join(", ") + "."
                 : "Il risultato si aggiorna mentre scrivi. Se non ricordi come funziona, prova un esempio qui sopra.";
-            $("avvisi").innerHTML = $("passi").innerHTML = $("cause").innerHTML = $("correzioni").innerHTML = "";
+            $("avvisi").innerHTML = $("passi").innerHTML = $("cause").innerHTML = "";
+            //Senza pH o PaCO2 potassio, sodio, emoglobina, calcio e glicemia si trattano lo stesso
+            if (r.errori.length) $("correzioni").innerHTML = "";
+            else mostraCorrezioni({ v, lista: [], gap: null, primario: { tipo: "" } });
             $("dettagli").hidden = true;
             return;
         }
@@ -775,13 +792,7 @@ if (typeof document !== "undefined") {
         $("sintesi").innerHTML = (esempio ? `<b>Esempio: ${esempio}.</b> ` : "") + frasiVerdetto(r);
         $("avvisi").innerHTML = avvisi(r).map(a => `<li>${a}</li>`).join("");
         $("passi").innerHTML = passi(r).map(p => `<li><h3>${p.titolo}</h3><p class="esito">${p.esito}</p>${p.conto ? `<p class="conto">${p.conto}</p>` : ""}<p class="spiega">${p.testo}</p></li>`).join("");
-        const schede = correzioni(r), minore = r.v.anni != null && r.v.anni < 18;
-        const elenco = x => `<ul>${x.map(y => `<li>${y}</li>`).join("")}</ul>`;
-        $("correzioni").innerHTML = !schede.length ? "" : `<h2>Cosa fare subito</h2>` + (minore
-            ? `<p class="premessa">Le indicazioni di questa sezione valgono solo per gli adulti, quindi per questo paziente non le mostro. Chiama il pediatra o l'anestesista.</p>`
-            : `<p class="premessa">Primo livello, per adulti. Controlla allergie, funzione renale e controindicazioni prima di prescrivere.${r.incongruente || r.primario.tipo === "incoerente" ? " <strong>I valori inseriti non sono coerenti tra loro: verificali prima di trattare.</strong>" : ""}</p>
-            <div class="schede">${schede.map(c => `<article><h3>${c.titolo}${c.urgente ? " <span class=\"urgente\">Urgente</span>" : ""}</h3>${elenco(c.subito)}<p class="chiama"><b>Chi chiamare.</b> ${c.chiama}</p>`
-                + (c.voci ? `<details><summary>Approfondisci: il secondo livello</summary>${elenco(c.voci)}${c.attenzione ? `<p class="attenzione"><b>Attenzione.</b> ${c.attenzione}</p>` : ""}</details>` : "") + "</article>").join("")}</div>`);
+        mostraCorrezioni(r);
         $("cause").innerHTML = r.lista.length ? "<h2>A cosa pensare</h2><div class=\"griglia-cause\">" + r.lista.map(k => {
             const [t, perche, voci, poi] = testoCausa(k, r.gap), fonte = rif({ ma: "msdma", mk: "msdmk", ra: "msdra", rk: "msdrk" }[k]);
             return `<article><h3>${t}</h3><p>${perche}${fonte}</p><ul>${voci.map(x => `<li>${x}</li>`).join("")}</ul>${poi ? `<p class="poi">${poi}</p>` : ""}</article>`;
