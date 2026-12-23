@@ -99,7 +99,7 @@ const SEDI = {
     epididimo: { si: ["levofloxacina", "ciprofloxacina", "cotrimoxazolo"], alt: ["ceftriaxone", "piptazo"], no: ["nitrofurantoina", "fosfomicina", "pivmecillinam", "cefalexina", "cefixima", "trimetoprim"] },
     preProstata: { si: ["cotrimoxazolo"], alt: ["ciprofloxacina", "levofloxacina", "ceftriaxone", "trimetoprim"], no: ["nitrofurantoina", "pivmecillinam", "cefalexina", "cefixima", "cefpodoxima", "doxiciclina"] },
     preRene: { si: ["cotrimoxazolo"], alt: ["ampicillina", "amoxclav", "cefuroxima", "cefazolina", "ceftriaxone", "gentamicina", "amikacina"], no: ["nitrofurantoina", "fosfomicina", "pivmecillinam", "cefalexina", "doxiciclina"] },
-    preVescica: { si: ["fosfomicina", "cotrimoxazolo", "nitrofurantoina", "pivmecillinam"], alt: ["trimetoprim", "ampicillina", "amoxclav", "cefuroxima", "cefazolina", "cefalexina", "gentamicina"], no: ["doxiciclina"] }
+    preVescica: { si: ["cotrimoxazolo"], alt: ["ampicillina", "amoxclav", "cefuroxima", "cefazolina", "ceftriaxone", "gentamicina", "trimetoprim"], ris: ["fosfomicina", "nitrofurantoina", "pivmecillinam", "cefalexina"], no: ["doxiciclina"] }
 };
 const DI_PROSTATA = ["prostata", "prostataCronica", "preProstata"];
 
@@ -193,7 +193,7 @@ function valutaFarmaco(id, esito, d, sede) {
     }
     if (DI_PROSTATA.includes(sede) && NELLA_PROSTATA[classe]) { const t = NELLA_PROSTATA[classe]; perche.push([t[0].toUpperCase() + t.slice(1) + ".", "prostata"]); }
     if (DI_PROSTATA.includes(sede) && id === "ceftriaxone") perche.push(["Con 2 g prima di una TURP la concentrazione nella prostata è risultata buona.", "lettera"]);
-    if (SOLO_CISTITE.includes(id) && !/^(pre)?[vV]escica/.test(sede)) perche.push(["Il limite EUCAST per la «S» vale solo per la cistite: qui è meno affidabile.", "tabelle"]);
+    if (SOLO_CISTITE.includes(id) && !/^vescica/.test(sede)) perche.push(["Il limite EUCAST per la «S» vale solo per la cistite: qui è meno affidabile.", "tabelle"]);
     if (id === "amoxclav" && !/^vescica/.test(sede)) perche.push(["Per la cistite il limite è più largo: chiedi al laboratorio se la «S» vale anche fuori dalla vescica.", "tabelle"]);
     if (classe === "chinolone" && /^vescica/.test(sede)) perche.push(["L'EAU chiede di non usarlo nella cistite: solo se gli altri non sono possibili.", "eau"]);
     else if (classe === "chinolone") perche.push([/^pre/.test(sede) ? "Qui è una terapia mirata, non una profilassi: per la profilassi in Europa l'indicazione è sospesa." : "Può dare effetti indesiderati gravi e duraturi: avvisa il paziente.", "eau"]);
@@ -418,7 +418,7 @@ if (typeof document !== "undefined") {
     const lista = (titolo, l, nota) => l.length ? `<section><h2>${titolo}</h2>${nota ? `<p class="aiuto">${nota}</p>` : ""}<ul class="farmaci">${l.map(farmaco).join("")}</ul></section>` : "";
     const sezione = (titolo, voci) => `<section><h2>${titolo}</h2>${elenco(voci)}</section>`;
 
-    const NOMI_SEDE = { vescica: "la vescica", vescicaUomo: "la vescica, nell'uomo", rene: "il rene e il sangue", prostata: "la prostata, perché nell'uomo con febbre è spesso coinvolta", prostataCronica: "la prostata", epididimo: "l'epididimo", preProstata: "la prostata, dove si taglia", preRene: "le vie urinarie alte e il sangue", preVescica: "la vescica" };
+    const NOMI_SEDE = { vescica: "la vescica", vescicaUomo: "la vescica, nell'uomo", rene: "il rene e il sangue", prostata: "la prostata, perché nell'uomo con febbre è spesso coinvolta", prostataCronica: "la prostata", epididimo: "l'epididimo", preProstata: "la prostata, dove si taglia", preRene: "le vie urinarie alte e il sangue", preVescica: "la parete della vescica, non solo l'urina" };
 
     const PROFILASSI = {
         turp: ["Sì, profilassi prima della TURP", [`<b>Scelte possibili per l'EAU</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau")}`, `<b>Nella prostata arriva meglio il trimetoprim</b>, quindi il cotrimoxazolo.${rif("prostata")} Per il ceftriaxone, 2 g prima della TURP hanno dato una buona concentrazione.${rif("lettera")}`]],
