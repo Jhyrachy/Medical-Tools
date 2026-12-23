@@ -79,11 +79,13 @@ function pianoUrgente({ tempo, livello, ore, rischio, spinale }) {
 }
 
 //Warfarin e acenocumarolo, secondo la Nota 97
-function pianoAvk({ rischio, spinale, valvola, cha }) {
+function pianoAvk({ rischio, spinale, valvola, recente, cha }) {
     if (valvola) return "specialista";
     if (rischio !== "alto" && !spinale) return "continua";
+    if (recente) return "bridging";
     if (cha == null) return "serve-cha";
-    return cha > 4 ? "bridging" : "stop5";
+    //CHEST 2022: eparina solo da 7 in su. La Nota 97 la prevede sopra 4, ma cita CHEST 2012
+    return cha >= 7 ? "bridging" : cha > 4 ? "discorde" : "stop5";
 }
 
 /* ---------- 2. Fonti ---------- */
@@ -92,7 +94,7 @@ const FONTI_DOAC = [
     ["jama", "Douketis JD, Spyropoulos AC. Perioperative management of patients taking direct oral anticoagulants. JAMA 2024;332:825–34. Schema figura 1, p. 828; rene e spinale p. 829; urgenze figura 2, p. 830.", "https://doi.org/10.1001/jama.2024.12708", true],
     ["nota97", "AIFA. Nota 97, allegato 2: gestione degli anticoagulanti orali in occasione di procedure e interventi (criteri EHRA 2018).", "https://www.aifa.gov.it/nota-97", true],
     ["eaucalcoli", "EAU Guidelines on Urolithiasis 2026, p. 28–31. Rischio di sanguinamento delle procedure per calcoli.", "https://uroweb.org/guidelines/urolithiasis", true],
-    ["chest", "Douketis JD et al. Perioperative management of antithrombotic therapy. CHEST 2022;162:e207–43.", "https://doi.org/10.1016/j.chest.2022.07.025", false],
+    ["chest", "Douketis JD et al. Perioperative management of antithrombotic therapy. CHEST 2022;162:e207–43, con la rettifica del 2023 (164:267). Rischio di trombosi p. e212; warfarin p. e216–e220; DOAC p. e224–e228; antiaggreganti p. e228–e232.", "https://doi.org/10.1016/j.chest.2022.07.025", true],
     ["andexxa", "Andexanet alfa ritirato dal mercato statunitense, dicembre 2025. TCTMD.", "https://www.tctmd.com/news/andexanet-alfa-pulled-us-market", false]
 ];
 
@@ -167,7 +169,7 @@ if (typeof document !== "undefined") {
         const avvisi = [];
         if ($("recente").checked) avvisi.push("<b>Trombosi, embolia o ictus negli ultimi 3 mesi.</b> Se l'intervento può aspettare, rimandalo. Altrimenti decidi con cardiologo o ematologo prima di sospendere.");
         if ($("valvola").checked && !avk) avvisi.push(`<b>Con una valvola meccanica i DOAC non vanno usati.</b> Verifica la terapia con il cardiologo.${rif("jama", "nota97")}`);
-        if ($("antiaggregante").checked) avvisi.push("<b>Prende anche un antiaggregante.</b> Il rischio di sanguinare aumenta. Se ha uno stent coronarico recente non sospenderlo senza il cardiologo.");
+        if ($("antiaggregante").checked) avvisi.push(`<b>Prende anche un antiaggregante.</b> Il rischio di sanguinare aumenta. Se va sospeso: clopidogrel 5 giorni prima, ticagrelor 3–5, prasugrel 7. L'aspirina di regola si continua; se la togli, al massimo 7 giorni. Riprendi entro 24 ore, se non sanguina.${rif("chest")} <b>Stent coronarico nell'ultimo anno</b>: non sospendere niente senza il cardiologo; nei primi 3 mesi, se puoi, rimanda.${rif("chest")}`);
         $("avvisi").innerHTML = avvisi.map(a => `<li>${a}</li>`).join("");
 
         if (Object.values(v).some(x => Number.isNaN(x))) return mostra("", "Controlla i valori", "Uno dei numeri inseriti non è plausibile.", "");
@@ -176,13 +178,18 @@ if (typeof document !== "undefined") {
         /* Warfarin e acenocumarolo */
         if (avk) {
             if (urgente) return mostra("rosso", "INR subito, poi chiama", "Per le urgenze con warfarin questa pagina non dà dosi.", elenco(["<b>INR urgente</b>, emocromo, gruppo e prove crociate.", "<b>Chiama anestesista ed ematologo</b> (o centro trasfusionale): vitamina K e complesso protrombinico si scelgono su INR, tempi e peso."]));
-            const p = pianoAvk({ rischio, spinale, valvola: $("valvola").checked, cha: v.cha });
-            if (p === "specialista") return mostra("rosso", "Decidi con il cardiologo", "Con una valvola meccanica la sospensione e l'eventuale eparina vanno concordate prima.", "");
-            if (p === "serve-cha") return mostra("", "Manca il CHA₂DS₂-VASc", "Serve per decidere se passare all'eparina.", "");
-            if (p === "continua") return mostra("blu", "Non sospendere", "Il rischio di sanguinare è basso: l'anticoagulante può continuare.", elenco([`<b>Controlla l'INR prima</b>: in range o poco sotto. Tra 1,5 e 2 di solito va bene.${rif("nota97")}`]));
-            const stop = [`<b>Sospendi 5 giorni prima</b>.${rif("nota97")}`, "<b>INR il giorno prima</b> dell'intervento."];
-            if (p === "stop5") return mostra("viola", "Sospendi 5 giorni prima, senza eparina", "Il rischio di trombosi è basso o moderato.", elenco([...stop, `<b>Eparina</b>: solo la profilassi normale per la trombosi venosa, se l'intervento la richiede.${rif("nota97")}`, `<b>Riprendi la mattina dopo</b>, se non sanguina.${rif("nota97")}`]));
-            return mostra("rosso", "Sospendi 5 giorni prima e chiedi per l'eparina", "Il CHA₂DS₂-VASc è sopra 4: le fonti non concordano sul passaggio all'eparina.", elenco([...stop, `<b>La Nota 97</b> prevede il passaggio a eparina a basso peso molecolare, con un protocollo locale.${rif("nota97")}`, `<b>Le linee guida CHEST 2022</b>, più recenti, lo sconsigliano nella fibrillazione atriale, salvo i casi a rischio più alto.${rif("chest")}`, "<b>Concorda con cardiologo o ematologo</b> prima di sospendere."]));
+            const p = pianoAvk({ rischio, spinale, valvola: $("valvola").checked, recente: $("recente").checked, cha: v.cha });
+            if (p === "specialista") return mostra("rosso", "Decidi con il cardiologo", "Con una valvola meccanica la sospensione e l'eventuale eparina vanno concordate prima.", elenco([`<b>Di regola l'eparina non serve</b>.${rif("chest")}`, `<b>Può servire</b> con una valvola mitralica e fattori di rischio per ictus, una valvola di vecchio tipo (a palla o a disco), o un ictus o TIA recente.${rif("chest")}`]));
+            if (p === "serve-cha") return mostra("", "Manca il CHA₂DS₂-VASc", "Serve per decidere se passare all'eparina.", elenco([`<b>Se lo prende solo per una trombosi venosa</b>, il punteggio non si applica. Oltre 3 mesi dall'evento l'eparina di regola non serve, salvo trombofilia grave, anticorpi antifosfolipidi o alcuni tumori attivi (pancreas, stomaco, esofago, cervello, mieloproliferativi).${rif("chest")}`]));
+            if (p === "continua") return mostra("blu", "Non sospendere", "Il rischio di sanguinare è basso: l'anticoagulante può continuare.", elenco([`<b>Controlla l'INR prima</b>: in range o poco sotto. Tra 1,5 e 2 di solito va bene.${rif("nota97")}`, ...(rischio === "basso" ? [`<b>Se temi che sanguini</b>, puoi sospenderlo: CHEST continua il warfarin solo nelle procedure a rischio minimo, e per quelle a rischio basso o moderato prevede lo stop di 5 giorni.${rif("chest")}`] : [])]));
+            const stop = [`<b>Sospendi il warfarin 5 giorni prima</b>.${rif("nota97", "chest")} Può volerci di più negli anziani fragili, con dosi molto basse o con INR sopra 3,5.${rif("chest")}`,
+                `<b>Con l'acenocumarolo (Sintrom)</b>, che dura meno, per CHEST bastano 2–3 giorni;${rif("chest")} la Nota 97 ne chiede 5 per entrambi.${rif("nota97")} Concordalo con chi segue la terapia.`,
+                `<b>INR il giorno prima</b> dell'intervento, soprattutto se era sopra 3,5. Se è ancora sopra 1,5 senti l'anestesista: la vitamina K non va data di routine.${rif("chest")}`];
+            const riprendi = `<b>Riprendi entro 24 ore</b>, la sera stessa o la mattina dopo, alla dose abituale e se non sanguina.${rif("chest", "nota97")} Non raddoppiare la prima dose.${rif("chest")}`;
+            const pregresso = "<b>Se ha avuto un ictus o un TIA</b>, anche non recente, senti il cardiologo prima di decidere.";
+            if (p === "stop5") return mostra("viola", "Sospendi 5 giorni prima, senza eparina", "Il rischio di trombosi è basso.", elenco([...stop, `<b>Eparina</b>: solo la profilassi normale per la trombosi venosa, se l'intervento la richiede.${rif("nota97", "chest")}`, pregresso, riprendi]));
+            if (p === "discorde") return mostra("viola", "Sospendi 5 giorni prima, di regola senza eparina", "Il CHA₂DS₂-VASc è 5 o 6: il rischio di trombosi è moderato.", elenco([...stop, `<b>Niente eparina a dose piena</b>: nella fibrillazione atriale aumenta i sanguinamenti maggiori senza ridurre gli ictus. È una raccomandazione forte.${rif("chest")}`, `<b>La Nota 97 la prevede ancora</b> sopra 4 punti,${rif("nota97")} ma cita le linee guida CHEST del 2012, poi sostituite.`, pregresso, riprendi]));
+            return mostra("rosso", "Sospendi 5 giorni prima e chiedi per l'eparina", $("recente").checked ? "Ha avuto una trombosi, un'embolia o un ictus negli ultimi 3 mesi: il rischio di trombosi è alto." : "Il CHA₂DS₂-VASc è 7 o più: il rischio di trombosi è alto.", elenco([...stop, `<b>Qui il passaggio all'eparina a basso peso molecolare è suggerito</b>, a dose piena.${rif("chest", "nota97")}`, `<b>Ultima dose di eparina</b> circa 24 ore prima dell'intervento, metà della dose giornaliera.${rif("chest")}`, `<b>Dopo</b>: dose piena non prima di 48–72 ore se la procedura è ad alto rischio. Intanto, se serve, la dose di profilassi.${rif("chest")}`, riprendi, "<b>Concorda dosi e tempi con cardiologo o ematologo</b> prima di sospendere."]));
         }
 
         /* DOAC, urgenza */
