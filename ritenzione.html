@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ritenzione urinaria</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Ritenzione urinaria acuta e cronica: svuotamento, sorveglianza della poliuria, quando togliere il catetere">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body>
+    <header>
+        <h1>Ritenzione urinaria</h1>
+        <a href="index.html">Tutti gli strumenti</a>
+    </header>
+
+    <main class="guida">
+        <form>
+            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div>
+<fieldset><legend>Paziente</legend><div class="scelte"><label><input type="radio" name="sesso" value="M"><span>Uomo</span></label><label><input type="radio" name="sesso" value="F"><span>Donna</span></label></div></fieldset>
+<fieldset><legend>Ritenzione</legend><div class="scelte"><label><input type="radio" name="forma" value="acuta"><span>Acuta, dolorosa</span></label><label><input type="radio" name="forma" value="cronica"><span>Cronica, poco dolore</span></label></div></fieldset>
+<fieldset><legend>Prima di tutto</legend><label class="spunta" id="riga-neuro"><input type="checkbox" id="neuro"><span>Gambe deboli, anestesia a sella o perdita di feci</span></label><label class="spunta" id="riga-trauma"><input type="checkbox" id="trauma"><span>Trauma, sangue al meato o catetere che non passa</span></label><label class="spunta" id="riga-coaguli"><input type="checkbox" id="coaguli"><span>Urine con coaguli</span></label><label class="spunta" id="riga-febbre"><input type="checkbox" id="febbre"><span>Febbre</span></label></fieldset>
+<fieldset><legend>Dati</legend><div class="campi"><div class="campo"><label for="volume">Volume uscito</label><div class="riga"><input id="volume" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ml</span></div><div class="stato" id="volume-stato"></div></div><div class="campo"><label for="creat">Creatinina</label><div class="riga"><input id="creat" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mg/dl</span></div><div class="stato" id="creat-stato"></div></div><div class="campo"><label for="eta">Età</label><div class="riga"><input id="eta" type="text" inputmode="decimal" autocomplete="off"><span class="unita">anni</span></div><div class="stato" id="eta-stato"></div></div><div class="campo"><label for="prostata">Prostata</label><div class="riga"><input id="prostata" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ml</span></div><div class="stato" id="prostata-stato"></div></div></div></fieldset>
+<div id="solo-uomo" class="gruppo"><fieldset><legend>Probabilità di riuscita</legend><label class="spunta" id="riga-scatenante"><input type="checkbox" id="scatenante"><span>Causa scatenante<br><small>Intervento, anestesia, farmaci, infezione, stipsi.</small></span></label><label class="spunta" id="riga-lutsgravi"><input type="checkbox" id="lutsgravi"><span>IPSS da 20 in su prima della ritenzione</span></label><label class="spunta" id="riga-ipp"><input type="checkbox" id="ipp"><span>Prostata che sporge più di 10 mm in vescica</span></label></fieldset>
+</div>
+<fieldset><legend>Dopo il catetere</legend><label class="spunta" id="riga-diuresi"><input type="checkbox" id="diuresi"><span>Urina più di 200 ml all'ora da 2 ore</span></label><label class="spunta" id="riga-fallito"><input type="checkbox" id="fallito"><span>Tolto il catetere, non urina</span></label></fieldset>
+<fieldset><legend>Quando è stato messo il catetere</legend><input type="date" id="data" aria-label="Data del catetere"></fieldset>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        </form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section class="documentazione non-stampare"><h2>Documentazione</h2>
+<details><summary>Quando togliere il catetere</summary><div><ul class="elenco"><li><b>Subito dopo aver svuotato</b>: riesce nel 47% dei casi, contro il 53% di chi aspetta. Le prove sono deboli. <span data-rif="twoc"></span></li><li><b>Entro 3 giorni</b>: su 6074 uomini, tenerlo di più non aumentava i successi e si associava a più complicanze. <span data-rif="fitz"></span></li><li><b>Le linee guida</b>: due su cinque propongono 48–72 ore, per opinione di esperti. <span data-rif="relief"></span></li><li><b>Uno studio in corso</b> confronta 3 e 14 giorni. <span data-rif="relief"></span></li></ul></div></details>
+<details><summary>Poliuria dopo lo svuotamento</summary><div><p>Compare nel 15–78% dei casi e dura in media 2–5 giorni. Di solito si risolve da sola. Il rischio sale con creatinina oltre 105 µmol/l (circa 1,2 mg/dl) e del 20% circa ogni 100 ml in più. <span data-rif="poliuria"></span></p><p>Complicanze: ematuria 11–55%, sodio basso 22–28%, pressione bassa 9%. <span data-rif="poliuria"></span></p></div></details>
+<details><summary>Un esempio svolto</summary><div><p>Uomo di 74 anni, ritenzione acuta, 1100 ml, creatinina 1,6, prostata 60 ml.</p><ol class="elenco"><li>Svuota tutto, alfa-litico da subito.</li><li>Creatinina e volume alti: diuresi ogni ora.</li><li>Prova a togliere il catetere dopo 2–3 giorni, se la creatinina scende.</li><li>Contro: età, prostata, volume. Programma il controllo urologico.</li></ol></div></details>
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Sorveglianza oraria da 1000 ml</b>, con creatinina alta o ritenzione cronica: la soglia dei 1000 ml è mia. Gli studi dicono solo che il rischio cresce col volume.</li><li><b>2–3 giorni</b> per la prova: unisco lo studio su 6074 uomini e le 48–72 ore delle linee guida.</li><li><b>Riuscita</b>: uso la definizione dello studio RELIEF. Altri accettano residui diversi.</li><li><b>Ritenzione cronica</b>: tenere il catetere finché la creatinina è stabile è pratica clinica, non una regola letta.</li></ul></div></details>
+<details><summary>Limiti</summary><div><ul class="elenco"><li><b>Non copre</b> la ritenzione dopo parto e nei bambini.</li><li><b>L'EAU</b> dice poco sulla ritenzione acuta: la pagina si basa su revisioni e studi osservazionali.</li><li><b>Le percentuali</b> riguardano uomini con ipertrofia prostatica.</li></ul></div></details>
+</section>
+            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section>
+        </div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="ritenzione.js"></script>
+</body>
+
+</html>
