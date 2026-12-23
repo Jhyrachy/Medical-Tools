@@ -12,7 +12,7 @@ const FARMACI = {
 //[nome, rischio, fonti]. Senza fonti = non elencata: classificata per analogia, e la pagina lo dice
 const PROCEDURE = [
     ["Cistoscopia senza biopsia", "minimo", ["nota97"]],
-    ["Rimozione di stent ureterale", "minimo", []],
+    ["Rimozione di stent ureterale", "minimo", ["eaucalcoli"]],
     ["Cambio catetere, urodinamica", "minimo", []],
     ["Biopsia prostatica", "basso", ["nota97"]],
     ["Biopsia vescicale a freddo", "basso", ["nota97"]],
@@ -91,7 +91,7 @@ function pianoAvk({ rischio, spinale, valvola, cha }) {
 const FONTI_DOAC = [
     ["jama", "Douketis JD, Spyropoulos AC. Perioperative management of patients taking direct oral anticoagulants. JAMA 2024;332:825–34. Schema figura 1, p. 828; rene e spinale p. 829; urgenze figura 2, p. 830.", "https://doi.org/10.1001/jama.2024.12708", true],
     ["nota97", "AIFA. Nota 97, allegato 2: gestione degli anticoagulanti orali in occasione di procedure e interventi (criteri EHRA 2018).", "https://www.aifa.gov.it/nota-97", true],
-    ["eaucalcoli", "EAU Guidelines on Urolithiasis 2026. Rischio di sanguinamento delle procedure per calcoli.", "https://uroweb.org/guidelines/urolithiasis/chapter/guidelines", false],
+    ["eaucalcoli", "EAU Guidelines on Urolithiasis 2026, p. 28–31. Rischio di sanguinamento delle procedure per calcoli.", "https://uroweb.org/guidelines/urolithiasis", true],
     ["chest", "Douketis JD et al. Perioperative management of antithrombotic therapy. CHEST 2022;162:e207–43.", "https://doi.org/10.1016/j.chest.2022.07.025", false],
     ["andexxa", "Andexanet alfa ritirato dal mercato statunitense, dicembre 2025. TCTMD.", "https://www.tctmd.com/news/andexanet-alfa-pulled-us-market", false]
 ];
@@ -223,7 +223,7 @@ if (typeof document !== "undefined") {
             punti.push(`<b>Niente eparina al posto del DOAC</b> prima dell'intervento: aumenta i sanguinamenti e non riduce le trombosi.${rif("jama", "nota97")}`);
             punti.push(p.rischio === "alto" ? `<b>Riprendi dopo 48–72 ore</b>, solo se l'emostasi è sicura. Con ematuria che continua si può aspettare altri 2–3 giorni.${rif("jama")}` : `<b>Riprendi dopo almeno 24 ore</b>, se non sanguina.${rif("jama", "nota97")}`);
             if (p.rischio === "alto") punti.push(`<b>Se il rischio di trombosi venosa è alto</b> (per esempio chirurgia oncologica maggiore): enoxaparina 40 mg al giorno, da entro 24 ore dall'intervento finché non riprendi il DOAC. Non insieme al DOAC.${rif("jama")}`);
-            if (voce && ["PCNL", "Nefrostomia percutanea", "ESWL"].includes(voce[0])) punti.push(`<b>Per i calcoli l'EAU è più prudente sulla ripresa</b>: anche 5 giorni dopo, o quando l'ematuria è finita.${rif("eaucalcoli")}`);
+            if (voce && ["PCNL", "Nefrostomia percutanea", "ESWL"].includes(voce[0])) punti.push(`<b>Per i calcoli l'EAU è più prudente sulla ripresa</b>: 5 giorni dopo, o quando l'ematuria è finita, la data più tarda tra le due.${rif("eaucalcoli")}`);
         }
         if (voce && voce[0] === "ESWL") punti.push(`<b>Valuta l'ureteroscopia</b>: è l'opzione a minor rischio di sanguinamento per chi è anticoagulato.${rif("eaucalcoli")}`);
         const oggi = new Date(); oggi.setHours(12, 0, 0, 0);
