@@ -1,88 +1,69 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Warfarin Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dosaggio del warfarin</title>
     <meta name="author" content="Dr Jacopo Pieri">
-    <meta name="description" content="Programma per l'automatizzazione del calcolo dei dosaggi di Warfarin e suddivisione settimanale degli stessi">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
-    <script type = "text/javascript" src = "tools.js" ></script>
+    <meta name="description" content="Aggiustamento della dose settimanale di warfarin in base all'INR, in compresse da 5 mg">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
 </head>
 
 <body>
+    <header>
+        <h1>Dosaggio del warfarin</h1>
+        <a href="index.html">Tutti gli strumenti</a>
+    </header>
 
-    <form>
-      <div class = "ml-3">
-        <text><b>Warfarin Calculator</b></text><br><br>
-      </div>
-      <div class="form-group row ml-5">
-        
-        <label for="INR" class="col-sm-2 col-form-label">Nuovo INR:</label>
-        <div class="col-sm-10">
-          <input type="number" id="INR" class="form-control-sm" value="2.5" step=0.01 min=0><br />
-        </div>
-        
-        <label for="INRtarget" class="col-sm-2 col-form-label">Target INR</label>
-        <div class="col-sm-10">
-          <input type="number" id="INRtarget" class="form-control-sm" value="2.5" step=0.01 min=0><br><br />
-        </div>
-        
-      </div>
-      
-      <div class = "ml-3">
-        <text><b>Terapia Settimanale Attuale</b> (in compresse da 5 mg)</text><br><br>
-      </div>
-        
-      <div class="form-group row ml-5 mb-5">
-      
-        <label for="dose1" class="col-sm-2 col-form-label">Lunedì:</label>
-        <div class="col-sm-10">
-          <input type="number" id="dose1" class="form-control-sm" value="1" step=0.25 min=0><br />
-        </div>
-        
-        <label for="dose2" class="col-sm-2 col-form-label">Martedì:</label>
-        <div class="col-sm-10">
-          <input type="number" id="dose2" class="form-control-sm" value="1" step=0.25 min=0><br />
-        </div>
-        
-        <label for="dose3" class="col-sm-2 col-form-label">Mercoledì:</label>
-        <div class="col-sm-10">
-          <input type="number" id="dose3" class="form-control-sm" value="1" step=0.25 min=0><br />
-        </div>
-        
-        <label for="dose4" class="col-sm-2 col-form-label">Giovedì:</label>
-        <div class="col-sm-10">
-          <input type="number" id="dose4" class="form-control-sm" value="1" step=0.25 min=0><br />
-        </div>
-        
-        <label for="dose5" class="col-sm-2 col-form-label ">Venerdì:</label>
-        <div class="col-sm-10">
-          <input type="number" id="dose5" class="form-control-sm" value="1" step=0.25 min=0><br />
-        </div>
-        
-        <label for="dose6" class="col-sm-2 col-form-label">Sabato:</label>
-        <div class="col-sm-10">
-          <input type="number" id="dose6" class="form-control-sm" value="1" step=0.25 min=0><br />
-        </div>
-        
-        <label for="dose7" class="col-sm-2 col-form-label">Domenica:</label>
-        <div class="col-sm-10">
-          <input type="number" id="dose7" class="form-control-sm" value="1" step=0.25 min=0>
-        </div>
+    <main class="guida">
+        <form>
+            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa per il paziente</button></div>
+            <fieldset><legend>INR di oggi</legend><div class="campi"><div class="campo"><label for="inr">INR</label><div class="riga"><input id="inr" type="text" inputmode="decimal" autocomplete="off" placeholder="2,5" aria-describedby="inr-stato"><span class="unita"></span></div><span class="stato" id="inr-stato"></span></div></div></fieldset>
+            <fieldset><legend>Fascia da raggiungere</legend><div class="scelte"><label><input type="radio" name="target" value="2.5" checked>2–3<br>la più comune</label><label><input type="radio" name="target" value="3">2,5–3,5<br>alcune valvole meccaniche</label></div></fieldset>
+            <fieldset><legend>Sta sanguinando?</legend><div class="scelte"><label><input type="radio" name="sangue" value="no" checked>No</label><label><input type="radio" name="sangue" value="minore">Poco</label><label><input type="radio" name="sangue" value="maggiore">Emorragia grave</label></div></fieldset>
+            <fieldset><legend>INR precedenti</legend><div class="scelte"><label><input type="radio" name="stabile" value="1">Nella fascia</label><label><input type="radio" name="stabile" value="0">Già fuori fascia</label></div></fieldset>
+            <fieldset><legend>Terapia attuale, compresse da 5 mg</legend><label class="giorno" for="tutti"><b>Tutti i giorni</b><select id="tutti"></select></label><div id="giorni"></div><p class="aiuto" id="totale" role="status"></p></fieldset>
+            <fieldset><legend>Il paziente divide le compresse in</legend><div class="scelte"><label><input type="radio" name="passo" value="1" checked>Quarti</label><label><input type="radio" name="passo" value="2">Solo metà</label></div></fieldset>
+            <fieldset><legend>Attenzione se</legend><label class="spunta"><input type="checkbox" id="causa"><span>C’è una causa temporanea: dose saltata o doppia, antibiotico, diarrea, digiuno</span></label><label class="spunta"><input type="checkbox" id="inizio"><span>Ha iniziato il warfarin da meno di un mese</span></label><label class="spunta"><input type="checkbox" id="valvola"><span>Valvola meccanica, oppure trombosi o embolia negli ultimi 3 mesi</span></label></fieldset>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        </form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section class="non-stampare"><h2>Il percorso</h2><div id="percorso"></div></section>
 
-      </div>
+            <section class="non-stampare">
+                <h2>Schema completo, fascia 2–3</h2>
+                <div class="tavola"><table><thead><tr><th>INR, senza sanguinamento</th><th>Cosa fare</th></tr></thead><tbody>
+                    <tr><td>sotto 1,5</td><td>Aumenta del 10–20%</td></tr>
+                    <tr><td>1,5–1,9</td><td>Se era stabile non cambiare. Altrimenti aumenta del 5–10%</td></tr>
+                    <tr><td>2–3</td><td><b>Non cambiare</b></td></tr>
+                    <tr><td>3,1–3,5</td><td>Se era stabile non cambiare. Altrimenti riduci del 5–10%</td></tr>
+                    <tr><td>3,6–4</td><td>Riduci del 5–10%, valuta di saltare una dose</td></tr>
+                    <tr><td>4,1–4,9</td><td>Salta una dose, poi riduci del 10–15%</td></tr>
+                    <tr><td>5–10</td><td><b>Sospendi</b> e chiama il centro oggi</td></tr>
+                    <tr><td>oltre 10</td><td><b>Sospendi, vitamina K per bocca</b>, chiama subito</td></tr>
+                </tbody></table></div>
+                <p class="aiuto">Per la fascia 2,5–3,5 i limiti fino a 5 si spostano di mezzo punto in alto. Da 5 in su valgono gli stessi.</p>
+            </section>
+            <section class="non-stampare">
+                <h2>Perché piccole variazioni</h2>
+                <ul class="elenco">
+                    <li><b>Il warfarin è lento</b>: l'INR di oggi riflette le dosi dei 2–3 giorni passati, e l'effetto pieno di una modifica arriva dopo circa una settimana.</li>
+                    <li><b>Si ragiona sulla settimana</b>, non sul singolo giorno: per questo le dosi sono distribuite in modo uniforme.</li>
+                    <li><b>Correzioni grandi fanno oscillare l'INR</b> da un estremo all'altro.</li>
+                    <li><b>Prima di un intervento</b> usa la pagina <a href="doac.html">Anticoagulanti e interventi</a>.</li>
+                </ul>
+            </section>
+            <section class="non-stampare"><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">I nomogrammi pubblicati differiscono un po' tra loro: qui ho scelto variazioni prudenti. Le indicazioni senza numero sono pratica clinica generale. Solo per adulti e solo per il warfarin (Coumadin), non per l'acenocumarolo (Sintrom). Se il paziente è seguito da un centro anticoagulazione, vale la dose del centro.</p></section>
+        </div>
+    </main>
 
-      <div class = "ml-5 mb-5">
-        <button type="button" class="btn btn-primary" onclick="calcolo()">Calcola</button>
-      </div>
-    </form>
-    
-      <div id="terapia" class="mb-5"></div>
-
-    <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
+    <script src="strumenti.js"></script>
+    <script src="warfarin.js"></script>
 </body>
+
 </html>
