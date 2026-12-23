@@ -4,19 +4,21 @@
 
 const PMCP = "https://pmc.ncbi.nlm.nih.gov/articles/";
 const FONTI_PROSTATA = [
+    ["eau", "EAU-EANM-ESTRO-ESUR-ISUP-SIOG Guidelines on Prostate Cancer, aggiornamento marzo 2026. PSA ed esplorazione p. 27–28, diagnosi precoce p. 33, indicazione alla biopsia p. 38–41 e 45, tecnica p. 46–48, nuova biopsia p. 51.", "https://uroweb.org/guidelines/prostate-cancer", true],
     ["matrice", "Schoots IG, Padhani AR. Risk-adapted biopsy decision based on prostate MRI and PSA density. BJU Int 2021;127:175–8. Figura 1 e tabella 1: 3.006 uomini mai biopsiati, 2.199 nelle quattro classi usate qui.", PMCP + "PMC7894174/", true],
     ["radtke", "Radtke JP et al. Prediction of significant prostate cancer in biopsy-naïve men. PLoS ONE 2019;14:e0221350. Formula corretta per la prevalenza.", PMCP + "PMC6710031/", true],
     ["salisburgo", "Grießner H et al. External Validation of MRI-Based Prostate Cancer Risk Calculators. J Clin Med 2026;15:8146. Confronto tra il modello di Radtke e quello di Rotterdam.", PMCP + "PMC13706581/", "passaggi"],
     ["erspc", "Van Calster B, Verbeek JFM, Roobol MJ, Steyerberg EW et al. Reporting and Interpreting Decision Curve Analysis. Eur Urol 2018;74:796–804. Tabella 1: modelli su 3.616 uomini dello studio ERSPC di Rotterdam.", PMCP + "PMC6261531/", "passaggi"],
     ["alberts", "Alberts AR et al. Prediction of High-grade Prostate Cancer Following Multiparametric MRI. Eur Urol 2019;75:310–8. I calcolatori 3 e 4 con la risonanza; i coefficienti non sono pubblicati.", "https://doi.org/10.1016/j.eururo.2018.07.031", true],
+    ["roobol", "Roobol MJ et al. Improving the Rotterdam ERSPC Risk Calculator for Initial Prostate Biopsy. Eur Urol 2017;72:45–51. Il calcolatore 3 aggiornato; riporta gli odds ratio ma non l'intercetta.", "https://doi.org/10.1016/j.eururo.2017.01.033", "passaggi"],
     ["volume", "The effects of prostate volume and PI-RADS category on optimal PSA-density thresholds. Eur Radiol 2025. 2.190 pazienti.", PMCP + "PMC13212782/", "passaggi"],
     ["swop", "SWOP, Prostate Cancer Research Foundation. Prostate Cancer Risk Calculators: pagina dei calcolatori, istruzioni e limiti.", "https://www.prostatecancer-riskcalculator.com/seven-prostate-cancer-risk-calculators", true]
 ];
 
-//Schoots 2021, tabella 1, quattro classi di PSA density: [consiglio, % di tumori significativi]
+//Schoots 2021, ripresa dalle linee guida EAU 2026 (tabella 5.5), quattro classi di PSA density: [consiglio, % di tumori significativi]
 const CLASSI_DENSITA = [[0.10, "sotto 0,10"], [0.15, "0,10–0,15"], [0.20, "0,15–0,20"], [Infinity, "da 0,20 in su"]];
 const MATRICE = {
-    basso: [["no", 3], ["no", 7], ["no", 8], ["forte", 18]],
+    basso: [["no", 3], ["no", 7], ["no", 8], ["valuta", 18]],
     medio: [["no", 4], ["valuta", 13], ["forte", 29], ["si", 29]],
     alto: [["si", 31], ["si", 54], ["si", 69], ["si", 77]]
 };
@@ -34,21 +36,26 @@ function rischioErspc({ psa, volume, dre, eco }) {
         : logistica(-0.20 + 1.21 * Math.log2(psa) - 1.16 * Math.log2(volume) + 1.03 * dre + 1.21 * eco);
 }
 
-//dre: 0, 1 o null; eco: 0, 1 o null; pirads: 1–5 o null; biopsia: "mai" o "negativa"
-function valutaProstata({ eta, psa, volume, dre, eco, pirads, biopsia }) {
+//dre: 0 normale, 1 sospetta, 2 localmente avanzata, null non fatta; eco: 0, 1 o null; pirads: 1–5 o null; biopsia: "mai" o "negativa"
+//ari: prende finasteride o dutasteride, che dimezzano il PSA
+function valutaProstata({ eta, psa, volume, dre, eco, pirads, biopsia, famiglia, ari }) {
     const densita = psa != null && volume != null ? psa / volume : null;
     const classe = densita == null ? null : CLASSI_DENSITA.findIndex(c => densita < c[0]);
-    const r = { densita, classe, esito: null, tabella: null, modello: null, rischio: null };
+    const psaVero = psa != null && ari ? psa * 2 : psa, sospetta = dre >= 1;
+    const r = { densita, classe, psaVero, esito: null, tabella: null, modello: null, rischio: null };
+    const puoModello = biopsia === "mai" && dre != null && !ari;
     if (pirads != null) {
         if (classe != null) r.tabella = MATRICE[fascia(pirads)][classe];
-        if (biopsia === "mai" && dre != null && eta != null && densita != null) { r.modello = "radtke"; r.rischio = rischioRadtke({ eta, psa, volume, dre, pirads }); }
+        if (puoModello && eta != null && densita != null) { r.modello = "radtke"; r.rischio = rischioRadtke({ eta, psa, volume, dre: sospetta ? 1 : 0, pirads }); }
         r.esito = pirads >= 4 ? "si" : r.tabella ? r.tabella[0] : "mancaDensita";
-        if (r.esito === "no" && dre === 1) r.esito = "dre";
-        return r;
+        //EAU p. 45: si omette solo senza familiarità; p. 51: il profilo a basso rischio richiede un'esplorazione negativa
+        if (r.esito === "no" && (sospetta || famiglia)) r.esito = "eccezione";
+    } else if (psa == null) r.esito = "vuoto";
+    else {
+        if (puoModello && psa >= 3) { r.modello = eco != null && volume != null ? "erspcEco" : "erspcBase"; r.rischio = rischioErspc({ psa, volume, dre: sospetta ? 1 : 0, eco }); }
+        r.esito = sospetta ? "risonanza" : psaVero < 3 ? "psaBasso" : psaVero <= 10 ? "ripeti" : "risonanza";
     }
-    if (psa == null) { r.esito = "vuoto"; return r; }
-    if (biopsia === "mai" && dre != null && psa >= 3) { r.modello = eco != null && volume != null ? "erspcEco" : "erspcBase"; r.rischio = rischioErspc({ psa, volume, dre, eco }); }
-    r.esito = "risonanza";
+    if (dre === 2) r.esito = "avanzato";
     return r;
 }
 
@@ -71,10 +78,10 @@ if (typeof document !== "undefined") {
         $(id + "-stato").textContent = v == null ? "" : ok ? "" : `accetto da ${String(a).replace(".", ",")} a ${b}`;
         return ok ? v : null;
     }
-    const binario = nome => { const x = scelto(nome); return x === "1" ? 1 : x === "0" ? 0 : null; };
+    const binario = nome => { const x = scelto(nome); return x === "no" ? null : Number(x); };
 
     function aggiorna() {
-        const p = scelto("pirads"), d = { eta: leggi("eta"), psa: leggi("psa"), volume: leggi("volume"), dre: binario("dre"), eco: binario("eco"), pirads: p === "no" ? null : Number(p), biopsia: scelto("biopsia") };
+        const p = scelto("pirads"), d = { eta: leggi("eta"), psa: leggi("psa"), volume: leggi("volume"), dre: binario("dre"), eco: binario("eco"), pirads: p === "no" ? null : Number(p), biopsia: scelto("biopsia"), famiglia: $("famiglia").checked, ari: $("ari").checked };
         $("campo-eco").hidden = d.pirads != null;
         const r = valutaProstata(d), psaAlto = numero($("psa").value) > 50;
 
@@ -84,18 +91,19 @@ if (typeof document !== "undefined") {
         const avvisi = [];
         if (psaAlto) avvisi.push("PSA oltre 50: è fuori dai limiti di questi modelli. Il sospetto è già alto, non serve una percentuale: imposta la diagnosi e la stadiazione.");
         if (d.volume >= 60 && r.classe != null) avvisi.push("Prostata da 60 ml in su: la PSA density è meno affidabile e può sembrare bassa anche con un tumore significativo." + rif("volume"));
-        if (d.eta > 75) avvisi.push("Oltre i 75 anni aumenta il rischio di trovare e trattare tumori che non darebbero problemi: conta l'aspettativa di vita." + rif("swop"));
-        if (d.biopsia === "negativa" && d.pirads != null) avvisi.push(`La tabella viene da uomini mai biopsiati. Con una biopsia negativa alle spalle usa anche il calcolatore 4 del ${UFFICIALE}.` + rif("matrice", "alberts"));
+        if (d.ari && d.psa != null) avvisi.push(`Finasteride e dutasteride dimezzano il PSA: quello vero è circa <b>${it(r.psaVero, 1)}</b>. La PSA density cambia meno, perché cala anche il volume, ma può essere un po' bassa. Le percentuali dei modelli non valgono.` + rif("eau"));
+        if (d.eta > 75) avvisi.push("Con un'aspettativa di vita sotto i 15 anni la diagnosi precoce difficilmente porta un vantaggio." + rif("eau"));
+        if (d.biopsia === "negativa" && d.pirads != null) avvisi.push(`La tabella viene da uomini mai biopsiati. Dopo una biopsia negativa l'EAU guida la scelta con gli stessi dati, PI-RADS e PSA density.${rif("eau")} Usa anche il calcolatore 4 del ${UFFICIALE}.` + rif("alberts"));
         $("avvisi").innerHTML = avvisi.map(a => `<li>${a}</li>`).join("");
 
         const numeri = [];
         if (r.densita != null) numeri.push(`<b>PSA density</b>: ${it(d.psa, 1)} ÷ ${it(d.volume, 0)} = <b>${it(r.densita, 2)}</b> ng/ml per ml, classe «${CLASSI_DENSITA[r.classe][1]}».`);
-        if (r.tabella) numeri.push(`<b>Uomini nella stessa casella</b>: un tumore significativo nel ${r.tabella[1]}%.${rif("matrice")}`);
+        if (r.tabella) numeri.push(`<b>Uomini nella stessa casella</b>: un tumore significativo nel ${r.tabella[1]}%.${rif("eau", "matrice")}`);
         if (r.modello === "radtke") numeri.push(`<b>Modello con la risonanza</b>: rischio stimato <b>${perc(r.rischio)}</b>.${rif("radtke")} Tende a dare numeri alti: in uno studio del 2026 prevedeva in media il 51% e i tumori erano il 38%.${rif("salisburgo")}`);
         if (r.modello === "erspcEco") numeri.push(`<b>Modello con ecografia e volume</b>: rischio di tumore di alto grado <b>${perc(r.rischio)}</b>.${rif("erspc")}`);
         if (r.modello === "erspcBase") numeri.push(`<b>Modello con PSA ed esplorazione</b>: rischio di tumore di alto grado <b>${perc(r.rischio)}</b>.${rif("erspc")} Con volume ed esito dell'ecografia transrettale è più preciso.`);
         if (/^erspc/.test(r.modello || "")) numeri.push(`<b>Viene da biopsie a sei prelievi</b>, in uomini di 54–74 anni senza risonanza: con le biopsie di oggi se ne trovano di più.${rif("erspc")}`);
-        if (r.rischio == null && d.biopsia === "mai" && d.psa != null) {
+        if (r.rischio == null && d.biopsia === "mai" && !d.ari && d.psa != null) {
             const manca = [d.dre == null && "esplorazione rettale", d.pirads != null && d.eta == null && "età", d.pirads != null && d.volume == null && "volume"].filter(Boolean);
             if (manca.length) numeri.push(`<b>Per la percentuale del modello manca</b>: ${manca.join(", ")}.`);
             else if (d.pirads == null && d.psa < 3) numeri.push(`<b>Nessuna percentuale</b>: il modello vale da PSA 3 in su.${rif("erspc")}`);
@@ -106,21 +114,36 @@ if (typeof document !== "undefined") {
             $("decisione").innerHTML = `<h2>${titolo}</h2><p>${testo}</p>`;
             $("corpo").innerHTML = (numeri.length ? [["I numeri di questo paziente", numeri]] : []).concat(sezioni).map(([t, v]) => `<section><h2>${t}</h2>${elenco(v)}</section>`).join("");
         };
-        const SEGUI = ["<b>Se non fai la biopsia</b>, concorda i controlli: PSA nel tempo e nuova valutazione se sale o se cambia l'esplorazione.", "<b>Decidi con il paziente</b>: familiarità, aspettativa di vita, paura del tumore e della biopsia spostano la scelta."];
+        const SEGUI = `<b>Se non fai la biopsia</b>, controlla il PSA nel tempo.${rif("eau")} Rivaluta se sale o se cambia l'esplorazione.`;
+        const INSIEME = `<b>Decidi con il paziente</b>: età, altre malattie, aspettativa di vita e cosa cambierebbe con la diagnosi.${rif("eau")}`;
         const CONFRONTO = `<b>Seconda opinione</b>: il ${UFFICIALE} con la risonanza (3 se mai biopsiato, 4 se già biopsiato).${rif("alberts")} Di solito dà percentuali più basse di questo modello, e nello studio del 2026 sottostimava.${rif("salisburgo")}`;
-        const MIRATI = `<b>Biopsia mirata sulla lesione</b>, con o senza prelievi sistematici.${rif("matrice")}`;
+        const MIRATI = `<b>Biopsia mirata sulla lesione, più prelievi intorno</b> alla lesione.${rif("eau")}`;
+        const TECNICA = ["Se fai la biopsia", [`<b>Via transperineale</b>: meno infezioni. Senza fattori di rischio puoi evitare l'antibiotico.${rif("eau")}`, `<b>Se la fai transrettale</b>: iodopovidone nel retto e profilassi mirata sul tampone rettale; se non c'è, due antibiotici di classi diverse.${rif("eau")} Le scelte sono nella pagina <a href="antibiogramma.html">Antibiogramma urologico</a>.`]];
+        const nome = d.pirads == null ? "" : `PI-RADS ${d.pirads}${r.classe == null ? "" : ` e PSA density ${CLASSI_DENSITA[r.classe][1]}`}.`;
 
+        if (r.esito === "avanzato") return mostra("rosso", "Biopsia diretta", "Tumore chiaramente oltre la prostata all'esplorazione: la risonanza non serve per decidere la biopsia." + rif("eau"),
+            [["Cosa fare", [`<b>Pochi prelievi bastano</b>: servono a confermare la diagnosi, non a cercare il tumore.${rif("eau")}`, "<b>Imposta subito la stadiazione</b>.", "<b>Chiedi</b> di dolore osseo, debolezza alle gambe e disturbi a urinare; controlla la creatinina e che i reni non siano dilatati."]], TECNICA]);
         if (r.esito === "vuoto") return mostra("", psaAlto ? "Sospetto alto" : "Inserisci il PSA", psaAlto ? "Con questi valori i modelli non servono." : "Poi volume, esplorazione e risonanza, se ci sono.", []);
         if (r.esito === "mancaDensita") return mostra("", "Servono PSA e volume", `Con PI-RADS ${d.pirads} la scelta dipende dalla PSA density. Il volume è nel referto della risonanza.`, []);
-        if (r.esito === "si") return mostra("rosso", "Biopsia indicata", d.pirads >= 4 ? `PI-RADS ${d.pirads}: la biopsia si fa qualunque sia la PSA density.` + rif("matrice") : "PI-RADS 3 con PSA density alta." + rif("matrice"),
-            [["Cosa fare", [d.pirads >= 4 ? MIRATI : `<b>Biopsia mirata e sistematica</b>.${rif("matrice")}`, CONFRONTO, SEGUI[1]]]]);
-        if (r.esito === "forte") return mostra("viola", "Valuta seriamente la biopsia", d.pirads <= 2 ? "Risonanza negativa, ma PSA density alta." + rif("matrice") : "PI-RADS 3 con PSA density medio-alta." + rif("matrice"),
-            [["Cosa fare", [d.pirads <= 2 ? `<b>Biopsia sistematica</b>: non c'è una lesione da mirare.${rif("matrice")}` : `<b>Prelievi mirati</b> sulla lesione, più i sistematici.`, CONFRONTO].concat(SEGUI)]]);
-        if (r.esito === "valuta") return mostra("viola", "Biopsia da valutare", "PI-RADS 3 con PSA density intermedia: zona grigia." + rif("matrice"), [["Cosa fare", [CONFRONTO].concat(SEGUI)]]);
-        if (r.esito === "dre") return mostra("viola", "Esplorazione sospetta: valuta la biopsia", "Risonanza e PSA density da sole la farebbero evitare, ma la tabella non considera l'esplorazione rettale.", [["Cosa fare", ["<b>Ripeti l'esplorazione</b> e rivedi le immagini con il radiologo sulla zona sospetta.", CONFRONTO].concat(SEGUI)]]);
-        if (r.esito === "no") return mostra("blu", "Biopsia evitabile, con controlli", `PI-RADS ${d.pirads} e PSA density ${CLASSI_DENSITA[r.classe][1]}.` + rif("matrice"), [["Cosa fare", [`<b>Non vuol dire rischio zero</b>: nella stessa casella un tumore significativo c'era nel ${r.tabella[1]}%.${rif("matrice")}`, CONFRONTO].concat(SEGUI)]]);
-        return mostra("viola", "Risonanza prima di decidere", "Senza risonanza hai una stima del rischio, non un'indicazione alla biopsia.",
-            [["Cosa fare", ["<b>Ricontrolla il PSA</b> se c'era un'infezione, una ritenzione o una manovra recente.", `<b>Risonanza della prostata</b>, poi torna qui con PI-RADS e volume. Riduce le biopsie di circa il 30%.${rif("matrice")}`, `<b>Per decidere se farla</b> puoi usare il numero 3 o 4 del ${UFFICIALE}, senza risonanza.${rif("swop")}`]]]);
+        if (r.esito === "si") return mostra("rosso", "Biopsia indicata", (d.pirads >= 4 ? `PI-RADS ${d.pirads}: si fa qualunque sia la PSA density.` : nome) + rif("eau"), [["Cosa fare", [MIRATI, CONFRONTO, INSIEME]], TECNICA]);
+        if (r.esito === "forte") return mostra("viola", "Valuta seriamente la biopsia", nome + rif("eau"), [["Cosa fare", [MIRATI, CONFRONTO, SEGUI, INSIEME]], TECNICA]);
+        if (r.esito === "valuta") return mostra("viola", "Biopsia da valutare", nome + (d.pirads <= 2 ? " La risonanza è negativa, ma la density è alta." : " È una zona grigia.") + rif("eau"),
+            [["Cosa fare", [d.pirads <= 2 ? "<b>Se la fai, è sistematica</b>: non c'è una lesione da mirare." : MIRATI, CONFRONTO, SEGUI, INSIEME]], TECNICA]);
+        if (r.esito === "eccezione") {
+            const motivi = [d.famiglia && "familiarità", d.dre >= 1 && "esplorazione sospetta"].filter(Boolean).join(" ed ");
+            return mostra("viola", "Biopsia da valutare", `${nome} Da sole la farebbero evitare, ma c'è ${motivi}: il rischio non si può chiamare basso.` + rif("eau"),
+                [["Cosa fare", [d.dre >= 1 && "<b>Ripeti l'esplorazione</b> e rivedi le immagini con il radiologo sulla zona sospetta.", d.pirads === 3 && MIRATI, CONFRONTO, SEGUI, INSIEME].filter(Boolean)], TECNICA]);
+        }
+        if (r.esito === "no") return mostra("blu", "Biopsia evitabile, con controlli del PSA", nome + rif("eau"), [["Cosa fare", [`<b>Non vuol dire rischio zero</b>: nella stessa casella un tumore significativo c'era nel ${r.tabella[1]}%.${rif("eau", "matrice")}`, "<b>Conferma che manchi la familiarità</b> e che l'esplorazione sia normale: altrimenti la risposta cambia.", SEGUI, CONFRONTO, INSIEME]]]);
+        if (r.esito === "psaBasso") return mostra("blu", "PSA sotto 3: di solito basta controllarlo", "Vale se l'esplorazione non è sospetta.",
+            [["Cosa fare", [`<b>Controllo ogni 2 anni</b> se il PSA è sopra 1 a 40 anni o sopra 2 a 60. Altrimenti si può aspettare fino a 8 anni.${rif("eau")}`, `<b>Attento a chi è più a rischio</b>: familiarità, origine africana, mutazione BRCA2.${rif("eau")}`, `<b>Esplorazione sospetta</b>: risonanza anche con PSA basso.${rif("eau")}`]]]);
+        const RISONANZA = `<b>Risonanza prima della biopsia</b>, poi torna qui con PI-RADS e volume.${rif("eau")}`;
+        const ERRORI = `<b>Alzano il PSA</b>: infezione, ritenzione, biopsia nell'ultimo mese. Dopo un'infezione può restare alto fino a un anno. L'esplorazione rettale non lo cambia.${rif("eau")}`;
+        const ALTERNATIVA = `<b>In alternativa</b>, il calcolatore 3 o 4 del ${UFFICIALE} aiuta a decidere se fare la risonanza.${rif("eau", "swop")}`;
+        if (r.esito === "ripeti") return mostra("viola", "Ripeti il PSA, poi risonanza", "PSA tra 3 e 10 senza esplorazione sospetta: prima conferma il valore." + rif("eau"),
+            [["Cosa fare", [`<b>Ripeti il PSA dopo 4 settimane</b>, stesso laboratorio, senza infezioni, eiaculazione o manovre recenti. Se torna normale, nuovo controllo dopo un anno.${rif("eau")}`, RISONANZA.replace("<b>Risonanza", "<b>Se è confermato, risonanza"), ERRORI, ALTERNATIVA].concat(d.dre == null ? ["<b>Fai l'esplorazione rettale</b>: se è sospetta si passa subito alla risonanza."] : [])]]);
+        return mostra("viola", "Risonanza prima di decidere", d.dre === 1 ? "L'esplorazione sospetta basta per chiederla, qualunque sia il PSA." + rif("eau") : "PSA oltre 10: il sospetto è concreto.",
+            [["Cosa fare", [RISONANZA, ERRORI, ALTERNATIVA, `<b>Se il paziente non è candidabile a cure radicali</b>, bastano pochi prelievi senza risonanza.${rif("eau")}`]]]);
     }
 
     document.querySelector("form").addEventListener("input", aggiorna);
