@@ -11,7 +11,7 @@ torsione.html   Sospetta torsione testicolare: punteggio TWIST e percorso fino a
 calcoli.html    Colica e calcoli urinari: drenaggio urgente, attesa, scelta della tecnica, prevenzione.
 andrologia.html Priapismo, frattura del pene, disfunzione erettile, testosterone basso, infertilità, curvatura.
                 Ogni problema ha un indirizzo, per esempio andrologia.html#priapismo
-prostata.html   Sospetto di tumore della prostata: PSA density, PI-RADS e modelli pubblicati. Non è il calcolatore SWOP.
+prostata.html   Sospetto di tumore della prostata: PSA density, PI-RADS e modelli pubblicati; tumore già trovato: sorvegliare o curare. Non è il calcolatore SWOP.
 antibiogramma.html  Dall'antibiogramma (a mano o da foto) al farmaco che arriva nella sede giusta: vescica, rene, prostata.
                 Prima di un intervento distingue terapia (urine positive) e profilassi (urine sterili).
 warfarin.html   Nuova dose settimanale di warfarin in base all'INR, divisa nei giorni, in compresse da 5 mg.
