@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calcolatori rapidi</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Tempo di raddoppio del PSA, volume della prostata, residuo vescicale, volume dei testicoli, filtrato renale, conversioni">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body>
+    <header>
+        <h1>Calcolatori rapidi</h1>
+        <a href="index.html">Tutti gli strumenti</a>
+    </header>
+
+    <main class="guida">
+        <form>
+            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div>
+<fieldset><legend>Cosa vuoi calcolare?</legend><div class="scelte"><label><input type="radio" name="quale" value="psa" checked><span>Raddoppio del PSA</span></label><label><input type="radio" name="quale" value="prostata"><span>Volume prostata</span></label><label><input type="radio" name="quale" value="residuo"><span>Residuo vescicale</span></label><label><input type="radio" name="quale" value="testicolo"><span>Volume testicoli</span></label><label><input type="radio" name="quale" value="filtrato"><span>Filtrato renale</span></label><label><input type="radio" name="quale" value="conversioni"><span>Conversioni</span></label></div></fieldset>
+<div id="c-psa" class="gruppo"><fieldset><legend>Prelievi</legend><div id="prelievi"></div><button type="button" id="altra">Aggiungi un prelievo</button></fieldset>
+<fieldset><legend>Situazione</legend><div class="scelte"><label><input type="radio" name="contesto" value="as"><span>Sorveglianza attiva</span></label><label><input type="radio" name="contesto" value="ww"><span>Vigile attesa</span></label><label><input type="radio" name="contesto" value="rp"><span>Dopo prostatectomia</span></label><label><input type="radio" name="contesto" value="rt"><span>Dopo radioterapia</span></label><label><input type="radio" name="contesto" value="crpc"><span>Resistente alla castrazione, senza metastasi</span></label></div></fieldset>
+<div id="chiedi-isup" class="gruppo"><fieldset><legend>ISUP</legend><div class="scelte"><label><input type="radio" name="isup" value="basso"><span>1–3</span></label><label><input type="radio" name="isup" value="alto"><span>4–5</span></label></div></fieldset>
+</div><div id="chiedi-ritardo" class="gruppo"><fieldset><legend>Recidiva comparsa</legend><div class="scelte"><label><input type="radio" name="ritardo" value="presto"><span>Entro 18 mesi</span></label><label><input type="radio" name="ritardo" value="tardi"><span>Dopo 18 mesi</span></label></div></fieldset>
+</div></div>
+<div id="c-prostata" class="gruppo"><fieldset><legend>Diametri della prostata</legend><div class="campi"><div class="campo"><label for="p-l">Lunghezza</label><div class="riga"><input id="p-l" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="p-l-stato"></div></div><div class="campo"><label for="p-w">Larghezza</label><div class="riga"><input id="p-w" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="p-w-stato"></div></div><div class="campo"><label for="p-h">Altezza</label><div class="riga"><input id="p-h" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="p-h-stato"></div></div></div><p class="aiuto">Larghezza sul piano trasversale. Lunghezza e altezza sul sagittale mediano.</p></fieldset>
+<fieldset><legend>PSA (facoltativo)</legend><div class="campi"><div class="campo"><label for="p-psa">PSA</label><div class="riga"><input id="p-psa" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ng/ml</span></div><div class="stato" id="p-psa-stato"></div></div></div></fieldset>
+</div>
+<div id="c-residuo" class="gruppo"><fieldset><legend>Diametri della vescica</legend><div class="campi"><div class="campo"><label for="v-a">Lunghezza</label><div class="riga"><input id="v-a" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="v-a-stato"></div></div><div class="campo"><label for="v-b">Larghezza</label><div class="riga"><input id="v-b" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="v-b-stato"></div></div><div class="campo"><label for="v-c">Altezza</label><div class="riga"><input id="v-c" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="v-c-stato"></div></div></div></fieldset>
+</div>
+<div id="c-testicolo" class="gruppo"><fieldset><legend>Testicolo destro</legend><div class="campi"><div class="campo"><label for="d-l">Lunghezza</label><div class="riga"><input id="d-l" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="d-l-stato"></div></div><div class="campo"><label for="d-w">Larghezza</label><div class="riga"><input id="d-w" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="d-w-stato"></div></div><div class="campo"><label for="d-h">Altezza</label><div class="riga"><input id="d-h" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="d-h-stato"></div></div></div></fieldset>
+<fieldset><legend>Testicolo sinistro</legend><div class="campi"><div class="campo"><label for="s-l">Lunghezza</label><div class="riga"><input id="s-l" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="s-l-stato"></div></div><div class="campo"><label for="s-w">Larghezza</label><div class="riga"><input id="s-w" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="s-w-stato"></div></div><div class="campo"><label for="s-h">Altezza</label><div class="riga"><input id="s-h" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="s-h-stato"></div></div></div></fieldset>
+</div>
+<div id="c-filtrato" class="gruppo"><fieldset><legend>Paziente</legend><div class="scelte"><label><input type="radio" name="g-sesso" value="M"><span>Uomo</span></label><label><input type="radio" name="g-sesso" value="F"><span>Donna</span></label></div><br><div class="campi"><div class="campo"><label for="g-c">Creatinina</label><div class="riga"><input id="g-c" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mg/dl</span></div><div class="stato" id="g-c-stato"></div></div><div class="campo"><label for="g-e">Età</label><div class="riga"><input id="g-e" type="text" inputmode="decimal" autocomplete="off"><span class="unita">anni</span></div><div class="stato" id="g-e-stato"></div></div></div></fieldset>
+</div>
+<div id="c-conversioni" class="gruppo"><fieldset><legend>Esame</legend><select id="c-cosa" aria-label="Esame"></select></fieldset>
+<fieldset><legend>Verso</legend><div class="scelte"><label><input type="radio" name="c-verso" value="ab" checked><span id="c-ab"></span></label><label><input type="radio" name="c-verso" value="ba"><span id="c-ba"></span></label></div></fieldset>
+<fieldset><legend>Valore</legend><div class="campi"><div class="campo"><label for="c-x">Valore</label><div class="riga"><input id="c-x" type="text" inputmode="decimal" autocomplete="off"><span class="unita" id="c-unita"></span></div><div class="stato"></div></div></div></fieldset>
+</div>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        </form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section class="documentazione non-stampare"><h2>Documentazione</h2>
+<details><summary>Tempo di raddoppio del PSA</summary><div><ol class="elenco"><li>Si fa il logaritmo naturale di ogni PSA.</li><li>Si traccia la retta che passa meglio tra i punti, nel tempo.</li><li>Tempo di raddoppio = 0,693 ÷ pendenza della retta. <span data-rif="eau:101"></span></li></ol><p><b>Regole EAU</b>: almeno tre valori, almeno 4 settimane tra uno e l'altro, tutti negli ultimi 12 mesi. <span data-rif="eau:101"></span></p><p><b>Esempio</b>: PSA 0,20, poi 0,28 dopo 3 mesi, poi 0,40 dopo 6. Raddoppia in 6 mesi. Dopo prostatectomia è una recidiva ad alto rischio.</p></div></details>
+<details><summary>Volumi</summary><div><ul class="elenco"><li><b>Prostata</b>: lunghezza × larghezza × altezza × π/6, cioè 0,52. <span data-rif="wasserman"></span></li><li><b>Vescica</b>: 0,52 o 0,72. La vescica non è un ellissoide perfetto. <span data-rif="chang"></span></li><li><b>Testicolo</b>: 0,71, formula di Lambert. <span data-rif="srh:143,esur"></span></li><li><b>Esempio</b>: prostata 50 × 48 × 40 mm. 50 × 48 × 40 = 96.000 mm³, cioè 96 ml. × 0,52 = <b>50 ml</b>.</li></ul></div></details>
+<details><summary>Filtrato renale</summary><div><p>CKD-EPI 2021, senza la razza: 142 × min(Cr/κ; 1)<sup>α</sup> × max(Cr/κ; 1)<sup>−1,200</sup> × 0,9938<sup>età</sup>, × 1,012 se donna. κ è 0,7 nella donna e 0,9 nell'uomo; α è −0,241 e −0,302. <span data-rif="inker"></span></p><p><b>Esempio</b>: uomo di 70 anni, creatinina 1,5. Filtrato 50.</p></div></details>
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Solo gli ultimi 12 mesi</b>: i PSA più vecchi vengono esclusi. Se ne restano meno di tre li uso tutti, e la pagina lo dice.</li><li><b>Avviso «aumento piccolo»</b> sotto il 30% in tutto: la soglia è mia, circa il doppio della variazione spontanea del 15%.</li><li><b>Intervallo al 95%</b> solo da quattro valori in su: con tre è troppo largo per servire.</li><li><b>Residuo</b>: mostro i due risultati, perché non c'è accordo su quale fattore usare.</li><li><b>PSA «&lt; 0,01»</b>: non è un numero e non si può usare.</li></ul></div></details>
+<details><summary>Limiti</summary><div><ul class="elenco"><li><b>Esistono più di 20 definizioni</b> di raddoppio e velocità del PSA, con risultati anche molto diversi. <span data-rif="eau:101"></span></li><li><b>Prima della diagnosi</b> la cinetica del PSA non aggiunge molto al PSA da solo. <span data-rif="eau:101"></span></li><li><b>Infezione, ritenzione, biopsia recente</b> alzano il PSA: quei valori vanno esclusi a mano. <span data-rif="eau:28"></span></li><li><b>Le conversioni</b> vengono dal peso molecolare delle sostanze.</li></ul></div></details>
+</section>
+            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section>
+        </div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="misure.js"></script>
+</body>
+
+</html>

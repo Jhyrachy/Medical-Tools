@@ -125,3 +125,7 @@ a.vai { text-align: center; text-decoration: none; padding: 12px; border-radius:
     .regole.seme tbody td { border: 0; padding: 8px 6px 4px 4px; overflow-wrap: anywhere; }
     .regole.seme td:last-child { grid-column: 1 / -1; padding: 0 4px 10px; }
     .regole.seme th:last-child { display: none; } }
+
+/* Righe data + valore (misure.html) */
+.prelievo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: stretch; }
+#altra { margin-top: 10px; }
