@@ -210,12 +210,12 @@ const FONTI = [
     ["ipernatremia", "", "Hypernatremia. StatPearls, NCBI Bookshelf NBK441960.", "https://www.ncbi.nlm.nih.gov/books/NBK441960/"],
     ["iperna12", "", "Revisione sulla velocità di correzione dell'ipernatremia. PMC3894528.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3894528"],
 
-    ["aabb", "Emoglobina, calcio e glicemia", "Carson JL et al. Red blood cell transfusion: 2023 AABB international guidelines. JAMA 2023;330:1892–902.", "https://pubmed.ncbi.nlm.nih.gov/37824153/"],
-    ["ipocalcemia", "", "Turner J et al. Emergency management of acute hypocalcaemia in adult patients. Society for Endocrinology. Endocr Connect 2016;5:G7–8.", "https://doi.org/10.1530/EC-16-0056"],
+    ["aabb", "Emoglobina, calcio e glicemia", "Carson JL et al. Red blood cell transfusion: 2023 AABB international guidelines. JAMA 2023;330:1892–902.", "https://pubmed.ncbi.nlm.nih.gov/37824153/", "Soglie negli adulti: raccomandazioni 1 e 2, riassunto p. 1892."],
+    ["ipocalcemia", "", "Turner J et al. Emergency management of acute hypocalcaemia in adult patients. Society for Endocrinology. Endocr Connect 2016;5:G7–8.", "https://doi.org/10.1530/EC-16-0056", "Dosi, monitoraggio e limiti in dialisi: p. G8."],
     ["catrauma", "", "Ionized calcium in the trauma patient. University of Maryland, Emergency Medicine Educational Pearls. Definisce grave un calcio ionizzato sotto 0,9 mmol/l.", "https://www.medschool.umaryland.edu/em/cme/umem-educational-pearls/?id=4228"],
-    ["ipercalcemia", "", "Walsh J et al. Emergency management of acute hypercalcaemia in adult patients. Society for Endocrinology. Endocr Connect 2016;5:G9–11.", "https://doi.org/10.1530/EC-16-0055"],
+    ["ipercalcemia", "", "Walsh J et al. Emergency management of acute hypercalcaemia in adult patients. Society for Endocrinology. Endocr Connect 2016;5:G9–11.", "https://doi.org/10.1530/EC-16-0055", "Reidratazione, diuretici e bifosfonati: p. G10."],
     ["ipercagradi", "", "Hypercalcemia: practice essentials. Medscape. Gradi secondo il calcio ionizzato.", "https://www.emedicine.com/med/topic1068.htm"],
-    ["jbds", "", "Joint British Diabetes Societies. The hospital management of hypoglycaemia in adults with diabetes mellitus. Gennaio 2023.", "https://abcd.care/sites/default/files/site_uploads/JBDS_Guidelines_Current/JBDS_01_Hypo_Guideline_with_QR_code_January_2023.pdf"],
+    ["jbds", "", "Joint British Diabetes Societies. The hospital management of hypoglycaemia in adults with diabetes mellitus. Gennaio 2023.", "https://abcd.care/sites/default/files/site_uploads/JBDS_Guidelines_Current/JBDS_01_Hypo_Guideline_with_QR_code_January_2023.pdf", "Trattamento in ospedale: algoritmi A–D."],
     ["ada", "", "American Diabetes Association. Diabetes care in the hospital: Standards of Care in Diabetes 2024.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10725815"]
 ];
 
@@ -411,7 +411,8 @@ function correzioni(r) {
         chiama: v.ca < 0.9 ? `<b>Anestesista subito</b>: sotto 0,9 è considerato grave.${rif("catrauma")}` : "<b>Anestesista subito</b> se ci sono sintomi o il QT è lungo. Altrimenti internista, in giornata.",
         voci: [
             `<b>Se ci sono sintomi o il QT è lungo</b>: calcio gluconato 10% 10–20 ml in 50–100 ml di glucosata 5%, ev in 10 minuti sotto monitor. Si può ripetere finché i sintomi passano.${rif("ipocalcemia")}`,
-            `<b>Poi infusione</b>: 100 ml di calcio gluconato 10% in 1 litro di fisiologica o glucosata 5%, a 50–100 ml/h. Non nell'insufficienza renale terminale o in dialisi.${rif("ipocalcemia")}`],
+            `<b>Poi infusione</b>: 100 ml di calcio gluconato 10% in 1 litro di fisiologica o glucosata 5%, a 50–100 ml/h. Non nell'insufficienza renale terminale o in dialisi.${rif("ipocalcemia")}`,
+            `<b>Se prende digossina o ha aritmie</b>: ECG continuo durante il calcio ev.${rif("ipocalcemia")}`],
         attenzione: "Non mescolarlo con il bicarbonato: precipita. Prudenza se prende digossina. Usa una vena grossa: fuori vena danneggia i tessuti."
     });
     if (v.ca != null && v.ca > NORMA.ca[1]) s.push({
@@ -425,7 +426,8 @@ function correzioni(r) {
         chiama: v.ca >= 2 ? `<b>Anestesista o internista subito</b>: da 2,0 in su l'aumento è almeno moderato.${rif("ipercagradi")}` : "<b>Internista</b>. Subito se è confuso, disidratato o l'ECG è alterato.",
         voci: [
             `<b>Quanta fisiologica</b>: 4–6 litri nelle 24 ore, meno se è anziano, cardiopatico o nefropatico.${rif("ipercalcemia")} Altre indicazioni si fermano a circa 3 litri.`,
-            `<b>Dopo aver reidratato</b>, se resta alto: acido zoledronico 4 mg ev in 15 minuti, più lento e a dose ridotta se il rene funziona poco.${rif("ipercalcemia")}`],
+            `<b>Dopo aver reidratato</b>, se resta alto: acido zoledronico 4 mg ev in 15 minuti, più lento e a dose ridotta se il rene funziona poco. Il calcio tocca il minimo dopo 2–4 giorni.${rif("ipercalcemia")}`,
+            `<b>La furosemide non abbassa il calcio</b>: serve solo se compare un sovraccarico di liquidi.${rif("ipercalcemia")}`],
         attenzione: "Se c'è un'ostruzione da calcoli, i liquidi non bastano: va drenata."
     });
 
@@ -434,14 +436,14 @@ function correzioni(r) {
         subito: [
             "<b>Tratta subito</b>, poi conferma con lo stick. Non aspettare il laboratorio.",
             `<b>Se è sveglio e deglutisce</b>: 15–20 g di zuccheri rapidi per bocca.${rif("jbds")}`,
-            `<b>Se è sonnolento, confuso o digiuno</b>: glucosio ev, 100 ml al 20% o 200 ml al 10%, in 10–15 minuti. Senza vena: glucagone 1 mg im.${rif("jbds")}`,
-            `<b>Ricontrolla dopo 10–15 minuti</b> e ripeti se è ancora bassa.${rif("jbds")} Quando è risalita, dai carboidrati lenti.`,
+            `<b>Se è sonnolento, confuso o digiuno</b>: glucosio ev, 100 ml al 20% o 200 ml al 10%, in 15 minuti. Senza vena: glucagone 1 mg im.${rif("jbds")}`,
+            `<b>Ricontrolla dopo 10–15 minuti</b> e ripeti se è ancora bassa.${rif("jbds")} Quando è risalita, dai 20 g di carboidrati lenti, 40 g dopo il glucagone.${rif("jbds")}`,
             "<b>Ferma l'insulina in infusione</b> e rivedi insulina e ipoglicemizzanti, soprattutto le sulfaniluree."],
         chiama: "<b>Anestesista subito</b> se non è sveglio o ha convulsioni. Internista se si ripete, se prende sulfaniluree o se non è diabetico.",
         voci: [
             `<b>Sotto 54 mg/dl</b> compaiono i sintomi neurologici.${rif("ada")}`,
             `<b>Il glucagone può non funzionare</b> con sulfaniluree, alcol, epatopatia o malnutrizione.${rif("jbds")}`],
-        attenzione: "Con le sulfaniluree e l'insulina lenta può ripetersi per molte ore, di più se il rene funziona poco: continua i controlli."
+        attenzione: `Con le sulfaniluree e l'insulina lenta può ripetersi fino a 24–36 ore dopo l'ultima dose, soprattutto se il rene funziona poco. Continua i controlli per 24–48 ore.${rif("jbds")}`
     });
     if (v.glicemia != null && v.glicemia > 180) s.push({
         titolo: `Glicemia alta (${n(v.glicemia)})`, urgente: v.glicemia >= 600 || (v.glicemia >= 200 && r.gap && r.gap.livello > 0 && l.includes("ma")),

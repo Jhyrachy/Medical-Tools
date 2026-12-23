@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sospetta torsione del testicolo</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Percorso decisionale per lo scroto acuto e la sospetta torsione testicolare">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body>
+    <header>
+        <h1>Sospetta torsione testicolare</h1>
+        <a href="index.html">Tutti gli strumenti</a>
+    </header>
+
+    <main class="guida">
+        <form>
+            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa lo schema</button></div>
+            <label class="spunta forte"><input type="checkbox" id="forte"><span><b>Il mio sospetto è già forte</b><br>Dolore improvviso, esame tipico: non serve il punteggio.</span></label>
+            <fieldset><legend>Paziente</legend><div class="scelte"><label><input type="radio" name="eta" value="neonato">Neonato</label><label><input type="radio" name="eta" value="ragazzo" checked>Bambino o ragazzo</label><label><input type="radio" name="eta" value="adulto">Adulto</label></div><div class="campi" style="margin-top:10px"><div class="campo"><label for="ore">Dolore da</label><div class="riga"><input id="ore" type="text" inputmode="decimal" autocomplete="off" placeholder="3" aria-describedby="ore-stato"><span class="unita">ore</span></div><span class="stato" id="ore-stato"></span></div></div></fieldset>
+            <fieldset><legend>Punteggio TWIST</legend><div id="segni"></div></fieldset>
+            <fieldset><legend>Il dolore è passato?</legend><label class="spunta"><input type="checkbox" id="risolto"><span>Sì, da solo e del tutto</span></label></fieldset>
+            <fieldset><legend>Ecocolordoppler, se già fatto</legend><div class="scelte"><label><input type="radio" name="eco" value="no" checked>Non fatto</label><label><input type="radio" name="eco" value="assente">Flusso assente o ridotto</label><label><input type="radio" name="eco" value="vortice">Funicolo attorcigliato</label><label><input type="radio" name="eco" value="normale">Flusso presente</label></div></fieldset>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        </form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section><h2>Il percorso</h2><div id="percorso"></div></section>
+
+            <section>
+                <h2>Il tempo conta</h2>
+                <div class="tavola"><table><thead><tr><th>Durata dei sintomi</th><th>Testicoli salvati</th></tr></thead><tbody id="tempo"></tbody></table></div>
+                <p class="aiuto">Media di più studi: non è una previsione per il singolo paziente. La torsione può essere parziale, quindi si esplora anche tardi. <a href="#fonte-5">Fonte 5</a></p>
+            </section>
+            <section>
+                <h2>Schema completo</h2>
+                <div class="albero">
+                    <div class="nodo">Dolore scrotale acuto: il sospetto clinico è forte?<br>Se sì, in sala. Se no, calcola il TWIST</div>
+                    <div class="rami">
+                        <div class="ramo rosso"><h3>5–7 punti</h3><p><b>In sala subito</b>, senza ecografia.</p><p>Detorsione manuale solo mentre aspetti. Si opera comunque.</p></div>
+                        <div class="ramo"><h3>3–4 punti</h3><p><b>Ecocolordoppler immediato</b>. Se non è disponibile subito, esplora.</p><p>Flusso assente o funicolo attorcigliato: in sala.</p><p>Flusso presente ma dubbio che resta: esplora.</p></div>
+                        <div class="ramo blu"><h3>0–2 punti</h3><p><b>Poco probabile, non esclusa.</b> Cerca idatide, epididimite, ernia, Fournier.</p><p>Rivaluta di persona. Se qualcosa non torna, esplora.</p></div>
+                    </div>
+                </div>
+            </section>
+            <section>
+                <h2>Quanto fidarsi del punteggio</h2>
+                <ul class="elenco">
+                    <li><b>È nato per bambini e ragazzi.</b> <sup class="rif"><a href="#fonte-2">2</a></sup> Negli adulti è stato provato in un solo studio: con 5 punti la torsione c'era nel 90% dei casi. <sup class="rif"><a href="#fonte-3">3</a></sup></li>
+                    <li><b>Fuori dallo studio originale va peggio</b>: in una verifica del 2022 il punteggio alto era giusto nel 61% dei casi. Vuol dire più esplorazioni negative, ed è un prezzo accettabile. <sup class="rif"><a href="#fonte-4">4</a></sup></li>
+                    <li><b>Il riflesso cremasterico presente non esclude la torsione.</b></li>
+                    <li><b>Nei ragazzi il dolore può essere solo addominale</b>: visita sempre lo scroto.</li>
+                </ul>
+            </section>
+            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto: non sostituisce il giudizio clinico.</p></section>
+        </div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="torsione.js"></script>
+</body>
+
+</html>

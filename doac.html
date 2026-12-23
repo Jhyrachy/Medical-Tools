@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Anticoagulanti e chirurgia urologica</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Quando sospendere e riprendere DOAC e warfarin per un intervento urologico">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body>
+    <header>
+        <h1>Anticoagulanti e interventi</h1>
+        <a href="index.html">Tutti gli strumenti</a>
+    </header>
+
+    <main class="guida">
+        <form>
+            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa lo schema</button></div>
+            <fieldset><legend>Farmaco</legend><div class="scelte"><label><input type="radio" name="farmaco" value="apixaban">Apixaban<br>Eliquis</label><label><input type="radio" name="farmaco" value="rivaroxaban">Rivaroxaban<br>Xarelto</label><label><input type="radio" name="farmaco" value="edoxaban">Edoxaban<br>Lixiana</label><label><input type="radio" name="farmaco" value="dabigatran">Dabigatran<br>Pradaxa</label><label><input type="radio" name="farmaco" value="avk">Warfarin, acenocumarolo<br>Coumadin, Sintrom</label></div></fieldset>
+            <fieldset><legend>Quando si opera</legend><div class="scelte"><label><input type="radio" name="tempo" value="programmato">Programmato</label><label><input type="radio" name="tempo" value="6">Entro 6 ore</label><label><input type="radio" name="tempo" value="24">6–24 ore</label><label><input type="radio" name="tempo" value="48">25–48 ore</label></div></fieldset>
+            <fieldset><legend>Procedura</legend><select id="procedura" aria-label="Procedura"></select><label class="spunta"><input type="checkbox" id="spinale"><span>Anestesia spinale o epidurale</span></label></fieldset>
+            <fieldset id="blocco-urgenza" hidden><legend>Urgenza</legend><div class="campi"><div class="campo"><label for="ore">Ultima dose</label><div class="riga"><input id="ore" type="text" inputmode="decimal" autocomplete="off" placeholder="12" aria-describedby="ore-stato"><span class="unita">ore fa</span></div><span class="stato" id="ore-stato"></span></div><div class="campo"><label for="livello">Livello DOAC</label><div class="riga"><input id="livello" type="text" inputmode="decimal" autocomplete="off" placeholder="" aria-describedby="livello-stato"><span class="unita">ng/ml</span></div><span class="stato" id="livello-stato"></span></div></div><p class="aiuto">Lascia vuoto quello che non sai.</p></fieldset>
+            <fieldset id="blocco-data"><legend><label for="data">Data dell'intervento</label></legend><input type="date" id="data"><p class="aiuto">Facoltativa: serve per scrivere le date nel calendario.</p></fieldset>
+            <fieldset id="blocco-rene"><legend>Rene</legend><div class="scelte"><label><input type="radio" name="sesso" value="m" checked>Uomo</label><label><input type="radio" name="sesso" value="f">Donna</label></div><div class="campi" style="margin-top:10px"><div class="campo"><label for="anni">Età</label><div class="riga"><input id="anni" type="text" inputmode="numeric" autocomplete="off" placeholder="75" aria-describedby="anni-stato"><span class="unita">anni</span></div><span class="stato" id="anni-stato"></span></div><div class="campo"><label for="peso">Peso</label><div class="riga"><input id="peso" type="text" inputmode="decimal" autocomplete="off" placeholder="75" aria-describedby="peso-stato"><span class="unita">kg</span></div><span class="stato" id="peso-stato"></span></div><div class="campo"><label for="creatinina">Creatinina</label><div class="riga"><input id="creatinina" type="text" inputmode="decimal" autocomplete="off" placeholder="1,0" aria-describedby="creatinina-stato"><span class="unita">mg/dl</span></div><span class="stato" id="creatinina-stato"></span></div></div><div class="campi"><div class="campo"><label for="crcl">Oppure clearance</label><div class="riga"><input id="crcl" type="text" inputmode="decimal" autocomplete="off" placeholder="" aria-describedby="crcl-stato"><span class="unita">ml/min</span></div><span class="stato" id="crcl-stato"></span></div></div><p class="aiuto" id="crcl-esito" role="status"></p></fieldset>
+            <fieldset id="blocco-avk" hidden><legend>Rischio di trombosi</legend><div class="campi"><div class="campo"><label for="cha">CHA₂DS₂-VASc</label><div class="riga"><input id="cha" type="text" inputmode="numeric" autocomplete="off" placeholder="3" aria-describedby="cha-stato"><span class="unita">punti, 0–9</span></div><span class="stato" id="cha-stato"></span></div></div></fieldset>
+            <fieldset><legend>Attenzione se</legend><label class="spunta"><input type="checkbox" id="recente"><span>Trombosi venosa, embolia o ictus negli ultimi 3 mesi</span></label><label class="spunta"><input type="checkbox" id="valvola"><span>Valvola cardiaca meccanica</span></label><label class="spunta"><input type="checkbox" id="antiaggregante"><span>Prende anche un antiaggregante</span></label></fieldset>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        </form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section><h2>Il percorso</h2><div id="percorso"></div></section>
+
+            <section>
+                <h2>Schema completo per i DOAC</h2>
+                <div class="albero">
+                    <div class="nodo">Intervento programmato: quanto può sanguinare?</div>
+                    <div class="rami">
+                        <div class="ramo blu"><h3>Minimo</h3><p>Cistoscopia senza biopsia, cambio catetere.</p><p><b>Non sospendere.</b> Due dosi al giorno: salta quella del mattino. Una dose: spostala alla sera.</p></div>
+                        <div class="ramo"><h3>Basso o moderato</h3><p>Biopsia prostatica o vescicale, ureteroscopia, stent.</p><p><b>1 giorno di stop.</b> Dabigatran con clearance sotto 50: 2 giorni.</p><p><b>Riprendi il giorno dopo.</b></p></div>
+                        <div class="ramo rosso"><h3>Alto</h3><p>TURP, TURB, PCNL, nefrostomia, ESWL, chirurgia maggiore.</p><p><b>2 giorni di stop.</b> Dabigatran: 3 con clearance 50–79, 4 sotto 50.</p><p><b>Spinale: almeno 3</b>, 4 per il dabigatran.</p><p><b>Riprendi dopo 2–3 giorni</b>, se non sanguina.</p></div>
+                    </div>
+                    <div class="nodo">Urgenza: quanto puoi aspettare?</div>
+                    <div class="rami">
+                        <div class="ramo rosso"><h3>Entro 6 ore</h3><p>Livello sotto 50 ng/ml: opera.</p><p>Da 50 in su: valuta l'antagonista e opera.</p><p>Non noto: lo stesso, se l'ultima dose è entro 48 ore.</p></div>
+                        <div class="ramo"><h3>6–24 ore</h3><p>Livello sotto 50: opera.</p><p>Da 50 in su: ripeti dopo 8–12 ore. Se resta alto, valuta l'antagonista.</p><p>Non noto: antagonista se l'ultima dose è entro 48 ore.</p></div>
+                        <div class="ramo blu"><h3>25–48 ore</h3><p>Livello sotto 50: opera.</p><p>Da 50 in su o non noto: aspetta 48 ore dall'ultima dose.</p></div>
+                    </div>
+                </div>
+                <p class="aiuto">Nelle urgenze a rischio minimo si procede senza antagonista. I giorni di stop sono giorni interi senza farmaco, senza contare quello dell'intervento.</p>
+            </section>
+            <section>
+                <h2>Perché funziona così</h2>
+                <ul class="elenco">
+                    <li><b>Contano le emivite.</b> Un giorno di stop vale circa 3 emivite, due giorni circa 5: resta pochissimo farmaco.</li>
+                    <li><b>Il dabigatran dipende dal rene</b> per l'80%. Gli altri per il 25–50%. Per questo è l'unico che cambia molto con la clearance.</li>
+                    <li><b>L'eparina non serve</b>: i DOAC smettono e ricominciano ad agire in poche ore. Il picco arriva 2–3 ore dopo la dose.</li>
+                    <li><b>INR e PTT non misurano i DOAC.</b> Un INR normale non garantisce che il farmaco sia smaltito.</li>
+                    <li><b>Interazioni da urologo</b>: l'enzalutamide può abbassare i livelli dei DOAC. Ketoconazolo, itraconazolo e claritromicina possono alzarli.</li>
+                </ul>
+            </section>
+            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Strumento di supporto per adulti: non sostituisce il giudizio clinico né le indicazioni di anestesista e cardiologo.</p></section>
+        </div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="doac.js"></script>
+</body>
+
+</html>

@@ -1,29 +1,33 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Warfarin Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Strumenti medici</title>
     <meta name="author" content="Dr Jacopo Pieri">
     <meta name="description" content="Indice di tool medici">
-    <link rel="icon" type="image/png" href="images/favicon.png">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
-    <script type = "text/javascript" src = "calcolo.js" ></script>
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
 </head>
 
-    <body>
-        <div class = "ml-3">
-            <text><b>Indice degli strumenti</b></text><br><br>
-        </div>
-        
-        <a href="warfarin.html">Calcolatore dosaggio Warfarin</a><br>
-        <a href="emogas.html">Analizzatore Emogas</a><br>
+<body>
+    <header>
+        <h1>Strumenti medici</h1>
+    </header>
 
-    </body>
-
-<script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
+    <main class="indice">
+        <h2>Urologia</h2>
+        <ul>
+            <li><a href="torsione.html"><b>Sospetta torsione testicolare</b><span>Punteggio TWIST, quando andare in sala, detorsione manuale</span></a></li>
+            <li><a href="doac.html"><b>Anticoagulanti e interventi</b><span>Quando sospendere e riprendere DOAC e warfarin, con calendario e urgenze</span></a></li>
+        </ul>
+        <h2>Generali</h2>
+        <ul>
+            <li><a href="emogas.html"><b>Analisi emogas</b><span>Interpretazione spiegata, anche da foto, e cosa fare subito</span></a></li>
+            <li><a href="warfarin.html"><b>Dosaggio del warfarin</b><span>Dose settimanale in base all'INR</span></a></li>
+        </ul>
+    </main>
 </body>
+
 </html>

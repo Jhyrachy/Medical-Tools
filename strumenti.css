@@ -1,0 +1,73 @@
+/* Percorsi decisionali (doac.html, torsione.html) e indice. Colori e basi vengono da emogas.css */
+.scelte { display: flex; flex-wrap: wrap; gap: 8px; }
+.scelte label { display: flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--linea); border-radius: 8px; background: var(--campo); cursor: pointer; line-height: 1.25; }
+.scelte input { position: absolute; opacity: 0; pointer-events: none; }
+.scelte label:has(input:checked) { background: var(--neutro); border-color: var(--neutro); color: #fff; font-weight: 650; }
+.scelte label:has(input:focus-visible) { outline: 3px solid #8a63c7; outline-offset: 2px; }
+.scelte.si-no { flex-wrap: nowrap; }
+.domanda { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--linea); }
+.domanda small { display: block; color: var(--tenue); font-size: 14px; line-height: 1.35; }
+.spunta { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
+.spunta input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--neutro); }
+.guida select, .guida input[type=date] { width: 100%; min-height: 48px; font: inherit; color: inherit; background: var(--campo); border: 1px solid var(--linea); border-radius: 8px; padding: 0 12px; }
+fieldset + fieldset { margin-top: 2px; }
+
+.decisione { color: #fff; background: #463d54; border-radius: 14px; padding: clamp(20px, 3vw, 34px); scroll-margin-top: 12px; }
+.decisione.rosso { background: var(--acido); }
+.decisione.viola { background: var(--neutro); }
+.decisione.blu { background: var(--basico); }
+.decisione h2 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.1; }
+.decisione p { margin-top: 12px; max-width: 62ch; font-size: 17px; }
+
+/* Percorso: i passi già decisi, uniti da una linea */
+.percorso { list-style: none; margin: 14px 0 0; padding: 0; }
+.percorso li { position: relative; padding: 0 0 18px 34px; }
+.percorso li::before { content: ""; position: absolute; left: 4px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--neutro); }
+.percorso li::after { content: ""; position: absolute; left: 10px; top: 22px; bottom: -3px; width: 2px; background: var(--linea); }
+.percorso li:last-child::after { display: none; }
+.percorso li.aperto::before { background: none; border: 2px solid var(--tenue); }
+.percorso b { display: block; }
+.percorso span { color: var(--tenue); }
+
+/* Calendario delle dosi */
+.calendario { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; list-style: none; padding: 0; }
+.calendario li { border: 1px solid var(--linea); border-radius: 8px; padding: 8px 6px 10px; text-align: center; font-size: 13px; line-height: 1.3; display: grid; gap: 4px; align-content: start; }
+.calendario strong { font-size: 15px; }
+.calendario .dose { font-weight: 650; }
+.calendario .prendi { background: var(--campo); }
+.calendario .salta { border-color: var(--acido); border-style: dashed; }
+.calendario .salta .dose { color: var(--no); }
+.calendario .forse { background: var(--avviso); border-color: var(--avviso-bordo); }
+.calendario .intervento { background: var(--neutro); color: #fff; border-color: var(--neutro); }
+.calendario .intervento .dose { color: #fff; }
+:root { --no: #b0213f; }
+@media (prefers-color-scheme: dark) { :root { --no: #ff8aa0; } }
+
+.elenco { margin: 10px 0 0; padding-left: 20px; max-width: 74ch; }
+.elenco li { margin-bottom: 8px; }
+.tavola { overflow-x: auto; margin-top: 14px; }
+.tavola table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 15px; }
+.tavola th, .tavola td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--linea); }
+.tavola .qui { background: var(--avviso); }
+
+@media (max-width: 600px) { .tavola table { display: table; min-width: 0; } .tavola thead { display: table-header-group; } .tavola tbody { display: table-row-group; } .tavola tr { display: table-row; } .tavola th, .tavola tbody td { display: table-cell; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--linea); } }
+
+/* Schema completo */
+.albero { margin-top: 14px; display: grid; gap: 26px; }
+.nodo { position: relative; border: 2px solid var(--neutro); border-radius: 10px; padding: 12px 16px; text-align: center; font-weight: 650; justify-self: center; max-width: 46ch; }
+.rami { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.ramo { border-top: 5px solid var(--colore, var(--neutro)); background: var(--campo); border-radius: 0 0 10px 10px; padding: 12px 14px; }
+.ramo.rosso { --colore: var(--acido); } .ramo.blu { --colore: var(--basico); }
+.ramo h3 { font-size: 17px; }
+.ramo p { margin-top: 6px; font-size: 15px; }
+.nodo::after { content: ""; position: absolute; left: 50%; bottom: -28px; width: 2px; height: 26px; background: var(--neutro); }
+
+.indice { display: block; max-width: 860px; padding-bottom: 56px; }
+.indice ul { list-style: none; padding: 0; margin: 10px 0 34px; }
+.indice li a { display: block; padding: 16px 0; border-top: 1px solid var(--linea); text-decoration: none; }
+.indice li a b { font-size: 20px; color: var(--link); text-decoration: underline; text-underline-offset: 4px; }
+.indice li a span { display: block; color: var(--tenue); }
+
+@media print { form, header a, .decisione, .azioni { display: none !important; } main { display: block !important; } }
+.forte { border: 2px solid var(--acido); border-radius: 10px; padding: 12px 14px; }
+a.vai { text-align: center; text-decoration: none; padding: 12px; border-radius: 8px; }
