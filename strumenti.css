@@ -102,3 +102,9 @@ a.vai { text-align: center; text-decoration: none; padding: 12px; border-radius:
 .ceppi button { min-height: 44px; padding: 6px 12px; text-align: left; font-style: italic; }
 .ceppi button[aria-pressed="true"] { background: var(--neutro); border-color: var(--neutro); color: #fff; font-weight: 650; }
 #altro-ceppo, #togli-ceppo { margin-top: 10px; }
+
+/* Antibiogramma: quando chiamare l'infettivologo */
+.infettivologo { margin: 14px 0; padding: 14px 18px; border: 1px solid var(--linea); border-left-width: 6px; border-radius: 10px; }
+.infettivologo h2 { margin-top: 0; }
+.infettivologo.subito { border-color: var(--acido); }
+.infettivologo.prima { border-color: var(--avviso-bordo); }

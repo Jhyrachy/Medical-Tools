@@ -11,12 +11,18 @@ const FONTI_ANTIBIOGRAMMA = [
     ["dosi", "EUCAST Dosages used to define breakpoints v. 16.0, 2026.", "https://www.eucast.org", true],
     ["resistenze", "EUCAST Expected Resistant Phenotypes v. 1.2, gennaio 2023.", "https://www.eucast.org", true],
     ["attesi", "EUCAST Expected Susceptible Phenotypes v. 1.1, marzo 2022.", "https://www.eucast.org", true],
-    ["prostata", "Ge R et al. Antibiotic Pharmacokinetics and Prostate Penetration in Bacterial Prostatitis: A Systematic Review. Infect Dis Ther 2026;15:1203–48. Tabella 2.", PMCA + "PMC13129020/", true],
-    ["lettera", "Hamon A et al. Lettera di commento alla revisione precedente. Infect Dis Ther 2026.", PMCA + "PMC13570851/", true],
+    ["prostata", "Ge R, Nian X, Liu B, et al. Antibiotic Pharmacokinetics and Prostate Penetration in Bacterial Prostatitis: A Systematic Review. Infect Dis Ther 2026;15(5):1203–1248, tabella 2. doi:10.1007/s40121-026-01341-4.", PMCA + "PMC13129020/", true],
+    ["lettera", "Hamon A, Jullien V, Dinh A, et al. A Letter to the Editor Regarding “Antibiotic Pharmacokinetics and Prostate Penetration in Bacterial Prostatitis: Can We Draw Conclusions from Measured Prostatic Concentrations Reported in the Literature?” Infect Dis Ther 2026;15(10):2835–2837. doi:10.1007/s40121-026-01415-3.", PMCA + "PMC13570851/", true],
     ["aware", "Manuale antibiotici AWaRe, edizione italiana AIFA del libro OMS: allergie p. 28–30, profilassi p. 443–449.", "https://www.aifa.gov.it", true],
-    ["brasile", "Infection Prophylaxis in Urological Diagnostic and Surgical Procedures: A Narrative Review and Recommendations. Int Braz J Urol 2025.", PMCA + "PMC12588627/", "passaggi"],
+    ["brasile", "Truzzi JC, Figueiredo AA, Correia JAP, et al. Infection Prophylaxis in Urological Diagnostic and Surgical Procedures – A narrative review and Recommendations. Int Braz J Urol 2025;51(6):e20250333. doi:10.1590/S1677-5538.IBJU.2025.0333.", PMCA + "PMC12588627/", "passaggi"],
     ["aua", "American Urological Association. Urologic Procedures and Antimicrobial Prophylaxis, 2019: testo e Tabella V, farmaci per procedura.", "https://www.auanet.org/guidelines-and-quality/quality-and-measurement/quality-improvement/clinical-consensus-statement-and-quality-improvement-issue-brief-(ccs-and-qiib)/urologic-procedures-and-antimicrobial-prophylaxis", true],
-    ["protesi", "Bratosin F et al. Systemic Perioperative Antimicrobial Prophylaxis for Penile Prosthesis Implantation: A Systematic Review. Antibiotics 2026.", PMCA + "PMC13700889/", "passaggi"]
+    ["protesi", "Bratosin F, Cut TG, Nara Y, et al. Systemic Perioperative Antimicrobial Prophylaxis for Penile Prosthesis Implantation: A Systematic Review. Antibiotics 2026;15(10):958. doi:10.3390/antibiotics15100958.", PMCA + "PMC13700889/", "passaggi"],
+    ["idsa", "Granata G, Gentile I, Maraolo AE. IDSA 2026 Guidance on the Treatment of Gram-Negative Infections: What Is New and What Should Change at the Bedside? Infect Dis Rep 2026;18(6):127. doi:10.3390/idr18060127. È un editoriale che riassume la guida IDSA 2026: la guida originale non è stata letta.", PMCA + "PMC13797673/", "passaggi"],
+    ["escmid", "Cantón R, Ruiz-Garbajosa P. Treatment guidelines for multidrug-resistant Gram-negative microorganisms. Rev Esp Quimioter 2023;36(Suppl 1):46–51. doi:10.37201/req/s01.11.2023. Confronta le linee guida ESCMID 2022 e IDSA: gli originali non sono stati letti.", PMCA + "PMC10793553/", "passaggi"],
+    ["sbi", "Zavascki AP, Chebabo A, Cunha CA, et al. Guideline for antimicrobial treatment of multidrug-resistant Gram-negative infections: practice recommendations of the Brazilian Society of Infectious Diseases. Braz J Infect Dis 2025;29(6):104589. doi:10.1016/j.bjid.2025.104589.", PMCA + "PMC12589972/", "passaggi"],
+    ["chinoloni", "Kherroubi L, Bacon J, Rahman KM. Navigating fluoroquinolone resistance in Gram-negative bacteria: a comprehensive evaluation. JAC Antimicrob Resist 2024;6(4):dlae127. doi:10.1093/jacamr/dlae127.", PMCA + "PMC11323783/", "passaggi"],
+    ["consulenza", "Arias Ramos D, Alzate JA, Moreno Gómez GA, et al. Empirical treatment and mortality in bacteremia due to extended spectrum β-lactamase producing Enterobacterales (ESβL-E), a retrospective cross-sectional study in a tertiary referral hospital from Colombia. Ann Clin Microbiol Antimicrob 2023;22:13. doi:10.1186/s12941-023-00566-2.", PMCA + "PMC9933341/", "passaggi"],
+    ["calcoli", "EAU Guidelines on Urolithiasis, 2026: infezione con ostruzione, p. 18.", "https://uroweb.org/guidelines/urolithiasis", true]
 ];
 
 //id: [nome, classe, via, dose standard, dose aumentata]. Dosi EUCAST. via: "os", "ev" o "os/ev"
@@ -83,6 +89,8 @@ const GERMI = {
 
 //ESBL segnalato dal laboratorio, o probabile per la resistenza alle cefalosporine di terza generazione
 const FORSE_ESBL = ["kpneumoniae", "koxytoca", "ecoli", "pmirabilis"];
+//Situazioni in cui l'EAU vuole una copertura larga: paziente grave o vie urinarie ostruite. Con batteri nel sangue si resta prudenti
+const critico = d => !!(d.grave || d.ostruzione || d.batteriemia);
 const conEsbl = d => !!GERMI[d.germe] && GERMI[d.germe][1] === "entero" && (!!d.esbl || (FORSE_ESBL.includes(d.germe) && d.esiti.ceftriaxone === "R"));
 
 function naturale(germe, id) {
@@ -165,12 +173,12 @@ function valutaFarmaco(id, esito, d, sede) {
     if (d.penicillina === "lieve" && id === "cefalexina") return no("Somiglia troppo ad amoxicillina e ampicillina: possibile reazione crociata.", "aware");
     if (d.sulfa && id === "cotrimoxazolo") return no("Allergia ai sulfamidici.");
     if (d.chinoloni && classe === "chinolone") return no("Allergia o reazione precedente ai chinoloni.");
-    if (d.gravidanza && ["chinolone", "tetraciclina", "aminoglicoside"].includes(classe)) return no("Non è tra i farmaci che l'EAU considera in gravidanza.", "eau");
-    if (d.gravidanza && classe === "sulfamidico") perche.push(["In gravidanza: no nel primo e nell'ultimo trimestre.", "eau"]);
-    if (d.gravidanza && id === "trimetoprim") perche.push(["In gravidanza: no nel primo trimestre.", "eau"]);
-    if (d.gravidanza && id === "nitrofurantoina") perche.push(["In gravidanza: no verso il termine, né con deficit di G6PD.", "eau"]);
-    if (id === "nitrofurantoina" && d.vfg != null && d.vfg < 30) return no("Controindicata con filtrato sotto 30: non arriva nelle urine e si accumula.", "eau");
-    if (classe === "aminoglicoside" && d.vfg != null && d.vfg < 20) return no("Filtrato sotto 20: rischio di danno renale.", "eau");
+    if (d.gravidanza && ["chinolone", "tetraciclina", "aminoglicoside"].includes(classe)) return no("Non è tra i farmaci che l'EAU considera in gravidanza.", "eau:19");
+    if (d.gravidanza && classe === "sulfamidico") perche.push(["In gravidanza: no nel primo e nell'ultimo trimestre.", "eau:19/20"]);
+    if (d.gravidanza && id === "trimetoprim") perche.push(["In gravidanza: no nel primo trimestre.", "eau:19/20"]);
+    if (d.gravidanza && id === "nitrofurantoina") perche.push(["In gravidanza: no verso il termine, né con deficit di G6PD.", "eau:19"]);
+    if (id === "nitrofurantoina" && d.vfg != null && d.vfg < 30) return no("Controindicata con filtrato sotto 30: non arriva nelle urine e si accumula.", "eau:19");
+    if (classe === "aminoglicoside" && d.vfg != null && d.vfg < 20) return no("Filtrato sotto 20: rischio di danno renale.", "eau:19/63");
     if (classe === "aminoglicoside" && d.vfg != null && d.vfg < 60) perche.push(["Tossico per il rene: con questo filtrato decidi dose e livelli con l'infettivologo."]);
 
     if (d.grave && FARMACI[id][2] === "os") return no("Solo per bocca: se il paziente è grave serve un farmaco endovena.");
@@ -190,36 +198,43 @@ function valutaFarmaco(id, esito, d, sede) {
     if (["entero"].includes(tipo) && ["fosfomicina", "nitrofurantoina"].includes(id) && d.germe !== "ecoli" && livello === "si") livello = "alt";
     if (["enterococco", "stafilo"].includes(tipo) && id === "fosfomicina" && livello === "si") livello = "alt";
     if (sede === "vescicaUomo" && ["nitrofurantoina", "pivmecillinam"].includes(id)) {
-        if (!d.prostataEsclusa) return no("Nell'uomo solo se sei sicuro che la prostata non c'entra: lì non basta.", "eau");
-        perche.push(["Va bene perché hai escluso la prostata.", "eau"]);
+        if (!d.prostataEsclusa) return no("Nell'uomo solo se sei sicuro che la prostata non c'entra: lì non basta.", "eau:20");
+        perche.push(["Va bene perché hai escluso la prostata.", "eau:20"]);
     }
     if (livello === "no") {
         if (DI_PROSTATA.includes(sede) && NELLA_PROSTATA[classe] && !["doxiciclina"].includes(id)) return no(`Sensibile, ma ${NELLA_PROSTATA[classe]}.`, "prostata");
-        if (DI_PROSTATA.includes(sede) && id === "nitrofurantoina") return no("Sensibile, ma non è un farmaco per la prostata: si usa solo se la prostata non è coinvolta.", "eau");
-        if (id === "doxiciclina") return no("Qui l'EAU la prevede solo per clamidia e micoplasmi.", "eau");
-        if (SOLO_CISTITE.includes(id)) return no("Sensibile, ma il risultato vale solo per la cistite: fuori dalla vescica non basta.", "tabelle", "eau");
-        return no("Non è adatto a questa sede.", "eau");
+        if (DI_PROSTATA.includes(sede) && id === "nitrofurantoina") return no("Sensibile, ma non è un farmaco per la prostata: si usa solo se la prostata non è coinvolta.", "eau:20");
+        if (id === "doxiciclina") return no("Qui l'EAU la prevede solo per clamidia e micoplasmi.", "eau:43");
+        if (SOLO_CISTITE.includes(id)) return no("Sensibile, ma il risultato vale solo per la cistite: fuori dalla vescica non basta.", "tabelle");
+        return no("Non è adatto a questa sede.");
     }
     if (DI_PROSTATA.includes(sede) && NELLA_PROSTATA[classe]) { const t = NELLA_PROSTATA[classe]; perche.push([t[0].toUpperCase() + t.slice(1) + ".", "prostata"]); }
     if (DI_PROSTATA.includes(sede) && id === "ceftriaxone") perche.push(["Con 2 g prima di una TURP la concentrazione nella prostata è risultata buona.", "lettera"]);
     if (SOLO_CISTITE.includes(id) && !/^vescica/.test(sede)) perche.push(["Il limite EUCAST per la «S» vale solo per la cistite: qui è meno affidabile.", "tabelle"]);
     if (id === "amoxclav" && !/^vescica/.test(sede)) perche.push(["Per la cistite il limite è più largo: chiedi al laboratorio se la «S» vale anche fuori dalla vescica.", "tabelle"]);
-    if (classe === "chinolone" && /^vescica/.test(sede)) perche.push(["L'EAU chiede di non usarlo nella cistite: solo se gli altri non sono possibili.", "eau"]);
-    else if (classe === "chinolone") perche.push([/^pre/.test(sede) ? "Qui è una terapia mirata, non una profilassi: per la profilassi in Europa l'indicazione è sospesa." : "Può dare effetti indesiderati gravi e duraturi: avvisa il paziente.", "eau"]);
+    if (classe === "chinolone" && /^vescica/.test(sede)) perche.push(["L'EAU chiede di non usarlo nella cistite: solo se gli altri non sono possibili.", "eau:20"]);
+    else if (classe === "chinolone") perche.push([/^pre/.test(sede) ? "Qui è una terapia mirata, non una profilassi: per la profilassi in Europa l'indicazione è sospesa." : "Può dare effetti indesiderati gravi e duraturi: avvisa il paziente.", "eau:19/68"]);
     const esbl = conEsbl(d);
     let prio = 0;
     if (classe === "carbapenemico" && esbl && ["rene", "prostata", "epididimo"].includes(sede)) {
-        const primo = d.grave && id !== "ertapenem";
+        const primo = critico(d) && id !== "ertapenem";
         livello = primo ? "si" : "alt"; prio = primo ? -2 : 0;
-        perche.push([primo ? "Nel paziente grave l'EAU lo consiglia per coprire gli ESBL. Restringi la cura appena possibile." : "Con un germe ESBL è giustificato: decidilo con l'infettivologo.", "eau"]);
-    } else if (classe === "carbapenemico") perche.push(["Da tenere per i germi multiresistenti.", "eau"]);
-    if (esbl && !/^vescica/.test(sede) && (id === "amoxclav" || classe === "cefalosporina" && !["ceftazavi", "ceftolotazo"].includes(id))) { livello = "ris"; perche.push(["Germe ESBL: fuori dalla vescica può funzionare poco anche se «S». Senti l'infettivologo."]); }
+        perche.push(primo ? ["ESBL con paziente grave, ostruzione o batteri nel sangue: è la prima scelta. Restringi la cura appena possibile.", "eau:30", "idsa"] : ["Con un germe ESBL è giustificato: decidilo con l'infettivologo.", "eau:28", "escmid"]);
+        if (id === "ertapenem" && d.grave) perche.push(["Non nello shock settico: lì meropenem o imipenem.", "escmid"]);
+    } else if (classe === "carbapenemico") perche.push(["Da tenere per i germi multiresistenti.", "eau:28"]);
+    if (esbl && !/^vescica/.test(sede) && (id === "amoxclav" || classe === "cefalosporina" && !["ceftazavi", "ceftolotazo"].includes(id))) { livello = "ris"; perche.push(id === "amoxclav" ? ["Germe ESBL: fuori dalla vescica l'ESCMID lo ammette solo se l'infezione non è grave, l'IDSA no. Senti l'infettivologo.", "escmid"] : id === "cefepime" ? ["Germe ESBL: fuori dalla vescica ESCMID e IDSA dicono di evitarlo, anche se «S».", "escmid"] : ["Germe ESBL: può risultare «S», ma mancano dati clinici che funzioni.", "sbi"]); }
     const altroChinolone = { ciprofloxacina: "levofloxacina", levofloxacina: "ciprofloxacina" }[id];
-    if (altroChinolone && d.esiti[altroChinolone] === "R") { livello = "ris"; perche.push([`Resiste a ${nomeDi(altroChinolone).toLowerCase()}: anche questo può fallire.`]); }
-    if (classe === "aminoglicoside" && ["rene", "prostata"].includes(sede)) perche.push(["Non studiato da solo nella pielonefrite: di solito si associa, e solo nei primi giorni.", "eau"]);
+    if (altroChinolone && d.esiti[altroChinolone] === "R") { livello = "ris"; perche.push([`Resiste a ${nomeDi(altroChinolone).toLowerCase()}: la resistenza è spesso comune a tutti i chinoloni.`, "chinoloni"]); }
+    if (classe === "aminoglicoside" && ["rene", "prostata"].includes(sede)) perche.push(["Non studiato da solo nella pielonefrite: di solito si associa, e solo nei primi giorni.", "eau:28"]);
+    if (classe === "aminoglicoside" && esbl && !d.grave && ["rene", "prostata"].includes(sede)) perche.push(["Con un ESBL l'ESCMID lo ammette, senza shock settico.", "escmid"]);
     if (["ceftazavi", "ceftolotazo", "colistina"].includes(id)) perche.push(["Farmaco di riserva: decidilo con l'infettivologo."]);
-    if (id === "ampicillina" && /^vescica/.test(sede) && tipo !== "enterococco") perche.push(["L'EAU sconsiglia le aminopenicilline nella cistite.", "eau"]);
-    if (id === "piptazo" && (d.esiti.ceftriaxone === "R" || esbl)) { livello = livello === "no" ? "no" : "ris"; perche.push(["Germe ESBL o resistente alle cefalosporine di terza generazione: niente dose ridotta (ogni 8 ore in 30 minuti). Senti l'infettivologo.", "dosi"]); }
+    if (id === "ampicillina" && /^vescica/.test(sede) && tipo !== "enterococco") perche.push(["L'EAU sconsiglia le aminopenicilline nella cistite.", "eau:20"]);
+    if (id === "piptazo" && (d.esiti.ceftriaxone === "R" || esbl)) {
+        const possibile = esbl && !critico(d) && !/^vescica/.test(sede);
+        livello = livello === "no" ? "no" : possibile && livello !== "ris" ? "alt" : "ris";
+        perche.push(possibile ? ["Con un ESBL si può considerare se il paziente non è critico e non ha batteri nel sangue. Il test può dare «S» false: chiedi conferma al laboratorio.", "idsa", "sbi"] : esbl && critico(d) ? ["Con un ESBL e un'infezione grave si preferisce un carbapenemico.", "idsa", "escmid"] : ["Germe resistente alle cefalosporine di terza generazione: senti l'infettivologo.", "sbi"],
+            ["Niente dose ridotta (ogni 8 ore in 30 minuti).", "dosi"]);
+    }
 
     //Dose
     let dose = FARMACI[id][3];
@@ -234,17 +249,17 @@ function valutaFarmaco(id, esito, d, sede) {
 
 function durata(id, d, sede) {
     const c = classeDi(id);
-    if (d.gravidanza && sede === "rene") return ["7–10 giorni in tutto", "eau"];
+    if (d.gravidanza && sede === "rene") return ["7–10 giorni in tutto", "eau:29"];
     if (sede === "vescica") {
         const t = { fosfomicina: "1 giorno", nitrofurantoina: "5 giorni", pivmecillinam: "3–5 giorni", cotrimoxazolo: "3 giorni", trimetoprim: "5 giorni", cefpodoxima: "3 giorni", cefalexina: "3 giorni" }[id];
-        return t ? [t, "eau"] : ["non indicata dall'EAU: chiedi al microbiologo"];
+        return t ? [t, "eau:20"] : ["non indicata dall'EAU: chiedi al microbiologo"];
     }
-    if (sede === "vescicaUomo") return id === "cotrimoxazolo" ? ["7 giorni", "eau"] : ["non stabilita: di solito 7 giorni, come il cotrimoxazolo"];
-    if (sede === "rene") return c === "chinolone" ? ["5–7 giorni se migliora in 48–72 ore", "eau"] : c === "aminoglicoside" ? ["solo all'inizio, poi per bocca"] : ["7–10 giorni", "eau"];
-    if (sede === "prostata") return c === "aminoglicoside" ? ["solo all'inizio, poi per bocca"] : ["almeno 14 giorni in tutto; 2–4 settimane se è prostatite", "eau"];
-    if (sede === "prostataCronica") return c === "chinolone" ? ["4–6 settimane", "eau"] : ["da decidere con l'infettivologo"];
-    if (sede === "epididimo") return ["10–14 giorni", "eau"];
-    return ["breve, in modo da essere coperto durante l'intervento: l'EAU non fissa i giorni", "eau"];
+    if (sede === "vescicaUomo") return id === "cotrimoxazolo" ? ["7 giorni", "eau:20"] : ["non stabilita: di solito 7 giorni, come il cotrimoxazolo"];
+    if (sede === "rene") return c === "chinolone" ? ["5–7 giorni se migliora in 48–72 ore", "eau:28/31"] : c === "aminoglicoside" ? ["solo all'inizio, poi per bocca"] : ["7–10 giorni", "eau:28/29"];
+    if (sede === "prostata") return c === "aminoglicoside" ? ["solo all'inizio, poi per bocca"] : ["almeno 14 giorni in tutto; 2–4 settimane se è prostatite", "eau:29/42"];
+    if (sede === "prostataCronica") return c === "chinolone" ? ["4–6 settimane", "eau:43"] : ["da decidere con l'infettivologo"];
+    if (sede === "epididimo") return ["10–14 giorni", "eau:45"];
+    return ["breve, in modo da essere coperto durante l'intervento: l'EAU non fissa i giorni", "eau:14"];
 }
 
 const ORDINE = { si: 0, alt: 1, ris: 2, no: 3 };
@@ -253,12 +268,12 @@ function avvisiReferto(d) {
     const a = [], g = GERMI[d.germe], e = d.esiti, tipo = g && g[1];
     const sospetti = Object.keys(e).filter(id => e[id] && e[id] !== "R" && naturale(d.germe, id));
     if (sospetti.length) a.push([`<b>Risultato improbabile</b>: ${g[0]} è resistente per natura a ${sospetti.map(nomeDi).join(", ")}. Potrebbe essere sbagliato il germe, il test o la lettura.`, "resistenze"]);
-    if (d.esbl && tipo === "entero") a.push(["<b>Germe ESBL</b>: penicilline e cefalosporine possono funzionare poco anche se «S», soprattutto fuori dalla vescica. Se c'è febbre, senti l'infettivologo."], ["<b>Perché il laboratorio scrive comunque «S»</b>: EUCAST chiede di riferire il risultato com'è, anche con ESBL.", "tabelle"]);
-    else if (FORSE_ESBL.includes(d.germe) && e.ceftriaxone === "R") a.push(["<b>Possibile ESBL</b>: resiste alle cefalosporine di terza generazione. Se il paziente è grave, chiama l'infettivologo.", "eau"]);
-    if (tipo === "entero" && ["meropenem", "imipenem", "ertapenem"].some(id => e[id] === "R")) a.push(["<b>Resistente a un carbapenemico</b>: chiama subito l'infettivologo e avvisa il reparto per l'isolamento. Un carbapenemico può non funzionare anche se risulta «S» o «I».", "tabelle"]);
-    if (g && g[3]) a.push(["<b>Può produrre AmpC</b>: con un'infezione grave non fidarti delle cefalosporine di terza generazione, anche se «S». Senti l'infettivologo.", "resistenze"]);
-    if (d.germe === "saureus") a.push(["<b>S. aureus nelle urine può venire dal sangue</b>: fai le emocolture.", "eau"]);
-    if (tipo === "stafilo" && e.oxacillina === "R") a.push(["<b>Stafilococco resistente alla meticillina</b>: senti l'infettivologo.", "tabelle"]);
+    if (d.esbl && tipo === "entero") a.push(["<b>Germe ESBL</b>: penicilline e cefalosporine possono funzionare poco anche se «S», soprattutto fuori dalla vescica.", "escmid", "sbi"], ["<b>Perché il laboratorio scrive comunque «S»</b>: EUCAST chiede di riferire il risultato com'è, anche con ESBL.", "tabelle"]);
+    else if (FORSE_ESBL.includes(d.germe) && e.ceftriaxone === "R") a.push(["<b>Possibile ESBL</b>: resiste alle cefalosporine di terza generazione. Non è una prova certa: chiedi conferma al laboratorio.", "idsa"]);
+    if (tipo === "entero" && ["meropenem", "imipenem", "ertapenem"].some(id => e[id] === "R")) a.push(["<b>Resistente a un carbapenemico</b>: avvisa il reparto per l'isolamento. Un carbapenemico può non funzionare anche se risulta «S» o «I».", "tabelle"]);
+    if (g && g[3]) a.push(["<b>Può produrre AmpC</b>: con un'infezione grave non fidarti delle cefalosporine di terza generazione, anche se «S».", "resistenze", "sbi"]);
+    if (d.germe === "saureus") a.push(["<b>S. aureus nelle urine può venire dal sangue</b>: fai le emocolture.", "eau:30"]);
+    if (tipo === "stafilo" && e.oxacillina === "R") a.push(["<b>Stafilococco resistente alla meticillina</b>: nessun beta-lattamico tra quelli elencati va bene.", "tabelle"]);
     const strani = tipo === "enterococco" ? ["linezolid"].concat(d.germe === "efaecalis" ? ["ampicillina"] : []) : tipo === "stafilo" ? ["vancomicina", "linezolid"] : [];
     const r = strani.filter(id => e[id] === "R");
     if (r.length) a.push([`<b>Resistenza rara</b> a ${r.map(nomeDi).join(", ")}: chiedi conferma al laboratorio.`, "attesi"]);
@@ -286,7 +301,7 @@ function consiglia(d) {
 
 /* Più germi nello stesso referto: un farmaco vale quanto vale contro il germe che copre peggio.
    Un farmaco non provato per un germe non conta come attivo. */
-const avvisiInsieme = d => [["<b>Più germi</b>: può essere un'infezione mista, frequente con il catetere, o una contaminazione. Se non torna con i sintomi, ripeti l'urinocoltura.", "eau"]]
+const avvisiInsieme = d => [["<b>Più germi</b>: può essere un'infezione mista, frequente con il catetere, o una contaminazione. Se non torna con i sintomi, ripeti l'urinocoltura.", "eau:32"]]
     .concat(d.ceppi.flatMap(c => avvisiReferto(Object.assign({}, d, c)).map(a => [`<i>${c.germe ? GERMI[c.germe][0] : "Germe da scegliere"}.</i> ${a[0]}`].concat(a.slice(1)))));
 
 function consigliaInsieme(d, out) {
@@ -333,6 +348,37 @@ function consigliaInsieme(d, out) {
     out.tipo = di("si").length ? "scelta" : di("alt").length ? "alternativa" : out.coppie.length ? "associazione" : di("ris").length ? "riserva" : "nessuno";
     out.scelti = { scelta: di("si"), alternativa: di("alt"), riserva: di("ris") }[out.tipo] || [];
     return out;
+}
+
+/* Quando chiamare l'infettivologo: "subito", "prima" (prima di iniziare la cura o di operare) o "no".
+   Nessuna linea guida letta dà un elenco: i motivi hanno la fonte del rischio, la soglia è una scelta di questa pagina. */
+function infettivologo(d, r) {
+    const ceppi = (d.ceppi && d.ceppi.length ? d.ceppi : [d]).filter(c => c.germe), subito = [], prima = [];
+    if (["nontrattare", "nontrattareProcedura", "scegli", "profilassi"].includes(r.tipo)) return { quando: "no", motivi: [] };
+    const op = d.situazione === "intervento", invasiva = r.sede && !/^vescica/.test(r.sede), attiva = !op && invasiva, R = (c, ...ids) => ids.some(id => c.esiti[id] === "R");
+    const critica = critico(d) || !!d.ascesso;
+    for (const c of ceppi) {
+        const tipo = GERMI[c.germe][1], n = GERMI[c.germe][0], uno = Object.assign({}, d, c);
+        if (tipo !== "enterococco" && tipo !== "stafilo" && R(c, "meropenem", "imipenem", "ertapenem") && !(naturale(c.germe, "ertapenem") && !R(c, "meropenem", "imipenem"))) subito.push([`<b>${n} resistente a un carbapenemico</b>: servono farmaci di riserva.`, "idsa", "sbi"]);
+        if (tipo === "enterococco" && R(c, "vancomicina", "linezolid") && !naturale(c.germe, "vancomicina")) (attiva || critica ? subito : prima).push([`<b>${n} resistente a vancomicina o linezolid</b>: restano poche scelte.`]);
+        if (tipo === "stafilo" && R(c, "oxacillina")) (attiva || critica ? subito : prima).push([`<b>${n} resistente alla meticillina</b>: scelta e livelli del farmaco.`, "eau:30"]);
+        if (c.germe === "saureus") (attiva || critica ? subito : prima).push(["<b>S. aureus nelle urine</b>: può essere il segno di batteri nel sangue. Fai prima le emocolture.", "eau:30"]);
+        if (conEsbl(uno) && critica) subito.push([`<b>${n} ESBL in un'infezione grave o complicata.</b> In uno studio sulle batteriemie da ESBL chi non aveva avuto la consulenza moriva di più.`, "consulenza"]);
+        else if (conEsbl(uno) && invasiva) prima.push([`<b>${n} ESBL${op ? " prima di un intervento" : " fuori dalla vescica"}</b>: decidete insieme se serve un carbapenemico.`, "eau:28", "escmid"]);
+        if (GERMI[c.germe][3] && attiva && critica) subito.push([`<b>${n} può produrre AmpC</b> e l'infezione è grave.`, "sbi"]);
+    }
+    if (d.batteriemia) subito.push(["<b>Emocolture positive</b>: farmaco, durata e controlli."]);
+    if (d.dispositivo === "protesi") subito.push(["<b>Protesi o sfintere artificiale infetti</b>: la cura dipende anche dalla rimozione, che decidi tu."]);
+    if (d.fragile && attiva) subito.push(["<b>Paziente immunodepresso</b>: possibili germi e decorso diversi."]);
+    if (r.tipo === "nessuno") (attiva || critica ? subito : prima).push(["<b>Nessun farmaco adatto</b> tra quelli provati."]);
+    if (r.tipo === "riserva") (critica ? subito : prima).push(["<b>Restano solo farmaci di ripiego.</b>"]);
+    if (r.tipo === "associazione") (critica ? subito : prima).push(["<b>Nessun farmaco da solo copre tutti i germi</b>: l'associazione va concordata."]);
+    if (d.ascesso) prima.push(["<b>Ascesso</b>: la cura è più lunga e va decisa con il drenaggio."]);
+    if (d.gravidanza && attiva) prima.push(["<b>Gravidanza con febbre</b>: chiama anche il ginecologo.", "eau:29"]);
+    if (d.vfg != null && d.vfg < 30 && attiva) prima.push(["<b>Filtrato sotto 30</b>: dosi da adattare."]);
+    if (d.penicillina === "grave" && attiva && critica) prima.push(["<b>Allergia grave alla penicillina</b> in un paziente critico."]);
+    if (d.situazione === "cronica" && r.scelti && r.scelti.length && !r.scelti.some(f => classeDi(f.id) === "chinolone")) prima.push(["<b>Prostatite cronica senza un chinolone utilizzabile.</b>", "eau:43"]);
+    return { quando: subito.length ? "subito" : prima.length ? "prima" : "no", motivi: subito.concat(prima) };
 }
 
 function preferenza(id, sede, grave) {
@@ -530,29 +576,44 @@ if (typeof document !== "undefined") {
     const NOMI_SEDE = { vescica: "la vescica", vescicaUomo: "la vescica, nell'uomo", rene: "il rene e il sangue", prostata: "la prostata, perché nell'uomo con febbre è spesso coinvolta", prostataCronica: "la prostata", epididimo: "l'epididimo", preProstata: "la prostata, dove si taglia", preRene: "i tessuti operati e il sangue, non solo l'urina", preVescica: "la parete della vescica, non solo l'urina" };
 
     const PROFILASSI = {
-        turp: ["Sì, profilassi prima della TURP", [`<b>Scelte possibili per l'EAU</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau")}`, `<b>Nella prostata arriva meglio il trimetoprim</b>, quindi il cotrimoxazolo.${rif("prostata")} Per il ceftriaxone, 2 g prima della TURP hanno dato una buona concentrazione.${rif("lettera")}`, `<b>L'AUA mette prima</b> cefazolina o cotrimoxazolo, in dose singola.${rif("aua")}`]],
-        turb: ["Solo se il rischio è alto", [`<b>L'EAU la chiede solo nei pazienti ad alto rischio</b> di sepsi: due studi non hanno trovato beneficio per tutti.${rif("eau")}`, `<b>Se la fai</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau")}`, `<b>L'AUA invece la consiglia a tutti</b>: cefazolina o cotrimoxazolo in dose singola.${rif("aua")} Qui seguo l'EAU, più recente.`]],
-        urs: ["Sì, profilassi (raccomandazione debole)", [`<b>Scelte possibili</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau")}`, `<b>Riduce i batteri nelle urine</b>, meno chiaro se riduce le infezioni.${rif("eau")}`, `<b>AUA</b>: cotrimoxazolo, o cefalosporina di 1ª o 2ª generazione. Per la sola ureteroscopia diagnostica il beneficio è incerto.${rif("aua")}`]],
-        pcnl: ["Sì, una dose sola", [`<b>Dose singola</b>, raccomandazione forte.${rif("eau")}`, `<b>Scelte possibili</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau")}`, `<b>AUA</b>: cefalosporina di 1ª o 2ª generazione, o aminoglicoside più metronidazolo o clindamicina, per meno di 24 ore.${rif("aua")}`]],
-        eswl: ["No, con urine sterili", [`<b>Serve solo</b> se sospetti calcoli infetti o c'è batteriuria.${rif("eau")}`, `<b>Se ci sono fattori di rischio</b>, per l'AUA: cotrimoxazolo o cefazolina in dose singola.${rif("aua")}`]],
-        stent: ["Non c'è una regola EAU", [`<b>L'EAU considera il cambio di stent o nefrostomia un fattore di rischio</b> per infezione, ma non indica una profilassi.${rif("eau")}`, "<b>Valuta caso per caso</b>: febbre recente, immunodepressione, colture precedenti.", `<b>L'AUA non è univoca</b>: nel testo dice di valutarla secondo il rischio quando si toglie lo stent o la nefrostomia; in tabella mette stent e dilatazioni tra le procedure transuretrali da coprire sempre, con cefazolina o cotrimoxazolo.${rif("aua")}`]],
-        cisto: ["No", [`<b>Raccomandazione forte contro</b> la profilassi, sia per la cistoscopia sia per l'urodinamica.${rif("eau")}`, `<b>Se fai biopsie o folgorazioni</b>, l'AUA lascia decidere in base al rischio del paziente: cotrimoxazolo in dose singola.${rif("aua")}`]],
-        biopsiaP: ["Si può evitare", [`<b>Senza fattori di rischio l'EAU propone di non farla</b>: infezioni simili con e senza.${rif("eau")}`, `<b>Disinfetta la cute del perineo.</b>${rif("eau")}`]],
-        biopsiaR: ["Sì, e pulizia rettale con iodopovidone", [`<b>Meglio la via transperineale</b>: meno sepsi.${rif("eau")}`, `<b>Prima scelta</b>: profilassi mirata sul tampone rettale.${rif("eau")}`, `<b>In alternativa</b>: ceftriaxone 1 g im, o cefixima 400 mg al giorno per 3 giorni da 24 ore prima, o fosfomicina 3 g, o un aminoglicoside.${rif("eau")} Sulla fosfomicina i dati non concordano.`, `<b>L'AUA elenca ancora i chinoloni</b>.${rif("aua")} In Europa per la profilassi non si usano.${rif("eau")}`]],
+        turp: ["Sì, profilassi prima della TURP", [`<b>Scelte possibili per l'EAU</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau:68")}`, `<b>Nella prostata arriva meglio il trimetoprim</b>, quindi il cotrimoxazolo.${rif("prostata")} Per il ceftriaxone, 2 g prima della TURP hanno dato una buona concentrazione.${rif("lettera")}`, `<b>L'AUA mette prima</b> cefazolina o cotrimoxazolo, in dose singola.${rif("aua")}`]],
+        turb: ["Solo se il rischio è alto", [`<b>L'EAU la chiede solo nei pazienti ad alto rischio</b> di sepsi: due studi non hanno trovato beneficio per tutti.${rif("eau:68")}`, `<b>Se la fai</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau:68")}`, `<b>L'AUA invece la consiglia a tutti</b>: cefazolina o cotrimoxazolo in dose singola.${rif("aua")} Qui seguo l'EAU, più recente.`]],
+        urs: ["Sì, profilassi (raccomandazione debole)", [`<b>Scelte possibili</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau:68")}`, `<b>Riduce i batteri nelle urine</b>, meno chiaro se riduce le infezioni.${rif("eau:67")}`, `<b>AUA</b>: cotrimoxazolo, o cefalosporina di 1ª o 2ª generazione. Per la sola ureteroscopia diagnostica il beneficio è incerto.${rif("aua")}`]],
+        pcnl: ["Sì, una dose sola", [`<b>Dose singola</b>, raccomandazione forte.${rif("eau:68")}`, `<b>Scelte possibili</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau:68")}`, `<b>AUA</b>: cefalosporina di 1ª o 2ª generazione, o aminoglicoside più metronidazolo o clindamicina, per meno di 24 ore.${rif("aua")}`]],
+        eswl: ["No, con urine sterili", [`<b>Serve solo</b> se sospetti calcoli infetti o c'è batteriuria.${rif("eau:64/68")}`, `<b>Se ci sono fattori di rischio</b>, per l'AUA: cotrimoxazolo o cefazolina in dose singola.${rif("aua")}`]],
+        stent: ["Non c'è una regola EAU", [`<b>L'EAU considera il cambio di stent o nefrostomia un fattore di rischio</b> per infezione, ma non indica una profilassi.${rif("eau:14")}`, "<b>Valuta caso per caso</b>: febbre recente, immunodepressione, colture precedenti.", `<b>L'AUA non è univoca</b>: nel testo dice di valutarla secondo il rischio quando si toglie lo stent o la nefrostomia; in tabella mette stent e dilatazioni tra le procedure transuretrali da coprire sempre, con cefazolina o cotrimoxazolo.${rif("aua")}`]],
+        cisto: ["No", [`<b>Raccomandazione forte contro</b> la profilassi, sia per la cistoscopia sia per l'urodinamica.${rif("eau:68")}`, `<b>Se fai biopsie o folgorazioni</b>, l'AUA lascia decidere in base al rischio del paziente: cotrimoxazolo in dose singola.${rif("aua")}`]],
+        biopsiaP: ["Si può evitare", [`<b>Senza fattori di rischio l'EAU propone di non farla</b>: infezioni simili con e senza.${rif("eau:68")}`, `<b>Disinfetta la cute del perineo.</b>${rif("eau:69")}`]],
+        biopsiaR: ["Sì, e pulizia rettale con iodopovidone", [`<b>Meglio la via transperineale</b>: meno sepsi.${rif("eau:68")}`, `<b>Prima scelta</b>: profilassi mirata sul tampone rettale.${rif("eau:68/69")}`, `<b>In alternativa</b>: ceftriaxone 1 g im, o cefixima 400 mg al giorno per 3 giorni da 24 ore prima, o fosfomicina 3 g, o un aminoglicoside.${rif("eau:69")} Sulla fosfomicina i dati non concordano.`, `<b>L'AUA elenca ancora i chinoloni</b>.${rif("aua")} In Europa per la profilassi non si usano.${rif("eau:68")}`]],
         protesi: ["Sì, e basta entro 24 ore", [`<b>Schema</b>: aminoglicoside più cefalosporina di 1ª o 2ª generazione, oppure più vancomicina.${rif("aua", "brasile", "protesi")}`, `<b>Vancomicina non di routine</b>: contro gli stafilococchi sensibili funziona meno.${rif("aua")}`, `<b>Se il rene funziona male</b>: aztreonam al posto dell'aminoglicoside.${rif("aua", "brasile")}`, `<b>Niente antibiotico dopo</b>: non è dimostrato che serva.${rif("brasile", "protesi")}`, `<b>Nessuno schema è chiaramente migliore</b>: gli studi sono osservazionali.${rif("protesi")}`]],
-        maggiore: ["Di solito sì, una dose sola", [`<b>L'EAU non dà una raccomandazione</b>: prove troppo deboli.${rif("eau")}`, `<b>Uso comune</b>: cefazolina 2 g ev in dose singola${rif("aware")}, o cotrimoxazolo.${rif("aua", "brasile")}`, `<b>Se non apri le vie urinarie</b> (surrene, linfonodi) può non servire.${rif("aua")}`]],
+        maggiore: ["Di solito sì, una dose sola", [`<b>L'EAU non dà una raccomandazione</b>: prove troppo deboli.${rif("eau:63")}`, `<b>Uso comune</b>: cefazolina 2 g ev in dose singola${rif("aware")}, o cotrimoxazolo.${rif("aua", "brasile")}`, `<b>Se non apri le vie urinarie</b> (surrene, linfonodi) può non servire.${rif("aua")}`]],
         cistectomia: ["Sì, secondo il tratto di intestino", [`<b>Ileo</b>: cefazolina in dose singola.${rif("aua", "brasile")}`, `<b>Colon</b>: cefazolina più metronidazolo${rif("aua", "brasile")}, con preparazione meccanica e antibiotici per bocca.${rif("aua")}`, `<b>Non oltre 24 ore.</b>${rif("brasile")}`]],
         uretra: ["Probabilmente sì, una dose sola", [`<b>Cefazolina</b> in dose singola.${rif("aua")}`, `<b>In alternativa</b>: cefoxitina o ampicillina-sulbactam.${rif("aua")}`]],
         sling: ["Sì, una dose sola", [`<b>Cefoxitina o altra cefalosporina di 2ª generazione</b>, che copre meglio gli anaerobi della vagina. Per gli sling la cefazolina vale altrettanto.${rif("aua")}`, `<b>Se non può prendere cefalosporine</b>: clindamicina, o aztreonam più metronidazolo o clindamicina.${rif("aua")}`]],
         scroto: ["Valutala, una dose sola", [`<b>L'AUA non è univoca</b>: nel testo la dose singola «può essere considerata», anche per la vasectomia; in tabella la indica per tutti i casi.${rif("aua")}`, `<b>Se la fai</b>: cefazolina; in alternativa ampicillina-sulbactam.${rif("aua")}`, "<b>Se metti una protesi testicolare</b>, segui la voce delle protesi: è una scelta di questa pagina, l'AUA non la nomina."]],
         circoncisione: ["Di solito no", [`<b>Probabilmente non serve</b> nella chirurgia del pene senza protesi.${rif("aua")}`]]
     };
-    const REGOLE_PROFILASSI = [`<b>Quando</b>: entro 1 ora dall'incisione, 2 ore per la vancomicina.${rif("aua")} Dose singola, senza proseguire dopo.${rif("aua", "aware")}`, `<b>Mai nitrofurantoina o fosfomicina</b> per interventi sulle vie urinarie: nei tessuti arrivano poco.${rif("aua")} Fa eccezione la fosfomicina per la biopsia transrettale.${rif("eau")}`, `<b>Allergia a penicilline e cefalosporine</b>: clindamicina, o aminoglicoside più metronidazolo o clindamicina.${rif("aua")}`, `<b>Protesi d'anca o ginocchio da meno di 2 anni</b>: l'AUA consiglia la profilassi, soprattutto se la procedura è a rischio di batteriemia.${rif("aua")}`, `<b>Niente chinoloni</b>: in Europa l'indicazione per la profilassi è sospesa.${rif("eau")}`, `<b>Guarda le colture precedenti</b> e le resistenze del tuo ospedale: l'EAU non sceglie un farmaco preciso.${rif("eau")}`, "<b>Controlla allergie e funzione renale</b> prima di scegliere."];
+    const REGOLE_PROFILASSI = [`<b>Quando</b>: entro 1 ora dall'incisione, 2 ore per la vancomicina.${rif("aua")} Dose singola, senza proseguire dopo.${rif("aua", "aware")}`, `<b>Mai nitrofurantoina o fosfomicina</b> per interventi sulle vie urinarie: nei tessuti arrivano poco.${rif("aua")} Fa eccezione la fosfomicina per la biopsia transrettale.${rif("eau:69")}`, `<b>Allergia a penicilline e cefalosporine</b>: clindamicina, o aminoglicoside più metronidazolo o clindamicina.${rif("aua")}`, `<b>Protesi d'anca o ginocchio da meno di 2 anni</b>: l'AUA consiglia la profilassi, soprattutto se la procedura è a rischio di batteriemia.${rif("aua")}`, `<b>Niente chinoloni</b>: in Europa l'indicazione per la profilassi è sospesa.${rif("eau:68")}`, `<b>Guarda le colture precedenti</b> e le resistenze del tuo ospedale: l'EAU non sceglie un farmaco preciso.${rif("eau:63")}`, "<b>Controlla allergie e funzione renale</b> prima di scegliere."];
     const SENZA_PROFILASSI = ["cisto", "eswl", "biopsiaP", "circoncisione"];
 
     const mostra = (colore, titolo, p, corpo) => { $("decisione").className = "decisione " + colore; $("decisione").innerHTML = `<h2>${titolo}</h2><p>${p}</p>`; $("corpo").innerHTML = corpo; };
 
-    const chiama = d => sezione("Chi chiamare", ["<b>Infettivologo</b>: nessun farmaco adatto, germe multiresistente, paziente grave o immunodepresso.", "<b>Laboratorio</b>: risultato improbabile, o farmaco utile che non è stato provato."].concat(d.grave ? ["<b>Anestesista</b>: pressione bassa, lattato alto, respiro rapido o confusione."] : []));
+    //Il riquadro sta subito sotto la decisione: rosso "subito", giallo "prima", altrimenti solo i casi in cui cambiare idea
+    function riquadroInfettivologo(d, r) {
+        const c = infettivologo(d, r), op = d.situazione === "intervento", box = $("infettivologo");
+        box.hidden = ["scegli", "profilassi", "nontrattare", "nontrattareProcedura"].includes(r.tipo) || (r.tipo === "incompleto" && !c.motivi.length);
+        box.className = "infettivologo " + c.quando;
+        const titolo = { subito: "Chiama subito l'infettivologo", prima: op ? "Senti l'infettivologo prima di operare" : "Senti l'infettivologo prima di decidere la cura", no: "Infettivologo: per ora non indispensabile" }[c.quando];
+        const nota = { subito: op ? "Se l'intervento si può rimandare, rimandalo." : "Non aspettare la risposta per emocolture, prima dose e drenaggio.", prima: op ? "Se è programmato, c'è tempo per concordare il farmaco." : "Se il paziente peggiora, chiamalo subito.", no: "" }[c.quando];
+        const ceppi = (d.ceppi || []).filter(x => x.germe), dati = [
+            ceppi.map(x => GERMI[x.germe][0] + (x.esbl ? " ESBL" : "")).join(" + "), op ? "prima di: " + (PROCEDURE[d.procedura] || [""])[0] : { cistite: "cistite", febbre: "infezione urinaria con febbre", cronica: "prostatite cronica", epididimite: "epididimite", asintomatica: "batteriuria in gravidanza" }[d.situazione],
+            d.grave && "paziente grave", d.ostruzione && "ostruzione", d.ascesso && "ascesso", d.batteriemia && "emocolture positive", { catetere: "catetere, stent o nefrostomia", protesi: "protesi infetta" }[d.dispositivo], d.fragile && "immunodepresso", d.gravidanza && "gravidanza",
+            d.vfg != null ? `filtrato ${String(d.vfg).replace(".", ",")}` : "filtrato: da controllare", { lieve: "allergia lieve alla penicillina", grave: "allergia grave alla penicillina" }[d.penicillina], d.sulfa && "allergia ai sulfamidici", d.chinoloni && "reazione ai chinoloni"].filter(Boolean);
+        box.innerHTML = `<h2>${titolo}</h2>${nota ? `<p>${nota}</p>` : ""}${c.motivi.length ? elenco(c.motivi.map(testo)) : ""}`
+            + (c.quando === "no" ? "" : `<p><b>Cosa dirgli:</b> ${dati.join("; ")}. Tieni a portata le MIC del referto.</p>`)
+            + `<details${c.quando === "no" ? " open" : ""}><summary>Chiamalo anche se</summary>${elenco([`Dopo <b>48–72 ore</b> di cura giusta non migliora. Prima cerca ostruzione o ascesso.${rif("eau:30/31")}`, "Le <b>emocolture</b> diventano positive.", `Crescono <b>funghi</b> e il paziente ha sintomi o deve essere operato.${rif("eau:60")}`, "L'infezione <b>torna con lo stesso germe</b> dopo una cura giusta.", `Sospetti una <b>gangrena di Fournier</b>: prima di tutto è un'urgenza chirurgica.${rif("eau:47/48")}`])}</details>`;
+    }
+    const chiama = d => sezione("Chi altro chiamare", ["<b>Laboratorio</b>: risultato improbabile, o farmaco utile che non è stato provato."].concat(d.grave ? ["<b>Anestesista</b>: pressione bassa, lattato alto, respiro rapido o confusione."] : []));
 
     /* Il modulo mostra un germe alla volta; gli altri restano qui */
     const ceppoVuoto = () => ({ germe: "", esiti: {}, esbl: false });
@@ -580,7 +641,7 @@ if (typeof document !== "undefined") {
         const v = numero($("vfg").value), vfg = v != null && v >= 1 && v <= 200 ? v : null;
         $("vfg-stato").textContent = v != null && vfg == null ? "da controllare" : "";
         const sesso = scelto("sesso");
-        return { situazione: scelto("situazione"), sesso, procedura: $("procedura").value, coltura: scelto("coltura"), ceppi: ceppi.slice(), germe: $("germe").value, esiti, esbl: $("esbl").checked, vfg, grave: $("grave").checked, prostataEsclusa: $("esclusa").checked, gravidanza: sesso === "donna" && $("gravidanza").checked, penicillina: scelto("penicillina"), sulfa: $("sulfa").checked, chinoloni: $("chinoloni").checked };
+        return { situazione: scelto("situazione"), sesso, procedura: $("procedura").value, coltura: scelto("coltura"), ceppi: ceppi.slice(), germe: $("germe").value, esiti, esbl: $("esbl").checked, vfg, grave: $("grave").checked, ostruzione: $("ostruzione").checked, ascesso: $("ascesso").checked, batteriemia: $("batteriemia").checked, fragile: $("fragile").checked, dispositivo: $("protesi").checked ? "protesi" : $("dispositivo").checked ? "catetere" : "", prostataEsclusa: $("esclusa").checked, gravidanza: sesso === "donna" && $("gravidanza").checked, penicillina: scelto("penicillina"), sulfa: $("sulfa").checked, chinoloni: $("chinoloni").checked };
     }
 
     //Una riga per farmaco, una colonna per germe
@@ -596,37 +657,43 @@ if (typeof document !== "undefined") {
         $("campo-esclusa").hidden = !(d.situazione === "cistite" && d.sesso === "uomo");
         $("campo-gravidanza").hidden = d.sesso !== "donna";
         $("campo-grave").hidden = !["febbre", "epididimite"].includes(d.situazione);
-        if ($("campo-grave").hidden) d.grave = false;
+        if ($("campo-grave").hidden) { for (const k of ["grave", "ostruzione", "ascesso", "batteriemia", "fragile"]) d[k] = false; d.dispositivo = ""; }
         $("campo-antibiogramma").hidden = op && d.coltura === "negativa";
         const soloUomo = ["cronica", "epididimite"].includes(d.situazione) || (op && ["turp", "biopsiaP", "biopsiaR", "scroto", "circoncisione"].includes(d.procedura));
         if (soloUomo) { d.gravidanza = false; d.sesso = "uomo"; $("campo-gravidanza").hidden = true; }
         $("campo-sesso").hidden = soloUomo;
         const r = consiglia(d);
+        riquadroInfettivologo(d, r);
         $("avvisi").innerHTML = r.tipo === "profilassi" ? "" : r.avvisi.map(a => `<li>${testo(a)}</li>`).join("");
         const no = r.farmaci.filter(f => f.livello === "no");
         const esclusi = no.length ? `<section><h2>${r.ceppi ? "Da soli non bastano, e perché" : "Esclusi, e perché"}</h2><ul class="elenco">${no.map(f => `<li><b>${nomeDi(f.id)}</b>${r.ceppi ? "" : ` (${d.esiti[f.id]})`}. ${f.perche.map(testo).join(" ")}</li>`).join("")}</ul></section>` : "";
 
         if (r.tipo === "scegli") return mostra("", "Scegli l'intervento", "L'antibiotico cambia secondo dove si opera e se le urine sono sterili.", "");
-        if (r.tipo === "nontrattare") return mostra("blu", "Non trattare", "Batteri nelle urine senza sintomi: l'antibiotico non serve, qualunque sia l'antibiogramma." + rif("eau"),
-            sezione("Cosa sapere", [`<b>Vale anche</b> con catetere, neovescica, diabete e negli anziani.${rif("eau")}`, `<b>Fanno eccezione</b> la gravidanza e gli interventi urologici che rompono la mucosa: se è il tuo caso, cambia la scelta nel modulo.${rif("eau")}`, "<b>Non ripetere l'urinocoltura</b> se il paziente continua a stare bene."]) + chiama(d));
-        if (r.tipo === "nontrattareProcedura" && d.procedura !== "cisto") return mostra("blu", "Batteri nelle urine: di solito non si trattano", "L'intervento non apre le vie urinarie. Se il paziente ha sintomi, rimanda e tratta l'infezione." + rif("eau", "aua"),
-            sezione("Cosa sapere", [`<b>Batteri senza sintomi</b>: si trattano solo prima di interventi che rompono la mucosa delle vie urinarie.${rif("eau")}`, "<b>Per la profilassi della ferita</b> scegli «urine sterili»."]));
-        if (r.tipo === "nontrattareProcedura") return mostra("blu", "Di solito non serve", "Cistoscopia e urodinamica semplici non rompono la mucosa. Se il paziente ha sintomi, rimanda e tratta l'infezione." + rif("eau"),
-            sezione("Cosa sapere", ["<b>Se pensi di fare biopsie, dilatazioni o altro</b>, scegli l'intervento corrispondente.", `<b>Batteri senza sintomi</b>: si trattano solo prima di interventi che rompono la mucosa.${rif("eau")}`]));
+        if (r.tipo === "nontrattare") return mostra("blu", "Non trattare", "Batteri nelle urine senza sintomi: l'antibiotico non serve, qualunque sia l'antibiogramma." + rif("eau:15"),
+            sezione("Cosa sapere", [`<b>Vale anche</b> con catetere, neovescica, diabete e negli anziani.${rif("eau:15")}`, `<b>Fanno eccezione</b> la gravidanza e gli interventi urologici che rompono la mucosa: se è il tuo caso, cambia la scelta nel modulo.${rif("eau:15")}`, "<b>Non ripetere l'urinocoltura</b> se il paziente continua a stare bene."]) + chiama(d));
+        if (r.tipo === "nontrattareProcedura" && d.procedura !== "cisto") return mostra("blu", "Batteri nelle urine: di solito non si trattano", "L'intervento non apre le vie urinarie. Se il paziente ha sintomi, rimanda e tratta l'infezione." + rif("eau:14", "aua"),
+            sezione("Cosa sapere", [`<b>Batteri senza sintomi</b>: si trattano solo prima di interventi che rompono la mucosa delle vie urinarie.${rif("eau:14")}`, "<b>Per la profilassi della ferita</b> scegli «urine sterili»."]));
+        if (r.tipo === "nontrattareProcedura") return mostra("blu", "Di solito non serve", "Cistoscopia e urodinamica semplici non rompono la mucosa. Se il paziente ha sintomi, rimanda e tratta l'infezione." + rif("eau:14"),
+            sezione("Cosa sapere", ["<b>Se pensi di fare biopsie, dilatazioni o altro</b>, scegli l'intervento corrispondente.", `<b>Batteri senza sintomi</b>: si trattano solo prima di interventi che rompono la mucosa.${rif("eau:14")}`]));
         if (r.tipo === "profilassi") { const [t, v] = PROFILASSI[d.procedura];
             return mostra(SENZA_PROFILASSI.includes(d.procedura) ? "blu" : "viola", t, `${PROCEDURE[d.procedura][0]}, con urine sterili.`, sezione("Cosa fare", v) + (["cisto", "eswl", "circoncisione"].includes(d.procedura) ? "" : sezione("Regole per tutte le profilassi", REGOLE_PROFILASSI))); }
         const obiettivo = r.sede ? `Il farmaco deve raggiungere ${NOMI_SEDE[r.sede]}.` : "";
-        const subito = d.grave ? sezione("Cosa fare subito", ["<b>Emocolture e urinocoltura</b>, poi antibiotico endovena senza aspettare.", "<b>Ecografia o TC</b>: se c'è un'ostruzione va drenata d'urgenza.", "<b>Chiama l'anestesista</b> se pressione, respiro o coscienza peggiorano."]) : "";
-        const prima = op ? sezione("Prima dell'intervento", [`<b>Tratta sempre la batteriuria</b> prima di un intervento che rompe la mucosa.${rif("eau")}`, `<b>Quanto prima</b>: una dose singola e 3–5 giorni hanno dato risultati simili nell'unico studio.${rif("eau")}`, "<b>Se il paziente ha febbre, rimanda</b>, salvo un drenaggio urgente.", ...(d.procedura === "biopsiaR" ? [`<b>Pulizia rettale con iodopovidone</b>, sempre.${rif("eau")}`] : [])]) : "";
-        const sede = { rene: sezione("Durante la cura", [`<b>Se non migliora in 48–72 ore</b>: TC, cerca ostruzione o ascesso.${rif("eau")}`, `<b>Catetere presente</b>: cambialo o toglilo prima di iniziare.${rif("eau")}`]), prostata: sezione("Durante la cura", [`<b>Non massaggiare la prostata</b> nella fase acuta.${rif("eau")}`, "<b>Controlla il residuo</b>: se non urina, drena.", `<b>Se non migliora in 48–72 ore</b>: cerca un ascesso.${rif("eau")}`, `<b>Catetere presente</b>: cambialo prima di iniziare.${rif("eau")}`]), epididimo: sezione("Da non dimenticare", ["<b>Escludi la torsione</b>: vai al <a href=\"torsione.html\">percorso dedicato</a>.", `<b>Se c'è rischio sessuale</b> serve coprire anche clamidia e gonococco: l'urinocoltura non basta.${rif("eau")}`]), prostataCronica: sezione("Da non dimenticare", [`<b>Clamidia e micoplasmi</b> non crescono nell'urinocoltura: cercali a parte.${rif("eau")}`]) }[r.sede] || "";
+        const urologo = [...(d.ostruzione ? [`<b>Drena d'urgenza</b> con stent o nefrostomia: l'antibiotico da solo non basta. Il calcolo si tratta dopo.${rif("calcoli:18")} Vedi <a href="calcoli.html">calcoli</a>.`] : []),
+            ...(d.ascesso ? [r.sede === "prostata" ? `<b>Ascesso prostatico</b>: sotto 1 cm può bastare l'antibiotico, se più grande va drenato.${rif("eau:43")}` : "<b>Ascesso</b>: valuta il drenaggio e manda il pus in coltura."] : []),
+            ...(d.dispositivo === "catetere" ? [`<b>Cambia o togli il catetere</b> prima di iniziare l'antibiotico.${rif("eau:35")} Per stent e nefrostomia valuta il cambio.`] : []),
+            ...(d.dispositivo === "protesi" ? ["<b>Protesi infetta</b>: valuta la rimozione."] : [])];
+        const generali = d.grave || d.ostruzione || d.batteriemia ? [`<b>Emocolture e urinocoltura</b>, poi antibiotico endovena senza aspettare.${rif("eau:30")}`, ...(d.ostruzione ? [] : [`<b>Ecografia, poi TC</b>: se c'è un'ostruzione va drenata d'urgenza.${rif("eau:30", "calcoli:18")}`]), ...(d.grave ? ["<b>Chiama l'anestesista</b> se pressione, respiro o coscienza peggiorano."] : [])] : [];
+        const subito = urologo.length || generali.length ? sezione("Cosa fare subito, da urologo", urologo.concat(generali)) : "";
+        const prima = op ? sezione("Prima dell'intervento", [`<b>Tratta sempre la batteriuria</b> prima di un intervento che rompe la mucosa.${rif("eau:14")}`, `<b>Quanto prima</b>: una dose singola e 3–5 giorni hanno dato risultati simili nell'unico studio.${rif("eau:14")}`, "<b>Se il paziente ha febbre, rimanda</b>, salvo un drenaggio urgente.", ...(d.procedura === "biopsiaR" ? [`<b>Pulizia rettale con iodopovidone</b>, sempre.${rif("eau:68")}`] : [])]) : "";
+        const sede = { rene: sezione("Durante la cura", [`<b>Se non migliora in 48–72 ore</b>: TC, cerca ostruzione o ascesso.${rif("eau:30/31")}`, `<b>Catetere presente</b>: cambialo o toglilo prima di iniziare.${rif("eau:35")}`]), prostata: sezione("Durante la cura", [`<b>Non massaggiare la prostata</b> nella fase acuta.${rif("eau:41/42")}`, "<b>Controlla il residuo</b>: se non urina, drena.", `<b>Se non migliora in 48–72 ore</b>: cerca un ascesso.${rif("eau:30/43")}`, `<b>Catetere presente</b>: cambialo prima di iniziare.${rif("eau:35")}`]), epididimo: sezione("Da non dimenticare", ["<b>Escludi la torsione</b>: vai al <a href=\"torsione.html\">percorso dedicato</a>.", `<b>Se c'è rischio sessuale</b> serve coprire anche clamidia e gonococco: l'urinocoltura non basta.${rif("eau:46")}`]), prostataCronica: sezione("Da non dimenticare", [`<b>Clamidia e micoplasmi</b> non crescono nell'urinocoltura: cercali a parte.${rif("eau:42")}`]) }[r.sede] || "";
         if (r.tipo === "incompleto") return mostra("", (r.manca === "germe" ? "Scegli il germe" : "Inserisci S, I o R") + (r.quale != null ? `: germe ${r.quale + 1}` : ""), obiettivo + " Fotografa l'antibiogramma o compila a mano: bastano i farmaci che ti interessano.", subito + prima);
         const di = l => r.farmaci.filter(f => f.livello === l), primo = r.scelti && r.scelti[0];
-        const provvisoria = d.situazione === "asintomatica" ? "In gravidanza l'EAU propone di trattarla, con prove deboli." + rif("eau") + " " : "";
+        const provvisoria = d.situazione === "asintomatica" ? "In gravidanza l'EAU propone di trattarla, con prove deboli." + rif("eau:15") + " " : "";
         const insieme = r.ceppi ? tabellaCeppi(r) + (r.daChiedere.length ? sezione("Da chiedere al laboratorio", r.daChiedere.map(([id, g]) => `<b>${nomeDi(id)}</b>: non provato per ${g.join(", ")}. Se fosse attivo, coprirebbe tutti i germi.`)) : "") : "";
         const associazioni = r.coppie && r.coppie.length && r.tipo === "associazione" ? `<section><h2>Associazioni possibili</h2><p class="aiuto">Nessun farmaco da solo è una buona scelta. Concorda l'associazione con l'infettivologo.</p>${r.coppie.map(c => `<h3>${c.farmaci.map(f => nomeDi(f.id)).join(" + ")}</h3><ul class="farmaci">${c.farmaci.map(f => `<li class="farmaco"><b>${nomeDi(f.id)}</b><p>Per ${f.contro.join(", ")}: ${f.dose}</p>${op ? "" : `<p><b>Durata:</b> ${testo(f.durata)}.</p>`}${f.perche.map(m => `<p class="aiuto">${testo(m)}</p>`).join("")}</li>`).join("")}</ul>`).join("")}</section>` : "";
-        if (r.tipo === "associazione") return mostra(d.grave ? "rosso" : "viola", r.coppie[0].farmaci.map(f => nomeDi(f.id)).join(" + "), `${provvisoria}${obiettivo} Nessun farmaco da solo copre bene tutti i germi: concorda l'associazione con l'infettivologo.`,
+        if (r.tipo === "associazione") return mostra(critico(d) ? "rosso" : "viola", r.coppie[0].farmaci.map(f => nomeDi(f.id)).join(" + "), `${provvisoria}${obiettivo} Nessun farmaco da solo copre bene tutti i germi: concorda l'associazione con l'infettivologo.`,
             subito + associazioni + insieme + lista("Un farmaco solo, se non c'è altro", r.farmaci.filter(f => f.livello === "ris"), "Decidi con l'infettivologo.") + esclusi + prima + sede + chiama(d));
-        const colore = { scelta: d.grave ? "rosso" : "viola", alternativa: d.grave ? "rosso" : "viola", riserva: "rosso", nessuno: "rosso" }[r.tipo];
+        const colore = { scelta: critico(d) ? "rosso" : "viola", alternativa: critico(d) ? "rosso" : "viola", riserva: "rosso", nessuno: "rosso" }[r.tipo];
         const titolo = r.tipo === "nessuno" ? "Nessun farmaco adatto" : r.tipo === "riserva" ? "Nessuna buona scelta: senti l'infettivologo" : nomeDi(primo.id);
         const frase = r.tipo === "nessuno" ? "Tra quelli inseriti nessuno va bene per questa sede. Chiama l'infettivologo, e chiedi al laboratorio se può provarne altri." : r.tipo === "riserva" ? `Resta ${r.scelti.map(f => nomeDi(f.id)).join(", ")}, ma con le riserve scritte sotto.` : `${primo.dose}.` + (op ? "" : ` Durata: ${testo(primo.durata)}.`);
         mostra(colore, titolo, `${provvisoria}${obiettivo} ${r.ceppi && primo ? "Copre tutti i germi. " : ""}${frase}`, subito + insieme
@@ -776,4 +843,4 @@ if (typeof document !== "undefined") {
     aggiorna();
 }
 
-if (typeof module !== "undefined") module.exports = { FARMACI, GERMI, SEDI, PROCEDURE, FONTI_ANTIBIOGRAMMA, consiglia, valutaFarmaco, naturale, leggiRiga, leggiAntibiogramma, unisciEsiti, tornaConMic, conEsbl };
+if (typeof module !== "undefined") module.exports = { FARMACI, GERMI, SEDI, PROCEDURE, FONTI_ANTIBIOGRAMMA, consiglia, valutaFarmaco, naturale, leggiRiga, leggiAntibiogramma, unisciEsiti, tornaConMic, conEsbl, infettivologo };
