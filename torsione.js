@@ -9,8 +9,8 @@ const SEGNI = [
     ["risalito", 1, "Testicolo risalito", "più in alto dell'altro, spesso orizzontale"]
 ];
 
-//Mellick 2019: percentuale di testicoli salvati per durata dei sintomi, in ore
-const SALVATI = [[6, "0–6 ore", 97], [12, "7–12 ore", 79], [18, "13–18 ore", 61], [24, "19–24 ore", 43], [48, "25–48 ore", 24], [Infinity, "oltre 48 ore", 7]];
+//Mellick 2019, tabella 1, gruppo I: % di testicoli salvati per durata dei sintomi; poi % di atrofia tra quelli salvati (Anderson 1988, citato a p. 824)
+const SALVATI = [[6, "0–6 ore", 97, 0], [12, "7–12 ore", 79, 1], [18, "13–18 ore", 61, 16], [24, "19–24 ore", 43, 36], [48, "25–48 ore", 24, 81], [Infinity, "oltre 48 ore", 7, 67]];
 
 //risposte: { gonfio: true/false/undefined, ... }; eco: "no", "assente", "vortice", "normale"
 function valutaTorsione({ risposte, eta, forte, risolto, eco }) {
@@ -23,16 +23,17 @@ function valutaTorsione({ risposte, eta, forte, risolto, eco }) {
     if (punti >= 5) return Object.assign(base, { esito: "sala", motivo: "punteggio" });
     if (mancano) return Object.assign(base, { esito: "incompleto" });
     if (risolto) return Object.assign(base, { esito: "intermittente" });
-    if (punti >= 3) return Object.assign(base, { esito: eco === "normale" ? "eco-normale" : "eco" });
+    //La soglia originale è 3. Qui è 2: in Hisamatsu 2022 una torsione su 15 aveva 2 punti
+    if (punti >= 2) return Object.assign(base, { esito: eco === "normale" ? "eco-normale" : "eco" });
     return Object.assign(base, { esito: "basso" });
 }
 
 const FONTI_TORSIONE = [
-    ["eau", "EAU Guidelines on Paediatric Urology 2025. Acute scrotum.", "https://uroweb.org/guidelines/paediatric-urology/chapter/acute-scrotum", false],
-    ["twist", "Barbosa JA et al. Development and initial validation of a scoring system to diagnose testicular torsion in children. J Urol 2013;189:1859–64. Punteggio e soglie da Radiopaedia.", "https://radiopaedia.org/articles/twist-score-1", false],
-    ["adulti", "Barbosa JABA et al. Validation of the TWIST score for testicular torsion in adults. Int Urol Nephrol 2021.", "https://pubmed.ncbi.nlm.nih.gov/32844355/", false],
-    ["valida", "Validation of testicular workup for ischemia and suspected torsion score in patients with acute scrotum. J Pediatr Urol 2022.", "https://pubmed.ncbi.nlm.nih.gov/35970737/", false],
-    ["mellick", "Mellick LB et al. A systematic review of testicle survival time after a torsion event. Pediatr Emerg Care 2019;35:821–5. Percentuali da un riassunto: altri riassunti danno numeri un po' diversi.", "https://doi.org/10.1097/PEC.0000000000001287", false],
+    ["eau", "EAU Guidelines on Paediatric Urology, aggiornamento marzo 2026. Capitolo 8, Acute scrotum, p. 29–32.", "https://uroweb.org/guidelines/paediatric-urology/chapter/acute-scrotum", true],
+    ["twist", "Barbosa JA et al. Development and initial validation of a scoring system to diagnose testicular torsion in children. J Urol 2013;189:1859–64. Punteggio e soglie confermati nei testi completi delle fonti 3 e 4.", "https://radiopaedia.org/articles/twist-score-1", false],
+    ["adulti", "Barbosa JABA et al. Validation of the TWIST score for testicular torsion in adults. Int Urol Nephrol 2021;53:7–11.", "https://doi.org/10.1007/s11255-020-02618-4", true],
+    ["valida", "Hisamatsu E et al. Validation of testicular workup for ischemia and suspected torsion score in patients with acute scrotum. J Pediatr Urol 2022;18:684–90.", "https://doi.org/10.1016/j.jpurol.2022.07.013", true],
+    ["mellick", "Mellick LB et al. A systematic review of testicle survival time after a torsion event. Pediatr Emerg Care 2019;35:821–5. Percentuali: tabella 1, gruppo I. Atrofia: p. 824.", "https://doi.org/10.1097/PEC.0000000000001287", true],
     ["sessions", "Sessions AE et al. Testicular torsion: direction, degree, duration and disinformation. J Urol 2003;169:663–5.", "https://pubmed.ncbi.nlm.nih.gov/12544339/", false]
 ];
 
@@ -47,17 +48,17 @@ if (typeof document !== "undefined") {
 
     const SALA = [
         "<b>Avvisa sala operatoria e anestesista adesso</b>. Digiuno, accesso venoso, analgesia. Il digiuno incompleto non è un motivo per aspettare: decide l'anestesista.",
-        "<b>Consenso</b>: esplorazione, possibile orchiectomia, fissazione anche dell'altro testicolo.",
+        `<b>Consenso</b>: esplorazione, possibile orchiectomia, fissazione anche dell'altro testicolo. Spiega che un testicolo salvato può atrofizzarsi: succede fino a metà dei casi.${rif("eau")}`,
         `<b>Non fare un'ecografia per conferma</b> se allunga i tempi.${rif("eau")}`,
         "<b>Se non puoi operare lì</b>: trasferisci subito, avvisando chi riceve. Intanto prova la detorsione manuale."];
     const DETORSIONE = [
-        "<b>Solo se non ritarda la sala</b>, con analgesia.",
-        "<b>Ruota verso l'esterno</b>, verso la coscia, come aprire un libro. Possono servire più giri.",
-        `<b>Se il dolore aumenta o si blocca, prova al contrario</b>: in 1 caso su 3 la torsione è nell'altro verso.${rif("sessions")}`,
-        "<b>Riesce</b> se il dolore passa di colpo e il testicolo scende.",
-        `<b>Va operato comunque, subito</b>: dopo la manovra resta una torsione residua in circa 1 caso su 3.${rif("sessions")}`];
-    const INTERVENTO = ["Detorci e avvolgi il testicolo in garze calde. Rivaluta dopo alcuni minuti: colore e sanguinamento al taglio dell'albuginea.", "Se è vitale, fissalo. Se è chiaramente necrotico, orchiectomia.", "Fissa anche l'altro testicolo: l'anomalia è spesso da entrambi i lati."];
-    const ALTRE = [`<b>Torsione dell'idatide</b>: dolore al polo superiore, a volte un punto bluastro. Si cura con analgesici; si opera se il dubbio o il dolore restano.${rif("eau")}`, "<b>Epididimo-orchite</b>: esordio graduale, febbre, disturbi urinari. Fai esame urine e urinocoltura.", "<b>Ernia strozzata, trauma, colica renale</b>.", "<b>Gangrena di Fournier</b>: dolore sproporzionato, crepitio, cute scura, paziente settico. È un'altra emergenza chirurgica."];
+        `<b>Solo se non ritarda la sala</b>, con analgesia.${rif("eau")}`,
+        `<b>Ruota verso l'esterno</b>, verso la coscia, come aprire un libro.${rif("eau")} Possono servire più giri.`,
+        `<b>Se il dolore aumenta o senti resistenza, fermati.</b>${rif("eau")} Puoi provare al contrario: in circa 1 caso su 3 la torsione è nell'altro verso.${rif("sessions")}`,
+        `<b>Riesce</b> se i sintomi passano subito e l'esame torna normale.${rif("eau")}`,
+        `<b>Va operato comunque, subito</b>: dopo la manovra in sala c'era ancora una torsione residua in 17 pazienti su 53, e 11 di loro non avevano più dolore.${rif("eau")}`];
+    const INTERVENTO = ["Detorci e avvolgi il testicolo in garze calde. Rivaluta dopo alcuni minuti: colore e sanguinamento al taglio dell'albuginea.", `Se è vitale, fissalo. Orchiectomia solo se è chiaramente necrotico.${rif("eau")}`, `Fissa anche l'altro testicolo nello stesso intervento, non in un secondo tempo.${rif("eau")}`];
+    const ALTRE = [`<b>Torsione dell'idatide</b>: dolore solo al polo superiore. Il punto bluastro si vede in meno di 1 caso su 4. Si cura con analgesici; si opera se il dubbio o il dolore restano.${rif("eau")}`, `<b>Epididimo-orchite</b>: esordio graduale, dolore all'epididimo, a volte febbre. Fai esame urine e urinocoltura, ma <b>non decidono</b>: urine alterate non escludono la torsione, urine normali non escludono l'epididimite.${rif("eau")}`, `<b>Antibiotico nel bambino prima della pubertà</b>: di solito non serve, a meno che urine o coltura mostrino un'infezione batterica.${rif("eau")}`, "<b>Ernia strozzata, trauma, colica renale</b>.", "<b>Gangrena di Fournier</b>: dolore sproporzionato, crepitio, cute scura, paziente settico. È un'altra emergenza chirurgica."];
 
     const mostra = (colore, titolo, testo, sezioni) => {
         $("decisione").className = "decisione " + colore;
@@ -72,7 +73,7 @@ if (typeof document !== "undefined") {
         $("ore-stato").textContent = x != null && ore == null ? "da controllare" : "";
         const r = valutaTorsione({ risposte, eta, forte: $("forte").checked, risolto: $("risolto").checked, eco });
         const riga = ore == null ? -1 : SALVATI.findIndex(s => ore <= s[0]);
-        $("tempo").innerHTML = SALVATI.map((s, i) => `<tr${i === riga ? " class=\"qui\"" : ""}><td>${s[1]}${i === riga ? " <b>(questo paziente)</b>" : ""}</td><td>circa ${s[2]}%</td></tr>`).join("");
+        $("tempo").innerHTML = SALVATI.map((s, i) => `<tr${i === riga ? " class=\"qui\"" : ""}><td>${s[1]}${i === riga ? " <b>(questo paziente)</b>" : ""}</td><td>${s[2]}%</td><td>${s[3]}%</td></tr>`).join("");
         $("percorso").innerHTML = percorso([
             ["Durata dei sintomi", ore == null ? "Da inserire. Conta dall'inizio del dolore, non dall'arrivo" : `${String(ore).replace(".", ",")} ore`, ore == null],
             ["Punteggio TWIST", `${r.punti} su 7${r.mancano ? `, mancano ${r.mancano} ${r.mancano === 1 ? "risposta" : "risposte"}` : ""}`, r.mancano > 0],
@@ -80,20 +81,21 @@ if (typeof document !== "undefined") {
             ["Ecocolordoppler", { no: "Non fatto", assente: "Flusso assente o ridotto", vortice: "Funicolo attorcigliato", normale: "Flusso presente" }[eco], eco === "no"]
         ]);
         const tardi = ore > 24 ? " Anche dopo 24 ore una parte dei testicoli si salva: la durata non è un motivo per rinunciare." : "";
+        const presto = ore != null && ore <= 6 ? " Il dolore è iniziato da poco: gonfiore e durezza possono mancare e il punteggio può essere falsamente basso." : "";
 
         if (r.esito === "sala") return mostra("rosso", "In sala adesso", ({ eco: "L'ecografia è a favore di una torsione.", sospetto: "Il sospetto clinico forte basta, qualunque sia il punteggio.", punteggio: `Punteggio ${r.punti}: rischio alto.` })[r.motivo] + " Esplorazione chirurgica il prima possibile." + tardi + ($("risolto").checked ? " Il dolore passato non esclude una torsione residua." : ""),
             [["Cosa fare subito", SALA], ["Detorsione manuale, mentre aspetti", DETORSIONE], ["In sala", INTERVENTO]]);
         if (r.esito === "neonato") return mostra("rosso", "Chiama il chirurgo pediatra adesso", "Nel neonato il punteggio TWIST non vale. Il dolore può mancare: basta uno scroto duro, gonfio o scuro.",
-            [["Cosa sapere", [`<b>Tempi</b>: valutazione urgente. Se era già presente alla nascita l'EAU consiglia un'esplorazione precoce, ma non d'emergenza.${rif("eau")} Se è comparsa dopo la nascita, trattala come un'emergenza.`, `<b>Altro testicolo</b>: l'EAU consiglia di fissarlo (raccomandazione debole).${rif("eau")}`]]]);
+            [["Cosa sapere", [`<b>Tempi</b>: valutazione urgente. Se era già presente alla nascita l'EAU consiglia un'esplorazione precoce di entrambi i testicoli, ma non d'emergenza.${rif("eau")} Se è comparsa dopo la nascita, trattala come un'emergenza.`, `<b>Altro testicolo</b>: l'EAU consiglia di fissarlo (raccomandazione debole). Nelle forme perinatali la torsione è bilaterale nell'11–21% dei casi.${rif("eau")}`]]]);
         if (r.esito === "incompleto") return mostra("", r.mancano === SEGNI.length ? "Rispondi alle domande" : "Continua: non posso ancora escluderla", "Se il sospetto è già forte, segnalo e vai in sala. Non serve finire il punteggio." + tardi, []);
         if (r.esito === "intermittente") return mostra("viola", "Possibile torsione intermittente", "Il dolore è passato, ma il testicolo può torcersi di nuovo.",
             [["Cosa fare", ["<b>Visita urologica oggi</b>, con ecocolordoppler. Un esame normale non la esclude.", "<b>Se la storia è tipica</b> (dolore improvviso, forte, che passa da solo): programma presto la fissazione dei due testicoli.", "<b>Istruzioni scritte</b>: se il dolore torna, pronto soccorso subito, senza aspettare."]], ["Altre cause", ALTRE]]);
-        if (r.esito === "eco") return mostra("viola", "Ecocolordoppler immediato", `Punteggio ${r.punti}: rischio intermedio. Se non si può fare subito, esplora.` + tardi,
-            [["Cosa fare subito", [`<b>L'ecografia non deve ritardare l'intervento</b>.${rif("eau")} Allerta la sala mentre la fai.`, `<b>Chiedi anche il funicolo</b>: il segno del vortice. Un flusso presente non esclude la torsione.${rif("eau")}`, "<b>Se è dubbia</b>, esplora."]], ["Detorsione manuale, mentre aspetti", DETORSIONE], ["Altre cause", ALTRE]]);
-        if (r.esito === "eco-normale") return mostra("viola", "Il flusso presente non basta a escluderla", `Punteggio ${r.punti}, rischio intermedio. Rivaluta adesso il paziente.`,
+        if (r.esito === "eco") return mostra("viola", "Ecocolordoppler immediato", `Punteggio ${r.punti}: ${r.punti === 2 ? "lo schema originale lo chiama basso, ma una torsione può avere solo 2 punti. Se l'ecografia non si può fare subito, rivaluta di persona e nel dubbio esplora." : "rischio intermedio. Se non si può fare subito, esplora."}` + presto + tardi,
+            [["Cosa fare subito", [`<b>L'ecografia non deve ritardare l'intervento</b>.${rif("eau")} Allerta la sala mentre la fai.`, `<b>Chiedi anche il funicolo</b>: il segno del vortice riconosce circa 97 torsioni su 100. <b>Un flusso presente non esclude la torsione</b>: c'era in circa 1 caso su 4.${rif("eau")}`, "<b>Se è dubbia</b>, esplora."]], ["Detorsione manuale, mentre aspetti", DETORSIONE], ["Altre cause", ALTRE]]);
+        if (r.esito === "eco-normale") return mostra("viola", "Il flusso presente non basta a escluderla", `Punteggio ${r.punti}. In circa 1 torsione su 4 il flusso era normale o aumentato. Rivaluta adesso il paziente.` + presto,
             [["Cosa fare", [`<b>Se il dubbio o il dolore restano, esplora</b>.${rif("eau")}`, "<b>Se un'altra diagnosi è convincente</b>, trattala e rivaluta a breve, nella stessa giornata.", "<b>Fatti dire com'è il funicolo</b>: se non è stato guardato, l'esame è incompleto."]], ["Altre cause", ALTRE]]);
-        return mostra("blu", "Torsione poco probabile, non esclusa", `Punteggio ${r.punti}. Cerca un'altra causa, e se qualcosa non torna esplora lo stesso.` + tardi,
-            [["Cosa fare", [`<b>Ecocolordoppler</b> se la diagnosi non è chiara. Il punteggio basso esclude quasi sempre la torsione, non sempre.${rif("twist", "valida")}`, "<b>Rivaluta di persona</b> prima di dimetterlo.", "<b>Istruzioni scritte</b>: se il dolore aumenta o torna, rientro immediato."]], ["Altre cause", ALTRE]]);
+        return mostra("blu", "Torsione poco probabile, non esclusa", `Punteggio ${r.punti}. Cerca un'altra causa, e se qualcosa non torna esplora lo stesso.` + presto + tardi,
+            [["Cosa fare", [`<b>Ecocolordoppler</b> se la diagnosi non è chiara. Nessun punteggio la esclude da solo.${rif("eau")}`, "<b>Rivaluta di persona</b> prima di dimetterlo.", "<b>Istruzioni scritte</b>: se il dolore aumenta o torna, rientro immediato."]], ["Altre cause", ALTRE]]);
     }
 
     document.querySelector("form").addEventListener("input", aggiorna);
