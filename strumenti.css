@@ -108,3 +108,9 @@ a.vai { text-align: center; text-decoration: none; padding: 12px; border-radius:
 .infettivologo h2 { margin-top: 0; }
 .infettivologo.subito { border-color: var(--acido); }
 .infettivologo.prima { border-color: var(--avviso-bordo); }
+
+/* Antibiogramma: tessuto operato */
+.tessuto dl { margin: 0; }
+.tessuto dt { font-weight: 700; margin-top: 10px; }
+.tessuto dd { margin: 2px 0 0; }
+.tessuto dd ul { margin: 0; }
