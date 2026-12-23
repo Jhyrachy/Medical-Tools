@@ -194,7 +194,7 @@ const FONTI = [
     ["dka", "", "Hyperglycaemic crises in adults with diabetes: a consensus report. Diabetologia 2024;67:1455–79.", "https://doi.org/10.1007/s00125-024-06183-8", "Liquidi p. 1463; insulina p. 1465; potassio e bicarbonato p. 1467; schema p. 1464."],
     ["ssc", "", "Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/", "Liquidi racc. 5; pressione media racc. 9; noradrenalina racc. 37; antibiotico racc. 12; drenaggio della sede infetta racc. 27, p. 1201; trasfusione racc. 61; glicemia racc. 69; bicarbonato racc. 71–72."],
     ["fomepizolo", "", "Fomepizole, Australian Public Assessment Report. Therapeutic Goods Administration 2017.", "https://www.tga.gov.au/sites/default/files/auspar-fomepizole-170817.docx"],
-    ["extrip", "", "Ghannoum M et al. Extracorporeal treatment for ethylene glycol poisoning: recommendations from the EXTRIP workgroup. Crit Care 2023;27:56.", "https://doi.org/10.1186/s13054-022-04227-2"],
+    ["extrip", "", "Ghannoum M et al. Extracorporeal treatment for ethylene glycol poisoning: recommendations from the EXTRIP workgroup. Crit Care 2023;27:56.", "https://doi.org/10.1186/s13054-022-04227-2", "Indicazioni e tecnica: tabella 8. Gap anionico calcolato con il potassio."],
     ["niv", "", "Rochwerg B et al. Official ERS/ATS clinical practice guidelines: noninvasive ventilation for acute respiratory failure. Eur Respir J 2017;50:1602426.", "https://pubmed.ncbi.nlm.nih.gov/28860265/", "BPCO domanda 1, p. 4–6; edema polmonare domanda 2, p. 6."],
     ["bts", "", "O'Driscoll BR et al. BTS guideline for oxygen use in adults in healthcare and emergency settings. Thorax 2017;72(Suppl 1):ii1–90.", "https://pubmed.ncbi.nlm.nih.gov/28507176/"],
     ["naloxone", "", "Naloxone a basse dosi titolate. University of Maryland, Emergency Medicine Educational Pearls.", "https://www.medschool.umaryland.edu/em/cme/umem-educational-pearls/?id=3089"],
@@ -208,7 +208,7 @@ const FONTI = [
     ["iponatremia", "", "Spasovski G et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia. Eur J Endocrinol 2014;170:G1–47.", "https://doi.org/10.1530/EJE-13-1020", "Sintomi p. G10; TURP p. G20; sintomi gravi racc. 7.1; moderati 7.2; limiti 7.1.2.4 e 7.4; correzione troppo rapida 7.5."],
     ["hillier", "", "Hillier TA et al. Hyponatremia: evaluating the correction factor for hyperglycemia. Am J Med 1999;106:399–403.", "https://pubmed.ncbi.nlm.nih.gov/10225241/"],
     ["ipernatremia", "", "Hypernatremia. StatPearls, NCBI Bookshelf NBK441960.", "https://www.ncbi.nlm.nih.gov/books/NBK441960/"],
-    ["iperna12", "", "Revisione sulla velocità di correzione dell'ipernatremia. PMC3894528.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3894528"],
+    ["iperna12", "", "Kim SW. Hypernatremia: successful treatment. Electrolyte Blood Press 2006;4:66–71.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3894528", "Deficit di acqua, velocità di correzione ed errori comuni: sezione Treatments."],
 
     ["aabb", "Emoglobina, calcio e glicemia", "Carson JL et al. Red blood cell transfusion: 2023 AABB international guidelines. JAMA 2023;330:1892–902.", "https://pubmed.ncbi.nlm.nih.gov/37824153/", "Soglie negli adulti: raccomandazioni 1 e 2, riassunto p. 1892."],
     ["ipocalcemia", "", "Turner J et al. Emergency management of acute hypocalcaemia in adult patients. Society for Endocrinology. Endocr Connect 2016;5:G7–8.", "https://doi.org/10.1530/EC-16-0056", "Dosi, monitoraggio e limiti in dialisi: p. G8."],
@@ -286,7 +286,7 @@ function correzioni(r) {
             voci.push(`<b>Se è chetoacidosi, liquidi</b>: fisiologica o soluzione bilanciata, 500–1000 ml/h per le prime 2–4 ore. Meno, e con cautela, se è anziano, cardiopatico o nefropatico.${rif("dka")}`);
             voci.push(`<b>Se è chetoacidosi, insulina</b>: 0,1 unità/kg/h ev, ma non prima che il potassio sia sopra 3,5. Sotto 250 mg/dl di glicemia aggiungi glucosata 5–10% e dimezza l'insulina a 0,05, senza fermarla finché la chetoacidosi non è risolta.${rif("dka")}`);
             voci.push(`<b>Se è chetoacidosi, potassio</b>: quando è tra 3,5 e 5,0 e il paziente urina, aggiungilo a ogni litro di infusione per tenerlo tra 4 e 5. La fonte non è coerente sulla dose: 20–30 mmol per litro nel testo, 10–20 nello schema. Ricontrollalo dopo 2 ore, poi ogni 4.${rif("dka")}`);
-            voci.push(`<b>Se sospetti metanolo o glicole etilenico</b>: fomepizolo 15 mg/kg ev di carico${rif("fomepizolo")}, e chiama il centro antiveleni e il nefrologo per la dialisi.${rif("extrip")}`);
+            voci.push(`<b>Se sospetti metanolo o glicole etilenico</b>: fomepizolo 15 mg/kg ev di carico${rif("fomepizolo")}, e chiama il centro antiveleni e il nefrologo per la dialisi. Per il glicole etilenico è raccomandata con coma, convulsioni, danno renale acuto di stadio 2–3 o gap anionico (con il potassio) sopra 27.${rif("extrip")}`);
         }
         if (!r.gap || r.gap.livello <= 0 || r.gap.rapporto < 0.8) voci.push(`<b>Se si perdono bicarbonati</b> (diarrea, acidosi tubulare): reintegra liquidi e potassio. Se la causa è troppa fisiologica, passa a una soluzione bilanciata.${rif("msdma")}`);
         voci.push(`<b>Bicarbonato di sodio</b>: solo in casi scelti. Nello shock settico se pH ≤ 7,20 con danno renale AKIN 2–3, non per migliorare l'emodinamica.${rif("ssc")} Nella chetoacidosi solo se pH &lt; 7,0: 100 mmol in 400 ml di acqua sterile, ripetibili ogni 2 ore finché il pH supera 7,0.${rif("dka")}`
@@ -383,7 +383,8 @@ function correzioni(r) {
         chiama: v.na > 160 ? "<b>Anestesista o internista subito</b>." : "<b>Internista</b>, per la velocità di correzione. Subito se è confuso o sonnolento.",
         voci: [
                 `<b>Poi acqua libera</b>: per bocca o sondino se possibile, altrimenti glucosata 5% ev.${rif("ipernatremia")}`,
-                `<b>Quanta</b>: peso × 0,6 (uomo) o 0,5 (donna) × (Na/140 − 1). Per 70 kg sono circa ${n(70 * 0.5 * f, 1)}–${n(70 * 0.6 * f, 1)} litri, più le perdite in corso.${rif("ipernatremia")}`],
+                `<b>Quanta</b>: peso × 0,6 (uomo) o 0,5 (donna) × (Na/140 − 1). Per 70 kg sono circa ${n(70 * 0.5 * f, 1)}–${n(70 * 0.6 * f, 1)} litri, più le perdite in corso.${rif("ipernatremia", "iperna12")} Se è molto disidratato o anziano usa 0,5 e 0,4.${rif("iperna12")}`,
+                `<b>La fisiologica non corregge il sodio</b>: serve solo a ristabilire la circolazione, poi si passa a liquidi ipotonici.${rif("iperna12")}`],
             attenzione: `Se dura da più di 48 ore o non sai da quanto, non scendere più di 12 mmol/l al giorno: rischio di edema cerebrale.${rif("iperna12", "ipernatremia")}`
         });
     }
