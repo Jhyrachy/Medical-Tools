@@ -89,3 +89,9 @@ a.vai { text-align: center; text-decoration: none; padding: 12px; border-radius:
 .letto.farmaco-letto canvas, .letto.farmaco-letto code { grid-column: 1 / -1; }
 .letto.germe { grid-template-columns: 80px minmax(0, 1fr); }
 .conferma button.togli { border: 0; background: none; font-weight: 400; text-decoration: underline; }
+
+/* Tabella PI-RADS × PSA density */
+.matrice td b:first-child { display: block; font-size: 19px; }
+.matrice em { font-style: normal; font-weight: 650; }
+@media (max-width: 600px) { .tavola .matrice { font-size: 12.5px; table-layout: fixed; } .tavola .matrice th, .tavola .matrice td { padding: 8px 4px 8px 0; } }
+.matrice .qui, .tavola .matrice td.qui { outline: 3px solid var(--neutro); outline-offset: -3px; padding-left: 6px; }
