@@ -1,6 +1,6 @@
 /* Parti comuni ai percorsi decisionali: fonti numerate e lettura del modulo */
 
-//fonti: [chiave, testo, indirizzo, letta]. letta = true se riscontrata sul testo completo
+//fonti: [chiave, testo, indirizzo, letta]. letta = true: riscontrata sul testo completo; "passaggi": letti nell'originale solo i passaggi usati; false: solo estratti
 function creaRif(fonti) {
     return (...chiavi) => "<sup class=\"rif\">" + chiavi.map(k => {
         const i = fonti.findIndex(f => f[0] === k);
@@ -10,7 +10,7 @@ function creaRif(fonti) {
 }
 
 function elencoFonti(fonti) {
-    return "<ol class=\"elenco\">" + fonti.map((f, i) => `<li id="fonte-${i + 1}"><a href="${f[2]}">${f[1]}</a> ${f[3] ? "<b>Letta per intero.</b>" : "Consultata solo su estratti: aprila prima di affidartici."}</li>`).join("") + "</ol>";
+    return "<ol class=\"elenco\">" + fonti.map((f, i) => `<li id="fonte-${i + 1}"><a href="${f[2]}">${f[1]}</a> ${f[3] === "passaggi" ? "<b>Letti nell'originale i passaggi usati qui.</b>" : f[3] ? "<b>Letta per intero.</b>" : "Consultata solo su estratti: aprila prima di affidartici."}</li>`).join("") + "</ol>";
 }
 
 const elenco = voci => `<ul class="elenco">${voci.map(v => `<li>${v}</li>`).join("")}</ul>`;

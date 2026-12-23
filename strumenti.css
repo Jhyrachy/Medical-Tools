@@ -73,3 +73,5 @@ fieldset + fieldset { margin-top: 2px; }
 a.vai { text-align: center; text-decoration: none; padding: 12px; border-radius: 8px; }
 .giorno { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 6px; }
 @media print { .non-stampare { display: none !important; } }
+.gruppo { display: grid; gap: 18px; }
+.campi + .spunta, .campi + .aiuto, select + .campi { margin-top: 10px; }
