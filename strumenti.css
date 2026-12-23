@@ -114,3 +114,14 @@ a.vai { text-align: center; text-decoration: none; padding: 12px; border-radius:
 .tessuto dt { font-weight: 700; margin-top: 10px; }
 .tessuto dd { margin: 2px 0 0; }
 .tessuto dd ul { margin: 0; }
+
+/* Spermiogramma */
+.letto.largo { grid-template-columns: minmax(120px, 170px) 92px minmax(0, 1fr); }
+.seme td:nth-child(2) { white-space: nowrap; }
+.seme .qui { background: var(--avviso); }
+@media (max-width: 600px) { .letto.largo { grid-template-columns: minmax(0, 1fr) 110px; }
+    .tavola .seme, .seme { min-width: 0; }
+    .regole.seme tr { display: grid; grid-template-columns: 1.6fr 1.15fr .5fr .95fr; border-bottom: 1px solid var(--linea); }
+    .regole.seme tbody td { border: 0; padding: 8px 6px 4px 4px; overflow-wrap: anywhere; }
+    .regole.seme td:last-child { grid-column: 1 / -1; padding: 0 4px 10px; }
+    .regole.seme th:last-child { display: none; } }

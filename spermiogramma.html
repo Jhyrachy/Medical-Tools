@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spermiogramma</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Interpretazione dello spermiogramma, anche da foto, con i limiti OMS 2021">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body>
+    <header>
+        <h1>Spermiogramma</h1>
+        <a href="index.html">Tutti gli strumenti</a>
+    </header>
+
+    <main class="guida">
+        <form>
+            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa lo spermiogramma</span></label>
+                <p class="aiuto">Da vicino e senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p>
+                <p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni numero.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Oppure incolla il testo</summary><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Volume 2,5 ml&#10;Concentrazione 12 milioni/ml"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+            <fieldset><legend>Referto</legend><div class="campi"><div class="campo"><label for="volume">Volume</label><div class="riga"><input id="volume" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ml</span></div><div class="stato" id="volume-stato"></div></div><div class="campo"><label for="ph">pH</label><div class="riga"><input id="ph" type="text" inputmode="decimal" autocomplete="off"><span class="unita"></span></div><div class="stato" id="ph-stato"></div></div><div class="campo"><label for="conc">Concentrazione</label><div class="riga"><input id="conc" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mil/ml</span></div><div class="stato" id="conc-stato"></div></div><div class="campo"><label for="totale">Numero totale</label><div class="riga"><input id="totale" type="text" inputmode="decimal" autocomplete="off"><span class="unita">milioni</span></div><div class="stato" id="totale-stato"></div></div><div class="campo"><label for="progressiva">Motilità progressiva (a+b)</label><div class="riga"><input id="progressiva" type="text" inputmode="decimal" autocomplete="off"><span class="unita">%</span></div><div class="stato" id="progressiva-stato"></div></div><div class="campo"><label for="nonprog">Non progressiva (c)</label><div class="riga"><input id="nonprog" type="text" inputmode="decimal" autocomplete="off"><span class="unita">%</span></div><div class="stato" id="nonprog-stato"></div></div><div class="campo"><label for="motili">Motilità totale</label><div class="riga"><input id="motili" type="text" inputmode="decimal" autocomplete="off"><span class="unita">%</span></div><div class="stato" id="motili-stato"></div></div><div class="campo"><label for="immobili">Immobili (d)</label><div class="riga"><input id="immobili" type="text" inputmode="decimal" autocomplete="off"><span class="unita">%</span></div><div class="stato" id="immobili-stato"></div></div><div class="campo"><label for="forme">Forme normali</label><div class="riga"><input id="forme" type="text" inputmode="decimal" autocomplete="off"><span class="unita">%</span></div><div class="stato" id="forme-stato"></div></div><div class="campo"><label for="vitalita">Vitalità</label><div class="riga"><input id="vitalita" type="text" inputmode="decimal" autocomplete="off"><span class="unita">%</span></div><div class="stato" id="vitalita-stato"></div></div><div class="campo"><label for="leucociti">Leucociti</label><div class="riga"><input id="leucociti" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mil/ml</span></div><div class="stato" id="leucociti-stato"></div></div><div class="campo"><label for="astinenza">Astinenza</label><div class="riga"><input id="astinenza" type="text" inputmode="decimal" autocomplete="off"><span class="unita">giorni</span></div><div class="stato" id="astinenza-stato"></div></div></div><label class="spunta"><input type="checkbox" id="viscoso"><span>Viscosità aumentata</span></label><label class="spunta"><input type="checkbox" id="agglutinati"><span>Agglutinati di spermatozoi</span></label></fieldset>
+            <fieldset><legend>Il campione</legend><label class="spunta"><input type="checkbox" id="confermato"><span><b>È già il secondo esame alterato</b></span></label><label class="spunta"><input type="checkbox" id="persa"><span>Ha perso parte del campione</span></label><label class="spunta"><input type="checkbox" id="febbre"><span>Febbre negli ultimi 3 mesi</span></label></fieldset>
+            <fieldset><legend>Il paziente</legend><label class="spunta"><input type="checkbox" id="testosterone"><span>Prende testosterone o anabolizzanti</span></label><label class="spunta"><input type="checkbox" id="varicocele"><span>Varicocele palpabile</span></label><label class="spunta"><input type="checkbox" id="deferente"><span>Deferente non palpabile<br><small>Anche da un lato solo.</small></span></label><label class="spunta"><input type="checkbox" id="sintomi"><span>Sintomi di infezione<br><small>Bruciore, dolore pelvico, secrezioni.</small></span></label></fieldset>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        </form>
+        <div class="risultati">
+            <section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section><h2>I valori, uno per uno</h2><div class="scorri"><table class="regole seme"><thead><tr><th>Dato</th><th>Valore</th><th>Limite</th><th>Centile</th><th>Cosa significa</th></tr></thead><tbody id="valori"></tbody></table></div><p id="mobili"></p><p class="aiuto">Il centile dice dove cade il valore tra uomini che hanno concepito entro un anno. <span data-rif="oms:213"></span> Il limite è il 5° centile: <b>non separa fertile da sterile</b>. <span data-rif="oms:214"></span></p></section>
+            <section class="documentazione non-stampare"><h2>Documentazione</h2><p class="premessa">Tutte le regole usate dalla pagina, per poterle controllare.</p>
+<details><summary>Le parole del referto</summary><div><div class="scorri"><table class="regole"><thead><tr><th>Parola</th><th>Vuol dire</th></tr></thead><tbody><tr><td>Oligozoospermia</td><td>pochi: sotto 16 milioni/ml, o sotto 39 milioni in tutto</td></tr><tr><td>Astenozoospermia</td><td>si muovono poco: progressivi sotto il 30%, o mobili sotto il 42%</td></tr><tr><td>Teratozoospermia</td><td>forme normali sotto il 4%</td></tr><tr><td>Azoospermia</td><td>nessuno spermatozoo</td></tr><tr><td>Criptozoospermia</td><td>se ne trovano solo dopo centrifugazione</td></tr><tr><td>Necrozoospermia</td><td>vivi sotto il 54%, con motilità bassa</td></tr><tr><td>Ipospermia</td><td>volume sotto 1,4 ml</td></tr><tr><td>Leucocitospermia</td><td>leucociti da 1 milione/ml in su</td></tr></tbody></table></div><p>Limiti OMS 2021. <span data-rif="oms:213,srh:130"></span> Per l'astenozoospermia l'EAU scrive ancora 32%, il limite della vecchia edizione: qui vale il 30%. <span data-rif="srh:130"></span></p></div></details>
+<details><summary>I centili OMS</summary><div><div class="scorri"><table class="regole"><thead><tr><th>Dato</th><th>5°</th><th>25°</th><th>50°</th><th>75°</th><th>95°</th></tr></thead><tbody id="centili"></tbody></table></div><p>Circa 3.500 uomini di 12 Paesi la cui partner ha concepito entro 12 mesi. <span data-rif="oms:212/213,srh:129"></span></p></div></details>
+<details><summary>Le regole, in ordine</summary><div><ol class="elenco"><li><b>Testosterone o anabolizzanti</b>: prima di tutto il resto.</li><li><b>Numeri che non tornano</b>: volume per concentrazione deve dare il totale, le motilità devono fare 100, i mobili non possono superare i vivi. Se no, la pagina si ferma.</li><li><b>Azoospermia</b>: conferma con centrifugazione, poi studio completo. <span data-rif="srh:130"></span></li><li><b>Almeno un valore basso</b>: ripeti. Con due esami alterati si studia. <span data-rif="srh:130"></span></li><li><b>Tutto nei limiti</b>: basta un esame. <span data-rif="srh:130"></span></li></ol><p>I dati mancanti non vengono mai contati come normali.</p></div></details>
+<details><summary>Cosa calcola la pagina</summary><div><ul class="elenco"><li><b>Numero totale</b> = volume × concentrazione.</li><li><b>Motilità totale</b> = progressiva + non progressiva, oppure 100 meno gli immobili.</li><li><b>Progressivi totali</b> = numero totale × motilità progressiva. <span data-rif="oms:23"></span></li></ul></div></details>
+<details><summary>Come legge la foto</summary><div><ul class="elenco"><li><b>Resta sul telefono.</b> Lo stesso lettore dell'emogas e dell'antibiogramma.</li><li><b>Legge due volte</b> e confronta. Chiede conferma se le letture non concordano, se un numero si legge male o se i conti non tornano.</li><li><b>Valori che cambiano la strada</b> (concentrazione sotto 10, volume sotto 1 ml, pH sotto 7,2, leucociti alti): conferma sempre.</li><li><b>Salta i valori di riferimento</b>, come «&gt; 16» o «30–100».</li><li><b>Converte</b> i numeri scritti per intero, come 45.000.000/ml, e chiede conferma.</li></ul></div></details>
+<details><summary>Un esempio svolto</summary><div><p>Volume 2 ml, concentrazione 8 milioni/ml, progressivi 20%, forme normali 2%. Primo esame.</p><ol class="elenco"><li>Totale: 2 × 8 = <b>16 milioni</b>, sotto 39.</li><li>Tutti e tre sono bassi: <b>oligo-asteno-teratozoospermia</b>.</li><li>È il primo esame: <b>ripeti</b> dopo circa 3 mesi.</li><li>Se è confermato: visita, ormoni, ecografia e <b>cariotipo</b>, perché è sotto 10 milioni/ml. <span data-rif="srh:132"></span></li></ol></div></details>
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Tre mesi tra i due esami</b>: l'EAU chiede due esami ma non dice quando. Uso il tempo di un ciclo di spermatozoi. <span data-rif="seconda"></span></li><li><b>Oligozoospermia anche con il solo numero totale basso</b>: per l'OMS descrive meglio la produzione. <span data-rif="oms:10"></span></li><li><b>Sotto 5 milioni/ml</b>: ormoni subito e, sotto 4, congelamento, senza aspettare il secondo esame.</li><li><b>«Meno di 1»</b> vale come 0,9.</li></ul></div></details>
+<details><summary>Limiti e verifica</summary><div><ul class="elenco"><li><b>Non serve</b> dopo vasectomia: lì conta solo se restano spermatozoi mobili.</li><li><b>La frammentazione del DNA</b> non è inclusa: non è un esame di routine. <span data-rif="srh:131"></span></li><li><b>La foto</b> è stata provata solo su referti simulati.</li><li><b>Un referto senza metodo OMS</b>, o letto dopo più di un'ora, va preso con cautela. <span data-rif="oms:15"></span></li></ul></div></details>
+</section>
+            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section>
+        </div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="spermiogramma.js"></script>
+</body>
+
+</html>

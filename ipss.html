@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IPSS</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Punteggio dei sintomi urinari maschili, da far compilare al paziente">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body>
+    <header>
+        <h1>IPSS</h1>
+        <a href="index.html">Tutti gli strumenti</a>
+    </header>
+
+    <main class="guida">
+        <form>
+            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div>
+            <p class="aiuto"><b>Per il paziente:</b> pensi all'ultimo mese e scelga quante volte è successo. Le risposte restano su questo dispositivo.</p>
+            <div id="domande" class="gruppo"></div>
+            <fieldset><legend>Per il medico</legend><div class="campi"><div class="campo"><label for="prima">IPSS precedente</label><div class="riga"><input id="prima" type="text" inputmode="numeric" autocomplete="off"><span class="unita">su 35</span></div><div class="stato" id="prima-stato"></div></div></div><div id="segnali"></div></fieldset>
+            <a class="vai" href="#decisione">Vai al risultato</a>
+        </form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section class="documentazione non-stampare"><h2>Documentazione</h2>
+<details><summary>Come si calcola</summary><div><ul class="elenco"><li><b>Totale</b>: sette domande da 0 a 5, quindi da 0 a 35. Lieve 0–7, moderato 8–19, grave 20–35. <span data-rif="residuo"></span></li><li><b>Svuotamento</b>: domande 1, 3, 5, 6. <b>Riempimento</b>: domande 2, 4, 7. <span data-rif="residuo"></span></li><li><b>Qualità di vita</b>: da 0 a 6, non entra nel totale.</li></ul></div></details>
+<details><summary>Un esempio svolto</summary><div><p>Risposte 3, 2, 3, 1, 4, 2, 2 e qualità di vita 4.</p><ul class="elenco"><li>Svuotamento: 3 + 3 + 4 + 2 = <b>12 su 20</b>.</li><li>Riempimento: 2 + 1 + 2 = <b>5 su 15</b>.</li><li>Totale <b>17: moderato</b>, soprattutto di svuotamento.</li></ul></div></details>
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Quale gruppo prevale</b>: confronto le percentuali del massimo, 20 e 15. Sotto 15 punti di differenza li chiamo misti. È una scelta della pagina.</li><li><b>Quanto deve cambiare</b>: 4 punti se il punteggio di partenza è moderato, 8 se è grave. Lo studio è uno solo, con pochi pazienti; altri danno 3 o 5 punti. Per i casi lievi uso 4. <span data-rif="mid"></span></li><li><b>Peggioramento</b>: uso le stesse soglie, che però sono state misurate sul miglioramento.</li></ul></div></details>
+<details><summary>Limiti</summary><div><ul class="elenco"><li><b>Le domande sono una traduzione fatta per questa pagina</b>, non la versione italiana ufficiale: per uno studio o una pubblicazione usa quella.</li><li><b>Non è una diagnosi di prostata ingrossata</b>: gli stessi sintomi vengono da vescica, infezioni, stenosi, farmaci.</li><li><b>La terapia non è inclusa</b>: manca ancora il confronto con la linea guida EAU.</li></ul></div></details>
+</section>
+            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section>
+        </div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="ipss.js"></script>
+</body>
+
+</html>

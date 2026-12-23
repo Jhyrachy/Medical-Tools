@@ -246,7 +246,16 @@ if (typeof document !== "undefined") {
     }
 
     //andrologia.html#frattura apre direttamente quel problema
-    const daIndirizzo = () => { const e = document.querySelector(`input[name=problema][value="${location.hash.slice(1).replace(/\W/g, "")}"]`); if (e) e.checked = true; return !!e; };
+    const daIndirizzo = () => {
+        const [nome, ...dati] = location.hash.slice(1).split("&"), e = document.querySelector(`input[name=problema][value="${nome.replace(/\W/g, "")}"]`);
+        if (e) e.checked = true;
+        //I valori dello spermiogramma arrivano da spermiogramma.html dopo il cancelletto: non lasciano il telefono
+        dati.map(x => x.split("=")).forEach(([k, v]) => {
+            if (["volume", "conc", "motili", "progressiva", "forme"].includes(k) && /^\d+(\.\d+)?$/.test(v)) $(k).value = v.replace(".", ",");
+            if (["varicocele", "deferente", "prende-t"].includes(k)) $(k).checked = true;
+        });
+        return !!e;
+    };
     daIndirizzo();
     addEventListener("hashchange", () => { if (daIndirizzo()) aggiorna(); });
     document.querySelector("form").addEventListener("input", aggiorna);
