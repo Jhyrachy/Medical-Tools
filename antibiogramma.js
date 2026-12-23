@@ -1,0 +1,612 @@
+/* Antibiogramma urologico.
+   Parte 1: dati (farmaci, resistenze naturali, adatti per sede). Parte 2: consiglia(), le regole, senza toccare la pagina.
+   Parte 3: leggiAntibiogramma(), dal testo della foto agli esiti. Parte 4: interfaccia. */
+
+/* ---------- 1. Dati ---------- */
+
+const PMCA = "https://pmc.ncbi.nlm.nih.gov/articles/";
+const FONTI_ANTIBIOGRAMMA = [
+    ["eau", "EAU Guidelines on Urological Infections, aggiornamento marzo 2026: batteriuria p. 14–15, cistite p. 19–20, pielonefrite e forme sistemiche p. 27–32, catetere p. 34–35, prostatite p. 42–43, epididimite p. 44–46, profilassi p. 63–69.", "https://uroweb.org/guidelines/urological-infections", true],
+    ["tabelle", "EUCAST Clinical Breakpoint Tables v. 16.1, giugno 2026. Letti Enterobacterales, Pseudomonas, stafilococchi, enterococchi.", "https://www.eucast.org", true],
+    ["dosi", "EUCAST Dosages used to define breakpoints v. 16.0, 2026.", "https://www.eucast.org", true],
+    ["resistenze", "EUCAST Expected Resistant Phenotypes v. 1.2, gennaio 2023.", "https://www.eucast.org", true],
+    ["attesi", "EUCAST Expected Susceptible Phenotypes v. 1.1, marzo 2022.", "https://www.eucast.org", true],
+    ["prostata", "Ge R et al. Antibiotic Pharmacokinetics and Prostate Penetration in Bacterial Prostatitis: A Systematic Review. Infect Dis Ther 2026;15:1203–48. Tabella 2.", PMCA + "PMC13129020/", true],
+    ["lettera", "Hamon A et al. Lettera di commento alla revisione precedente. Infect Dis Ther 2026.", PMCA + "PMC13570851/", true],
+    ["aware", "Manuale antibiotici AWaRe, edizione italiana AIFA del libro OMS: allergie p. 28–30, profilassi p. 443–449.", "https://www.aifa.gov.it", true],
+    ["brasile", "Infection Prophylaxis in Urological Diagnostic and Surgical Procedures: A Narrative Review and Recommendations. Int Braz J Urol 2025.", PMCA + "PMC12588627/", "passaggi"],
+    ["protesi", "Bratosin F et al. Systemic Perioperative Antimicrobial Prophylaxis for Penile Prosthesis Implantation: A Systematic Review. Antibiotics 2026.", PMCA + "PMC13700889/", "passaggi"]
+];
+
+//id: [nome, classe, via, dose standard, dose aumentata]. Dosi EUCAST. via: "os", "ev" o "os/ev"
+const FARMACI = {
+    fosfomicina: ["Fosfomicina (bustina)", "fosfonico", "os", "3 g in dose unica", ""],
+    nitrofurantoina: ["Nitrofurantoina", "nitrofurano", "os", "100 mg ogni 12 ore (forma a rilascio prolungato)", ""],
+    pivmecillinam: ["Pivmecillinam", "penicillina", "os", "400 mg ogni 8 ore", ""],
+    cotrimoxazolo: ["Cotrimoxazolo", "sulfamidico", "os/ev", "160/800 mg ogni 12 ore", "240/1200 mg ogni 12 ore"],
+    trimetoprim: ["Trimetoprim", "trimetoprim", "os", "200 mg ogni 12 ore", ""],
+    ampicillina: ["Ampicillina o amoxicillina", "penicillina", "os/ev", "ampicillina 2 g ev ogni 8 ore, o amoxicillina 500 mg per bocca ogni 8 ore", "ampicillina 2 g ev ogni 6 ore, o amoxicillina 750 mg–1 g per bocca ogni 8 ore"],
+    amoxclav: ["Amoxicillina-clavulanato", "penicillina", "os/ev", "500/125 mg per bocca ogni 8 ore, o 1/0,2 g ev ogni 6–8 ore", "875/125 mg per bocca ogni 8 ore, o 2/0,2 g ev ogni 8 ore"],
+    cefalexina: ["Cefalexina o cefadroxil", "cefalosporina", "os", "cefadroxil 500 mg ogni 12 ore", ""],
+    cefuroxima: ["Cefuroxima", "cefalosporina", "os/ev", "250 mg per bocca ogni 12 ore, o 750 mg ev ogni 8 ore", "500 mg per bocca ogni 12 ore, o 1,5 g ev ogni 8 ore"],
+    cefixima: ["Cefixima", "cefalosporina", "os", "200–400 mg ogni 12 ore", ""],
+    cefpodoxima: ["Cefpodoxima", "cefalosporina", "os", "100–200 mg ogni 12 ore", ""],
+    ciprofloxacina: ["Ciprofloxacina", "chinolone", "os/ev", "500 mg per bocca o 400 mg ev, ogni 12 ore", "750 mg per bocca ogni 12 ore, o 400 mg ev ogni 8 ore"],
+    levofloxacina: ["Levofloxacina", "chinolone", "os/ev", "500 mg una volta al giorno", "500 mg ogni 12 ore"],
+    doxiciclina: ["Doxiciclina o tetraciclina", "tetraciclina", "os", "doxiciclina 100 mg al giorno", ""],
+    linezolid: ["Linezolid", "oxazolidinone", "os/ev", "600 mg ogni 12 ore", ""],
+    cefazolina: ["Cefazolina", "cefalosporina", "ev", "1 g ogni 8 ore", "2 g ogni 8 ore"],
+    ceftriaxone: ["Ceftriaxone o cefotaxima", "cefalosporina", "ev", "ceftriaxone 2 g al giorno, o cefotaxima 1 g ogni 8 ore", "ceftriaxone 2 g ogni 12 ore, o cefotaxima 2 g ogni 8 ore"],
+    ceftazidima: ["Ceftazidima", "cefalosporina", "ev", "1 g ogni 8 ore", "2 g ogni 8 ore"],
+    cefepime: ["Cefepime", "cefalosporina", "ev", "1 g ogni 8 ore, o 2 g ogni 12 ore", "2 g ogni 8 ore"],
+    gentamicina: ["Gentamicina", "aminoglicoside", "ev", "6–7 mg/kg una volta al giorno", ""],
+    amikacina: ["Amikacina", "aminoglicoside", "ev", "25–30 mg/kg una volta al giorno", ""],
+    piptazo: ["Piperacillina-tazobactam", "penicillina", "ev", "4,5 g ogni 6 ore in 30 minuti, o ogni 8 ore in 4 ore", "4,5 g ogni 6 ore in 3 ore"],
+    ertapenem: ["Ertapenem", "carbapenemico", "ev", "1 g al giorno", ""],
+    meropenem: ["Meropenem", "carbapenemico", "ev", "1 g ogni 8 ore", "2 g ogni 8 ore in 3 ore"],
+    imipenem: ["Imipenem", "carbapenemico", "ev", "500 mg ogni 6 ore", "1 g ogni 6 ore"],
+    vancomicina: ["Vancomicina", "glicopeptide", "ev", "1 g ogni 12 ore, poi secondo peso e livelli nel sangue", ""],
+    teicoplanina: ["Teicoplanina", "glicopeptide", "ev", "400 mg al giorno", ""],
+    ceftazavi: ["Ceftazidima-avibactam", "cefalosporina", "ev", "2/0,5 g ogni 8 ore in 2 ore", ""],
+    ceftolotazo: ["Ceftolozano-tazobactam", "cefalosporina", "ev", "1/0,5 g ogni 8 ore in 1 ora", ""],
+    colistina: ["Colistina", "polimixina", "ev", "la decide l'infettivologo", ""],
+    oxacillina: ["Oxacillina o cefoxitina (test)", "test", "", "", ""]
+};
+const nomeDi = id => FARMACI[id][0], classeDi = id => FARMACI[id][1];
+const PER_BOCCA = Object.keys(FARMACI).filter(id => FARMACI[id][2].startsWith("os")), ENDOVENA = Object.keys(FARMACI).filter(id => !FARMACI[id][2].startsWith("os"));
+
+//Resistenze naturali, dalle tabelle 1, 2 e 4 di EUCAST. Le classi si scrivono con il cancelletto.
+const GRAM_NEG = ["vancomicina", "teicoplanina", "linezolid", "oxacillina"];
+const GERMI = {
+    ecoli: ["Escherichia coli", "entero", []],
+    kpneumoniae: ["Klebsiella pneumoniae", "entero", ["ampicillina"]],
+    koxytoca: ["Klebsiella oxytoca", "entero", ["ampicillina"]],
+    kaerogenes: ["Klebsiella (ex Enterobacter) aerogenes", "entero", ["ampicillina", "amoxclav", "cefazolina", "cefalexina"], true],
+    pmirabilis: ["Proteus mirabilis", "entero", ["doxiciclina", "colistina", "nitrofurantoina"]],
+    pvulgaris: ["Proteus vulgaris", "entero", ["ampicillina", "cefazolina", "cefalexina", "cefuroxima", "doxiciclina", "colistina", "nitrofurantoina"]],
+    ecloacae: ["Enterobacter cloacae", "entero", ["ampicillina", "amoxclav", "cefazolina", "cefalexina"], true],
+    cfreundii: ["Citrobacter freundii", "entero", ["ampicillina", "amoxclav", "cefazolina", "cefalexina"], true],
+    ckoseri: ["Citrobacter koseri", "entero", ["ampicillina"]],
+    mmorganii: ["Morganella morganii", "entero", ["ampicillina", "amoxclav", "cefazolina", "cefalexina", "doxiciclina", "colistina", "nitrofurantoina"]],
+    providencia: ["Providencia", "entero", ["ampicillina", "amoxclav", "cefazolina", "cefalexina", "doxiciclina", "colistina", "nitrofurantoina"]],
+    smarcescens: ["Serratia marcescens", "entero", ["ampicillina", "amoxclav", "cefazolina", "cefalexina", "cefuroxima", "colistina", "nitrofurantoina"], true],
+    paeruginosa: ["Pseudomonas aeruginosa", "nonferm", ["ampicillina", "amoxclav", "cefazolina", "cefalexina", "cefuroxima", "cefixima", "cefpodoxima", "ceftriaxone", "ertapenem", "trimetoprim", "cotrimoxazolo", "doxiciclina"]],
+    abaumannii: ["Acinetobacter baumannii", "nonferm", ["ampicillina", "amoxclav", "cefazolina", "cefalexina", "cefuroxima", "ceftriaxone", "ertapenem", "trimetoprim", "fosfomicina", "doxiciclina"]],
+    efaecalis: ["Enterococcus faecalis", "enterococco", ["#cefalosporina", "#aminoglicoside", "colistina"]],
+    efaecium: ["Enterococcus faecium", "enterococco", ["#cefalosporina", "#aminoglicoside", "colistina"]],
+    saureus: ["Staphylococcus aureus", "stafilo", ["ceftazidima", "colistina"]],
+    ssaprophyticus: ["Staphylococcus saprophyticus", "stafilo", ["ceftazidima", "fosfomicina", "colistina"]],
+    cns: ["Altro stafilococco coagulasi-negativo", "stafilo", ["ceftazidima", "colistina"]],
+    altro: ["Altro germe", "altro", []]
+};
+
+function naturale(germe, id) {
+    const g = GERMI[germe];
+    if (!g) return false;
+    return g[2].includes(id) || g[2].includes("#" + classeDi(id)) || ((g[1] === "entero" || g[1] === "nonferm") && GRAM_NEG.includes(id));
+}
+
+//EUCAST ha limiti solo per la cistite non complicata: la "S" del referto non garantisce niente altrove
+const SOLO_CISTITE = ["fosfomicina", "nitrofurantoina", "pivmecillinam", "cefalexina", "cefixima", "cefpodoxima", "trimetoprim"];
+
+//Quanto ogni farmaco è adatto alla sede. Quelli non elencati sono "solo se non c'è altro".
+const SEDI = {
+    vescica: { si: ["fosfomicina", "nitrofurantoina", "pivmecillinam"], alt: ["cotrimoxazolo", "trimetoprim", "cefpodoxima", "cefalexina"], no: ["doxiciclina"] },
+    vescicaUomo: { si: ["cotrimoxazolo"], alt: ["pivmecillinam", "nitrofurantoina", "trimetoprim"], no: ["doxiciclina"] },
+    rene: { si: ["ciprofloxacina", "levofloxacina", "cotrimoxazolo", "ceftriaxone"], alt: ["ampicillina", "amoxclav", "cefuroxima", "cefazolina", "cefpodoxima", "ceftazidima", "cefepime", "gentamicina", "amikacina", "piptazo"], no: ["nitrofurantoina", "fosfomicina", "pivmecillinam", "cefalexina", "cefixima", "trimetoprim", "doxiciclina"] },
+    prostata: { si: ["ciprofloxacina", "levofloxacina", "cotrimoxazolo", "ceftriaxone"], alt: ["ceftazidima", "cefepime", "gentamicina", "amikacina", "piptazo", "ampicillina"], no: ["nitrofurantoina", "fosfomicina", "pivmecillinam", "cefalexina", "cefixima", "trimetoprim", "doxiciclina"] },
+    prostataCronica: { si: ["ciprofloxacina", "levofloxacina"], alt: ["cotrimoxazolo"], ris: ["fosfomicina", "trimetoprim"], no: "resto" },
+    epididimo: { si: ["levofloxacina", "ciprofloxacina", "cotrimoxazolo"], alt: ["ceftriaxone", "piptazo"], no: ["nitrofurantoina", "fosfomicina", "pivmecillinam", "cefalexina", "cefixima", "trimetoprim"] },
+    preProstata: { si: ["cotrimoxazolo"], alt: ["ciprofloxacina", "levofloxacina", "ceftriaxone", "trimetoprim"], no: ["nitrofurantoina", "pivmecillinam", "cefalexina", "cefixima", "cefpodoxima", "doxiciclina"] },
+    preRene: { si: ["cotrimoxazolo"], alt: ["ampicillina", "amoxclav", "cefuroxima", "cefazolina", "ceftriaxone", "gentamicina", "amikacina"], no: ["nitrofurantoina", "fosfomicina", "pivmecillinam", "cefalexina", "doxiciclina"] },
+    preVescica: { si: ["fosfomicina", "cotrimoxazolo", "nitrofurantoina", "pivmecillinam"], alt: ["trimetoprim", "ampicillina", "amoxclav", "cefuroxima", "cefazolina", "cefalexina", "gentamicina"], no: ["doxiciclina"] }
+};
+const DI_PROSTATA = ["prostata", "prostataCronica", "preProstata"];
+
+//Rapporto fra concentrazione nella prostata e nel sangue (Ge 2026, tabella 2)
+const NELLA_PROSTATA = {
+    chinolone: "arriva molto bene nella prostata: più che nel sangue", sulfamidico: "il trimetoprim si concentra nella prostata, oltre 2 volte il sangue", trimetoprim: "si concentra nella prostata, oltre 2 volte il sangue",
+    cefalosporina: "nella prostata arriva a metà circa del sangue", penicillina: "nella prostata non infiammata arriva poco: meno del 40% del sangue", carbapenemico: "nella prostata arriva in modo variabile, meglio se è infiammata",
+    aminoglicoside: "nella prostata i dati sono pochi, soprattutto sulla tobramicina", fosfonico: "nella prostata arriva a circa il 60–70% del sangue, ma l'efficacia clinica è incerta"
+};
+
+const PROCEDURE = {
+    turp: ["TURP, HoLEP, adenomectomia", "preProstata"],
+    turb: ["TURB", "preVescica"],
+    urs: ["Ureteroscopia, RIRS", "preRene"],
+    pcnl: ["Percutanea (PCNL)", "preRene"],
+    eswl: ["Litotrissia extracorporea", "preRene"],
+    stent: ["Cambio di stent o nefrostomia", "preRene"],
+    cisto: ["Cistoscopia, urodinamica", null],
+    biopsiaP: ["Biopsia prostatica transperineale", "preProstata"],
+    biopsiaR: ["Biopsia prostatica transrettale", "preProstata"],
+    protesi: ["Protesi peniena o sfintere", "preRene"],
+    maggiore: ["Prostatectomia radicale, nefrectomia", "preRene"],
+    cistectomia: ["Cistectomia con derivazione", "preRene"]
+};
+
+/* ---------- 2. Regole ---------- */
+
+//d: { situazione, sesso, procedura, coltura, germe, esiti, grave, catetere, prostataEsclusa, gravidanza, vfg, penicillina ("no"|"lieve"|"grave"), sulfa, chinoloni }
+function sedeDi(d) {
+    const uomo = d.sesso === "uomo";
+    return { asintomatica: null, cistite: uomo ? "vescicaUomo" : "vescica", febbre: uomo ? "prostata" : "rene", cronica: "prostataCronica", epididimite: "epididimo", intervento: d.procedura ? PROCEDURE[d.procedura][1] : null }[d.situazione];
+}
+
+//Restituisce { livello: "si"|"alt"|"ris"|"no", perche: [[testo, ...fonti]], dose, durata }
+function valutaFarmaco(id, esito, d, sede) {
+    const perche = [], classe = classeDi(id), nome = nomeDi(id), g = GERMI[d.germe], tipo = g && g[1];
+    const no = (...m) => ({ id, livello: "no", perche: [m] });
+    if (esito === "R") return no("Resistente.");
+    if (naturale(d.germe, id)) return no(`${g[0]} è resistente per natura: un «${esito}» qui è sospetto. Chiedi conferma al laboratorio.`, "resistenze");
+    //Regole di specie
+    if (tipo === "enterococco" && ["cotrimoxazolo", "trimetoprim"].includes(id)) return no("Contro gli enterococchi l'attività è incerta, anche se risulta sensibile.", "tabelle");
+    if (tipo === "stafilo" && d.esiti.oxacillina === "R" && ["penicillina", "cefalosporina", "carbapenemico"].includes(classe)) return no("Stafilococco resistente alla meticillina: penicilline, cefalosporine e carbapenemi comuni non funzionano.", "tabelle");
+    if (tipo === "stafilo" && ["cefixima", "ceftazavi", "ceftolotazo"].includes(id)) return no("Non è un farmaco per gli stafilococchi.", "tabelle");
+    if (tipo === "enterococco" && classe === "chinolone" && !/^vescica/.test(sede)) return no("Contro gli enterococchi EUCAST lo valuta solo per la cistite.", "tabelle");
+    if (tipo === "enterococco" && ["pivmecillinam", "meropenem", "ertapenem"].includes(id)) return no("Non è un farmaco per gli enterococchi: EUCAST non lo valuta.", "tabelle");
+    if (tipo === "stafilo" && id === "pivmecillinam") return no("Non è un farmaco per gli stafilococchi: EUCAST non lo valuta.", "tabelle");
+    if (tipo === "nonferm" && ["pivmecillinam", "nitrofurantoina", "fosfomicina"].includes(id)) return no(`EUCAST non lo valuta per ${g[0]}.`, "tabelle");
+    if (id === "nitrofurantoina" && ["entero"].includes(tipo) && d.germe !== "ecoli") perche.push(["EUCAST ha un limite solo per E. coli: con questo germe la «S» è poco affidabile.", "tabelle"]);
+    if (id === "fosfomicina" && tipo !== "altro" && d.germe !== "ecoli") perche.push(["EUCAST valuta la bustina solo per E. coli: con questo germe la «S» è poco affidabile.", "tabelle"]);
+    //Paziente
+    if (d.penicillina === "grave" && classe === "penicillina") return no("Allergia grave alle penicilline.");
+    if (d.penicillina === "grave" && ["cefalosporina", "carbapenemico"].includes(classe)) return no("Dopo una reazione grave a una penicillina: evita, o decidi con l'allergologo.", "aware");
+    if (d.penicillina === "lieve" && classe === "penicillina") return no("Allergia alle penicilline.");
+    if (d.penicillina === "lieve" && id === "cefalexina") return no("Somiglia troppo ad amoxicillina e ampicillina: possibile reazione crociata.", "aware");
+    if (d.sulfa && id === "cotrimoxazolo") return no("Allergia ai sulfamidici.");
+    if (d.chinoloni && classe === "chinolone") return no("Allergia o reazione precedente ai chinoloni.");
+    if (d.gravidanza && ["chinolone", "tetraciclina", "aminoglicoside"].includes(classe)) return no("Non è tra i farmaci che l'EAU considera in gravidanza.", "eau");
+    if (d.gravidanza && classe === "sulfamidico") perche.push(["In gravidanza: no nel primo e nell'ultimo trimestre.", "eau"]);
+    if (d.gravidanza && id === "trimetoprim") perche.push(["In gravidanza: no nel primo trimestre.", "eau"]);
+    if (d.gravidanza && id === "nitrofurantoina") perche.push(["In gravidanza: no verso il termine, né con deficit di G6PD.", "eau"]);
+    if (id === "nitrofurantoina" && d.vfg != null && d.vfg < 30) return no("Controindicata con filtrato sotto 30: non arriva nelle urine e si accumula.", "eau");
+    if (classe === "aminoglicoside" && d.vfg != null && d.vfg < 20) return no("Filtrato sotto 20: rischio di danno renale.", "eau");
+    if (classe === "aminoglicoside" && d.vfg != null && d.vfg < 60) perche.push(["Tossico per il rene: con questo filtrato decidi dose e livelli con l'infettivologo."]);
+
+    if (d.grave && FARMACI[id][2] === "os") return no("Solo per bocca: se il paziente è grave serve un farmaco endovena.");
+
+    //Sede
+    const s = SEDI[sede];
+    let livello = s.si.includes(id) ? "si" : s.alt.includes(id) ? "alt" : (s.ris || []).includes(id) ? "ris" : s.no === "resto" || s.no.includes(id) ? "no" : "ris";
+    if (tipo === "enterococco" && id === "ampicillina" && sede !== "prostataCronica" && sede !== "preProstata") livello = "si";
+    if (tipo === "enterococco" && id === "ampicillina" && sede === "preProstata") livello = "alt";
+    const mrsa = tipo === "stafilo" && d.esiti.oxacillina === "R";
+    if (tipo === "stafilo" && classe === "chinolone" && livello === "si") livello = "alt";
+    if (mrsa && !/escica/.test(sede) && ["vancomicina", "teicoplanina", "linezolid"].includes(id)) livello = d.grave ? "si" : "alt";
+    else if (mrsa && d.grave && livello === "si") livello = "alt";
+    if (d.grave && FARMACI[id][2] === "os/ev") perche.push(["Paziente grave: usa la dose endovena."]);
+    if (tipo === "stafilo" && id === "cefazolina" && livello === "alt") livello = "si";
+    if (tipo === "stafilo" && id === "ceftazidima") livello = "no";
+    if (["entero"].includes(tipo) && ["fosfomicina", "nitrofurantoina"].includes(id) && d.germe !== "ecoli" && livello === "si") livello = "alt";
+    if (["enterococco", "stafilo"].includes(tipo) && id === "fosfomicina" && livello === "si") livello = "alt";
+    if (sede === "vescicaUomo" && ["nitrofurantoina", "pivmecillinam"].includes(id)) {
+        if (!d.prostataEsclusa) return no("Nell'uomo solo se sei sicuro che la prostata non c'entra: lì non basta.", "eau");
+        perche.push(["Va bene perché hai escluso la prostata.", "eau"]);
+    }
+    if (livello === "no") {
+        if (DI_PROSTATA.includes(sede) && NELLA_PROSTATA[classe] && !["doxiciclina"].includes(id)) return no(`Sensibile, ma ${NELLA_PROSTATA[classe]}.`, "prostata");
+        if (DI_PROSTATA.includes(sede) && id === "nitrofurantoina") return no("Sensibile, ma non è un farmaco per la prostata: si usa solo se la prostata non è coinvolta.", "eau");
+        if (id === "doxiciclina") return no("Qui l'EAU la prevede solo per clamidia e micoplasmi.", "eau");
+        if (SOLO_CISTITE.includes(id)) return no("Sensibile, ma il risultato vale solo per la cistite: fuori dalla vescica non basta.", "tabelle", "eau");
+        return no("Non è adatto a questa sede.", "eau");
+    }
+    if (DI_PROSTATA.includes(sede) && NELLA_PROSTATA[classe]) { const t = NELLA_PROSTATA[classe]; perche.push([t[0].toUpperCase() + t.slice(1) + ".", "prostata"]); }
+    if (DI_PROSTATA.includes(sede) && id === "ceftriaxone") perche.push(["Con 2 g prima di una TURP la concentrazione nella prostata è risultata buona.", "lettera"]);
+    if (SOLO_CISTITE.includes(id) && !/^(pre)?[vV]escica/.test(sede)) perche.push(["Il limite EUCAST per la «S» vale solo per la cistite: qui è meno affidabile.", "tabelle"]);
+    if (id === "amoxclav" && !/^vescica/.test(sede)) perche.push(["Per la cistite il limite è più largo: chiedi al laboratorio se la «S» vale anche fuori dalla vescica.", "tabelle"]);
+    if (classe === "chinolone" && /^vescica/.test(sede)) perche.push(["L'EAU chiede di non usarlo nella cistite: solo se gli altri non sono possibili.", "eau"]);
+    else if (classe === "chinolone") perche.push([/^pre/.test(sede) ? "Qui è una terapia mirata, non una profilassi: per la profilassi in Europa l'indicazione è sospesa." : "Può dare effetti indesiderati gravi e duraturi: avvisa il paziente.", "eau"]);
+    if (classe === "carbapenemico") perche.push(["Da tenere per i germi multiresistenti.", "eau"]);
+    if (classe === "aminoglicoside" && ["rene", "prostata"].includes(sede)) perche.push(["Non studiato da solo nella pielonefrite: di solito si associa, e solo nei primi giorni.", "eau"]);
+    if (["ceftazavi", "ceftolotazo", "colistina"].includes(id)) perche.push(["Farmaco di riserva: decidilo con l'infettivologo."]);
+    if (id === "ampicillina" && /^vescica/.test(sede) && tipo !== "enterococco") perche.push(["L'EAU sconsiglia le aminopenicilline nella cistite.", "eau"]);
+    if (id === "piptazo" && d.esiti.ceftriaxone === "R") { livello = livello === "no" ? "no" : "ris"; perche.push(["Il germe resiste alle cefalosporine di terza generazione: niente dose ridotta (ogni 8 ore in 30 minuti). Senti l'infettivologo.", "dosi"]); }
+
+    //Dose
+    let dose = FARMACI[id][3];
+    if (esito === "I") {
+        if (FARMACI[id][4]) { dose = FARMACI[id][4]; perche.unshift(["«I» vuol dire sensibile a dose aumentata: usa questa dose, non quella normale.", "tabelle", "dosi"]); }
+        else { if (livello !== "no") livello = "ris"; perche.unshift(["È segnato «I», ma EUCAST non dà una dose aumentata: chiedi al laboratorio."]); }
+    }
+    if (id === "cefpodoxima" && ["rene"].includes(sede)) dose = "200 mg ogni 12 ore";
+    if (id === "cefpodoxima" && sede === "vescica") dose = "100 mg ogni 12 ore";
+    return { id, livello, perche, dose, durata: durata(id, d, sede) };
+}
+
+function durata(id, d, sede) {
+    const c = classeDi(id);
+    if (d.gravidanza && sede === "rene") return ["7–10 giorni in tutto", "eau"];
+    if (sede === "vescica") {
+        const t = { fosfomicina: "1 giorno", nitrofurantoina: "5 giorni", pivmecillinam: "3–5 giorni", cotrimoxazolo: "3 giorni", trimetoprim: "5 giorni", cefpodoxima: "3 giorni", cefalexina: "3 giorni" }[id];
+        return t ? [t, "eau"] : ["non indicata dall'EAU: chiedi al microbiologo"];
+    }
+    if (sede === "vescicaUomo") return id === "cotrimoxazolo" ? ["7 giorni", "eau"] : ["non stabilita: di solito 7 giorni, come il cotrimoxazolo"];
+    if (sede === "rene") return c === "chinolone" ? ["5–7 giorni se migliora in 48–72 ore", "eau"] : c === "aminoglicoside" ? ["solo all'inizio, poi per bocca"] : ["7–10 giorni", "eau"];
+    if (sede === "prostata") return c === "aminoglicoside" ? ["solo all'inizio, poi per bocca"] : ["almeno 14 giorni in tutto; 2–4 settimane se è prostatite", "eau"];
+    if (sede === "prostataCronica") return c === "chinolone" ? ["4–6 settimane", "eau"] : ["da decidere con l'infettivologo"];
+    if (sede === "epididimo") return ["10–14 giorni", "eau"];
+    return ["breve, in modo da essere coperto durante l'intervento: l'EAU non fissa i giorni", "eau"];
+}
+
+const ORDINE = { si: 0, alt: 1, ris: 2, no: 3 };
+
+function avvisiReferto(d) {
+    const a = [], g = GERMI[d.germe], e = d.esiti, tipo = g && g[1];
+    const sospetti = Object.keys(e).filter(id => e[id] && e[id] !== "R" && naturale(d.germe, id));
+    if (sospetti.length) a.push([`<b>Risultato improbabile</b>: ${g[0]} è resistente per natura a ${sospetti.map(nomeDi).join(", ")}. Potrebbe essere sbagliato il germe, il test o la lettura.`, "resistenze"]);
+    if (["kpneumoniae", "koxytoca", "ecoli", "pmirabilis"].includes(d.germe) && e.ceftriaxone === "R") a.push(["<b>Possibile ESBL</b>: resiste alle cefalosporine di terza generazione. Se il paziente è grave, chiama l'infettivologo.", "eau"]);
+    if (tipo === "entero" && ["meropenem", "imipenem", "ertapenem"].some(id => e[id] === "R")) a.push(["<b>Resistente a un carbapenemico</b>: chiama subito l'infettivologo e avvisa il reparto per l'isolamento. Un carbapenemico può non funzionare anche se risulta «S» o «I».", "tabelle"]);
+    if (g && g[3]) a.push(["<b>Può produrre AmpC</b>: con un'infezione grave non fidarti delle cefalosporine di terza generazione, anche se «S». Senti l'infettivologo.", "resistenze"]);
+    if (d.germe === "saureus") a.push(["<b>S. aureus nelle urine può venire dal sangue</b>: fai le emocolture.", "eau"]);
+    if (tipo === "stafilo" && e.oxacillina === "R") a.push(["<b>Stafilococco resistente alla meticillina</b>: senti l'infettivologo.", "tabelle"]);
+    const strani = tipo === "enterococco" ? ["linezolid"].concat(d.germe === "efaecalis" ? ["ampicillina"] : []) : tipo === "stafilo" ? ["vancomicina", "linezolid"] : [];
+    const r = strani.filter(id => e[id] === "R");
+    if (r.length) a.push([`<b>Resistenza rara</b> a ${r.map(nomeDi).join(", ")}: chiedi conferma al laboratorio.`, "attesi"]);
+    if (e.oxacillina && tipo !== "stafilo" && d.germe) a.push(["<b>Oxacillina e cefoxitina</b> qui sono solo test di laboratorio: non le uso."]);
+    return a;
+}
+
+function consiglia(d) {
+    const sede = sedeDi(d), out = { sede, farmaci: [], avvisi: avvisiReferto(d) };
+    //Quando l'antibiogramma non serve
+    if (d.situazione === "asintomatica" && !d.gravidanza) return Object.assign(out, { tipo: "nontrattare" });
+    if (d.situazione === "intervento" && !d.procedura) return Object.assign(out, { tipo: "scegli" });
+    if (d.situazione === "intervento" && d.coltura === "negativa") return Object.assign(out, { tipo: "profilassi" });
+    if (d.situazione === "intervento" && !sede) return Object.assign(out, { tipo: "nontrattareProcedura" });
+    out.sede = sede || (d.gravidanza ? "vescica" : null);
+    const provati = Object.keys(d.esiti).filter(id => d.esiti[id] && id !== "oxacillina");
+    if (!d.germe || !provati.length) return Object.assign(out, { tipo: "incompleto", manca: !d.germe ? "germe" : "esiti" });
+    out.farmaci = provati.map(id => valutaFarmaco(id, d.esiti[id], d, out.sede)).sort((a, b) => ORDINE[a.livello] - ORDINE[b.livello] || preferenza(a.id, out.sede, d.grave) - preferenza(b.id, out.sede, d.grave));
+    const migliori = out.farmaci.filter(f => f.livello === "si"), alt = out.farmaci.filter(f => f.livello === "alt"), ris = out.farmaci.filter(f => f.livello === "ris");
+    return Object.assign(out, { tipo: migliori.length ? "scelta" : alt.length ? "alternativa" : ris.length ? "riserva" : "nessuno", scelti: migliori.length ? migliori : alt.length ? alt : ris });
+}
+
+function preferenza(id, sede, grave) {
+    if (grave && id === "ceftriaxone") return -1;   //nel grave prima il farmaco solo endovena
+    const s = SEDI[sede], l = s.si.concat(s.alt, s.ris || []), i = l.indexOf(id);
+    return i < 0 ? 50 + Object.keys(FARMACI).indexOf(id) : i;
+}
+
+/* ---------- 3. Dal testo del referto agli esiti ---------- */
+
+//Parole che possono comparire sul referto, in italiano e in inglese. Ogni parola porta a un nome interno.
+const PAROLE = {
+    FOSFOMICINA: "fosfomicina", FOSFOMYCIN: "fosfomicina", NITROFURANTOINA: "nitrofurantoina", NITROFURANTOIN: "nitrofurantoina", MECILLINAM: "pivmecillinam", PIVMECILLINAM: "pivmecillinam",
+    COTRIMOXAZOLO: "cotrimoxazolo", SULFAMETOXAZOLO: "cotrimoxazolo", SULFAMETHOXAZOLE: "cotrimoxazolo", SULFAMETOSSAZOLO: "cotrimoxazolo", TRIMETOPRIM: "trimetoprim", TRIMETHOPRIM: "trimetoprim",
+    AMPICILLINA: "ampicillina", AMPICILLIN: "ampicillina", AMOXICILLINA: "ampicillina", AMOXICILLIN: "ampicillina", AUGMENTIN: "amoxclav",
+    CEFALEXINA: "cefalexina", CEFALEXIN: "cefalexina", CEFADROXIL: "cefalexina", CEFUROXIMA: "cefuroxima", CEFUROXIME: "cefuroxima", CEFIXIMA: "cefixima", CEFIXIME: "cefixima", CEFPODOXIMA: "cefpodoxima", CEFPODOXIME: "cefpodoxima", CEFPODOXIM: "cefpodoxima",
+    CIPROFLOXACINA: "ciprofloxacina", CIPROFLOXACIN: "ciprofloxacina", LEVOFLOXACINA: "levofloxacina", LEVOFLOXACIN: "levofloxacina", DOXICICLINA: "doxiciclina", DOXYCYCLINE: "doxiciclina", TETRACICLINA: "doxiciclina", TETRACYCLINE: "doxiciclina", LINEZOLID: "linezolid",
+    CEFAZOLINA: "cefazolina", CEFAZOLIN: "cefazolina", CEFTRIAXONE: "ceftriaxone", CEFOTAXIMA: "ceftriaxone", CEFOTAXIME: "ceftriaxone", CEFTAZIDIMA: "ceftazidima", CEFTAZIDIME: "ceftazidima", CEFEPIME: "cefepime", CEFEPIMA: "cefepime",
+    GENTAMICINA: "gentamicina", GENTAMICIN: "gentamicina", AMIKACINA: "amikacina", AMIKACIN: "amikacina", PIPERACILLINA: "piperacillina", PIPERACILLIN: "piperacillina", ERTAPENEM: "ertapenem", MEROPENEM: "meropenem", IMIPENEM: "imipenem",
+    VANCOMICINA: "vancomicina", VANCOMYCIN: "vancomicina", TEICOPLANINA: "teicoplanina", TEICOPLANIN: "teicoplanina", CEFTOLOZANO: "ceftolozano", CEFTOLOZANE: "ceftolozano", COLISTINA: "colistina", COLISTIN: "colistina", OXACILLINA: "oxacillina", OXACILLIN: "oxacillina", CEFOXITINA: "oxacillina", CEFOXITIN: "oxacillina",
+    AVIBACTAM: "+avibactam", TAZOBACTAM: "+tazobactam", CLAVULANICO: "+clavulanato", CLAVULANATO: "+clavulanato", CLAVULANIC: "+clavulanato", SULBACTAM: "+altro", VABORBACTAM: "+altro", RELEBACTAM: "+altro", ENMETAZOBACTAM: "+altro",
+    //Farmaci che la pagina non usa: vanno riconosciuti per non scambiarli con altri
+    TOBRAMICINA: "", TOBRAMYCIN: "", NETILMICINA: "", TIGECICLINA: "", TIGECYCLINE: "", MINOCICLINA: "", NORFLOXACINA: "", NORFLOXACIN: "", OFLOXACINA: "", OFLOXACIN: "", MOXIFLOXACINA: "", MOXIFLOXACIN: "", AZTREONAM: "", CEFTAROLINA: "", CEFTAROLINE: "", CEFTOBIPROLO: "", CEFIDEROCOL: "", CEFTIBUTEN: "", CEFACLOR: "", ERITROMICINA: "", CLARITROMICINA: "", AZITROMICINA: "", CLINDAMICINA: "", RIFAMPICINA: "", DAPTOMICINA: "", TEMOCILLINA: "", STREPTOMICINA: "", BENZILPENICILLINA: "", PENICILLINA: "", CLORAMFENICOLO: ""
+};
+const ELENCO_PAROLE = Object.keys(PAROLE);
+
+function distanza(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+        const q = [i];
+        for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        p = q;
+    }
+    return p[b.length];
+}
+
+//Parola più simile; null se è ambigua o troppo diversa
+function riconosci(parola) {
+    if (parola in PAROLE) return { nome: PAROLE[parola], esatta: true };
+    if (parola.length < 7) return null;
+    const max = parola.length >= 10 ? 2 : 1;
+    let migliore = null, d1 = 99, d2 = 99;
+    for (const p of ELENCO_PAROLE) {
+        const d = distanza(parola, p, max + 1);
+        if (d < d1) { if (migliore != null && PAROLE[migliore] !== PAROLE[p]) d2 = d1; d1 = d; migliore = p; }
+        else if (d < d2 && PAROLE[p] !== PAROLE[migliore]) d2 = d;
+    }
+    return d1 <= max && d2 > d1 ? { nome: PAROLE[migliore], esatta: false } : null;
+}
+
+const GERMI_TESTO = [
+    ["ecoli", /ESCHERICHIA|\bE\.?\s?COLI\b/], ["kaerogenes", /(KLEBSIELLA|ENTEROBACTER)\s+AEROGENES/], ["koxytoca", /KLEBSIELLA\s+OXYTOCA/], ["kpneumoniae", /KLEBSIELLA(\s+PNEUM|(?!\s+(OXY|AERO)))/],
+    ["pvulgaris", /PROTEUS\s+(VULGARIS|PENNERI)/], ["pmirabilis", /PROTEUS\s+MIRAB/], ["ecloacae", /ENTEROBACTER\s+CLOACAE/], ["cfreundii", /CITROBACTER\s+(FREUNDII|BRAAKII)/], ["ckoseri", /CITROBACTER\s+KOSERI/],
+    ["mmorganii", /MORGANELLA/], ["providencia", /PROVIDENCIA/], ["smarcescens", /SERRATIA/], ["paeruginosa", /PSEUDOMONAS\s+AERUG/], ["abaumannii", /ACINETOBACTER/],
+    ["efaecalis", /ENTEROCOCCUS\s+FAECALIS|\bE\.?\s?FAECALIS/], ["efaecium", /ENTEROCOCCUS\s+FAECIUM|\bE\.?\s?FAECIUM/], ["saureus", /STAPH\w*\s+AUREUS|\bS\.?\s?AUREUS/], ["ssaprophyticus", /SAPROPHYTICUS/], ["cns", /STAPH\w*\s+(EPIDERMIDIS|HAEMOLYTICUS|HOMINIS|LUGDUNENSIS|CAPITIS)/]
+];
+
+const MOTIVI_ESITO = {
+    nome: "Il nome del farmaco si leggeva male.", associazione: "Forse è un'associazione di due farmaci: controlla il nome.", manca: "S, I o R non si legge: sceglilo tu.", doppio: "Sulla riga ci sono risultati diversi.",
+    discorde: "Due letture della foto hanno dato risultati diversi.", unica: "L'ho trovato in una sola lettura su due.", sbiadito: "La lettera è poco leggibile.", ripetuto: "Il farmaco compare due volte con risultati diversi.", naturale: "Risultato improbabile per questo germe.", i: "«I» cambia la dose: controlla."
+};
+
+//Una riga → { id, esito, dubbio } oppure null
+function leggiRiga(testo, seguente) {
+    const s = testo.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const parti = [...s.matchAll(/[A-Z0-9|$]{4,}/g)].map(m => ({ parola: m[0].replace(/0/g, "O").replace(/[1|]/g, "I").replace(/5|\$/g, "S"), fine: m.index + m[0].length, inizio: m.index }));
+    let base = null, aggiunta = null, fine = 0, dubbio = false, ignote = 0;
+    for (const p of parti) {
+        const r = riconosci(p.parola);
+        if (!r) { if (base && p.inizio - fine < 4 && /[A-Z]{4}/.test(p.parola) && !/^(SENS|RESI|INTE)/.test(p.parola)) ignote++; continue; }
+        if (r.nome[0] === "+") aggiunta = r.nome; else if (base == null) base = r.nome; else if (base === "trimetoprim" && r.nome === "cotrimoxazolo" || base === "cotrimoxazolo" && r.nome === "trimetoprim") base = "cotrimoxazolo"; else if (base !== r.nome) return null;
+        if (!r.esatta) dubbio = "nome";
+        fine = p.fine;
+    }
+    if (!base) return null;
+    //Associazione andata a capo
+    if (!aggiunta && seguente) {
+        const m = seguente.toUpperCase().match(/^\W*(?:ACIDO\s+|AC\.?\s*)?([A-Z]{7,})/), r = m && riconosci(m[1]);
+        if (r && r.nome[0] === "+") { aggiunta = r.nome; dubbio = dubbio || "associazione"; }
+        else if (r && r.nome === "cotrimoxazolo" && base === "trimetoprim") base = "cotrimoxazolo";
+    }
+    const COPPIE = { "ceftazidima+avibactam": "ceftazavi", "ceftolozano+tazobactam": "ceftolotazo", "piperacillina+tazobactam": "piptazo", "ampicillina+clavulanato": "amoxclav" };
+    let id = aggiunta ? COPPIE[base + aggiunta] : base;
+    if (base === "ampicillina" && /\bCLAV?\b|CLAV\./.test(s) && !aggiunta) id = "amoxclav";
+    if (!id || !FARMACI[id]) return null;   //farmaco che la pagina non usa, o associazione non riconosciuta
+    if (!aggiunta && (ignote || /^\s*[\/+]/.test(s.slice(fine))) && ["ceftazidima", "ampicillina", "cefepime", "meropenem", "imipenem", "trimetoprim"].includes(id)) dubbio = "associazione";
+    //Risultato: solo una S, I o R isolata, non i limiti di riferimento (S<=8 R>8)
+    const intera = s.slice(fine), senza = intera.replace(/\b[SIR]\s*(<|>|≤|≥|=)\s*=?\s*[\d.,]+/g, " ");
+    const lettere = x => new Set([...x.matchAll(/(?<![A-Z0-9])(SENSIBIL\w*|SUSCEPTIBLE|RESISTENT\w*|RESISTANT|INTERMEDI\w*|[SIR])(?![A-Z0-9])/g)].map(m => m[1][0]));
+    let coda = senza, trovati = lettere(senza);
+    if (!trovati.size) {
+        //Referti con la lettera prima della MIC ("S <=1"): i limiti invece vanno sempre in coppia, S e R
+        const l = lettere(intera);
+        if (l.size === 1) { trovati = l; if (!/[SIR]\s+[<>≤≥=]/.test(intera)) dubbio = dubbio || "sbiadito"; }
+        //Una I isolata si legge spesso come barra, 1 o punto esclamativo: va sempre confermata
+        else if (!l.size && /\d\s+[|!1L\]\[]\s*$/.test(intera)) { trovati = new Set("I"); }
+    }
+    if (/SENSIBILE\s+(A|AD)\s+(DOSE|ESPOSIZ)/.test(coda)) { trovati.clear(); trovati.add("I"); }
+    if (trovati.size !== 1) return { id, esito: null, dubbio: trovati.size ? "doppio" : "manca" };
+    const esito = [...trovati][0];
+    return { id, esito, dubbio: dubbio || (esito === "I" ? "i" : false) };
+}
+
+function leggiAntibiogramma(righe) {
+    const esiti = {}, germi = new Set(), ignote = [];
+    righe.forEach((t, i) => {
+        const s = t.toUpperCase();
+        GERMI_TESTO.forEach(([k, re]) => { if (re.test(s)) germi.add(k); });
+        const r = leggiRiga(t, righe[i + 1]);
+        //Una riga con S, I o R in fondo ma senza un farmaco noto va mostrata, non persa in silenzio
+        if (!r) { if (/[A-Z]{5,}.*(?<![A-Z0-9])[SIR]\W*$/.test(s)) ignote.push(t.trim()); return; }
+        const c = esiti[r.id];
+        if (c) { if (c.esito !== r.esito) c.dubbio = "ripetuto"; return; }
+        esiti[r.id] = Object.assign(r, { riga: i });
+    });
+    return { esiti, germi: [...germi], ignote };
+}
+
+function unisciEsiti(a, b) {
+    const esiti = {};
+    for (const id of Object.keys(FARMACI)) {
+        const x = a.esiti[id], y = b.esiti[id];
+        if (!x && !y) continue;
+        if (x && y && x.esito === y.esito) esiti[id] = Object.assign({}, x, { dubbio: x.dubbio && y.dubbio ? x.dubbio : ["associazione", "ripetuto", "i"].find(m => m === x.dubbio || m === y.dubbio) || false });
+        else if (x && y) esiti[id] = Object.assign({}, x.esito ? x : y, { dubbio: "discorde" });
+        else esiti[id] = Object.assign({}, x || y, { dubbio: (x || y).dubbio || "unica" });
+    }
+    return { esiti, germi: [...new Set(a.germi.concat(b.germi))], ignote: a.ignote };
+}
+
+/* ---------- 4. Interfaccia ---------- */
+
+if (typeof document !== "undefined") {
+    const $ = id => document.getElementById(id), rif = creaRif(FONTI_ANTIBIOGRAMMA);
+    const scelto = nome => (document.querySelector(`input[name="${nome}"]:checked`) || {}).value;
+    const LETTERE = [["S", "Sensibile"], ["I", "Sensibile a dose aumentata"], ["R", "Resistente"]];
+    const riga = id => `<div class="domanda esito" role="radiogroup" aria-labelledby="f-${id}"><span id="f-${id}">${nomeDi(id)}</span><div class="scelte si-no">${LETTERE.map(([l, n]) => `<label><input type="radio" name="e-${id}" value="${l}" aria-label="${n}">${l}</label>`).join("")}</div></div>`;
+    $("germe").innerHTML = "<option value=\"\">Scegli il germe</option>" + Object.keys(GERMI).map(k => `<option value="${k}">${GERMI[k][0]}</option>`).join("");
+    $("procedura").innerHTML = "<option value=\"\">Scegli l'intervento</option>" + Object.keys(PROCEDURE).map(k => `<option value="${k}">${PROCEDURE[k][0]}</option>`).join("");
+    const RARI = ["cefixima", "imipenem", "teicoplanina", "ceftazavi", "ceftolotazo", "colistina", "trimetoprim", "cefpodoxima", "cefazolina", "cefepime"];
+    const comuni = l => l.filter(id => !RARI.includes(id) && id !== "oxacillina");
+    $("bocca").innerHTML = comuni(PER_BOCCA).map(riga).join("");
+    $("vena").innerHTML = comuni(ENDOVENA).map(riga).join("");
+    $("rari").innerHTML = RARI.concat("oxacillina").map(riga).join("");
+    $("tab-resistenze").innerHTML = Object.keys(GERMI).filter(k => k !== "altro").map(k => {
+        const g = GERMI[k], neg = g[1] === "entero" || g[1] === "nonferm";
+        return `<tr><td>${g[0]}</td><td>${g[2].map(x => x[0] === "#" ? { "#cefalosporina": "tutte le cefalosporine", "#aminoglicoside": "aminoglicosidi da soli" }[x] : nomeDi(x)).concat(neg ? ["vancomicina, teicoplanina, linezolid"] : []).join(", ")}</td></tr>`;
+    }).join("");
+    $("tab-dosi").innerHTML = Object.keys(FARMACI).filter(id => FARMACI[id][3]).map(id => `<tr><td>${nomeDi(id)}</td><td>${FARMACI[id][3]}</td><td>${FARMACI[id][4] || "—"}</td></tr>`).join("");
+    $("fonti").innerHTML = elencoFonti(FONTI_ANTIBIOGRAMMA);
+    riempiRif(rif);
+
+    const testo = m => m[0] + (m.length > 1 ? rif(...m.slice(1)) : "");
+    const farmaco = f => `<li class="farmaco"><b>${nomeDi(f.id)}</b><p>${f.dose}</p>${scelto("situazione") === "intervento" ? "" : `<p><b>Durata:</b> ${testo(f.durata)}.</p>`}${f.perche.map(m => `<p class="aiuto">${testo(m)}</p>`).join("")}</li>`;
+    const lista = (titolo, l, nota) => l.length ? `<section><h2>${titolo}</h2>${nota ? `<p class="aiuto">${nota}</p>` : ""}<ul class="farmaci">${l.map(farmaco).join("")}</ul></section>` : "";
+    const sezione = (titolo, voci) => `<section><h2>${titolo}</h2>${elenco(voci)}</section>`;
+
+    const NOMI_SEDE = { vescica: "la vescica", vescicaUomo: "la vescica, nell'uomo", rene: "il rene e il sangue", prostata: "la prostata, perché nell'uomo con febbre è spesso coinvolta", prostataCronica: "la prostata", epididimo: "l'epididimo", preProstata: "la prostata, dove si taglia", preRene: "le vie urinarie alte e il sangue", preVescica: "la vescica" };
+
+    const PROFILASSI = {
+        turp: ["Sì, profilassi prima della TURP", [`<b>Scelte possibili per l'EAU</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau")}`, `<b>Nella prostata arriva meglio il trimetoprim</b>, quindi il cotrimoxazolo.${rif("prostata")} Per il ceftriaxone, 2 g prima della TURP hanno dato una buona concentrazione.${rif("lettera")}`]],
+        turb: ["Solo se il rischio è alto", [`<b>L'EAU la chiede solo nei pazienti ad alto rischio</b> di sepsi: due studi non hanno trovato beneficio per tutti.${rif("eau")}`, `<b>Se la fai</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau")}`]],
+        urs: ["Sì, profilassi (raccomandazione debole)", [`<b>Scelte possibili</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau")}`, `<b>Riduce i batteri nelle urine</b>, meno chiaro se riduce le infezioni.${rif("eau")}`]],
+        pcnl: ["Sì, una dose sola", [`<b>Dose singola</b>, raccomandazione forte.${rif("eau")}`, `<b>Scelte possibili</b>: cotrimoxazolo, trimetoprim, cefalosporina di 2ª o 3ª generazione, amoxicillina-clavulanato.${rif("eau")}`]],
+        eswl: ["No, con urine sterili", [`<b>Serve solo</b> se sospetti calcoli infetti o c'è batteriuria.${rif("eau")}`]],
+        stent: ["Non c'è una regola EAU", [`<b>L'EAU considera il cambio di stent o nefrostomia un fattore di rischio</b> per infezione, ma non indica una profilassi.${rif("eau")}`, "<b>Valuta caso per caso</b>: febbre recente, immunodepressione, colture precedenti."]],
+        cisto: ["No", [`<b>Raccomandazione forte contro</b> la profilassi, sia per la cistoscopia sia per l'urodinamica.${rif("eau")}`]],
+        biopsiaP: ["Si può evitare", [`<b>Senza fattori di rischio l'EAU propone di non farla</b>: infezioni simili con e senza.${rif("eau")}`, `<b>Disinfetta la cute del perineo.</b>${rif("eau")}`]],
+        biopsiaR: ["Sì, e pulizia rettale con iodopovidone", [`<b>Meglio la via transperineale</b>: meno sepsi.${rif("eau")}`, `<b>Prima scelta</b>: profilassi mirata sul tampone rettale.${rif("eau")}`, `<b>In alternativa</b>: ceftriaxone 1 g im, o cefixima 400 mg al giorno per 3 giorni da 24 ore prima, o fosfomicina 3 g, o un aminoglicoside.${rif("eau")} Sulla fosfomicina i dati non concordano.`]],
+        protesi: ["Sì, e basta entro 24 ore", [`<b>Schema più usato</b>: aminoglicoside più cefalosporina di 1ª o 2ª generazione, oppure più vancomicina.${rif("brasile", "protesi")}`, `<b>Se il rene funziona male</b>: aztreonam al posto dell'aminoglicoside.${rif("brasile")}`, `<b>Niente antibiotico dopo</b>: non è dimostrato che serva.${rif("brasile", "protesi")}`, `<b>Nessuno schema è chiaramente migliore</b>: gli studi sono osservazionali.${rif("protesi")}`]],
+        maggiore: ["Di solito sì, una dose sola", [`<b>L'EAU non dà una raccomandazione</b>: prove troppo deboli.${rif("eau")}`, `<b>Uso comune</b>: cefazolina 2 g ev in dose singola${rif("aware")}, o cotrimoxazolo.${rif("brasile")}`]],
+        cistectomia: ["Sì, secondo il tratto di intestino", [`<b>Ileo</b>: cefazolina in dose singola.${rif("brasile")}`, `<b>Colon</b>: cefalosporina di 1ª generazione più metronidazolo.${rif("brasile")}`, `<b>Non oltre 24 ore.</b>${rif("brasile")}`]]
+    };
+    const REGOLE_PROFILASSI = [`<b>Quando</b>: entro 2 ore prima dell'incisione, dose singola, senza proseguire dopo.${rif("aware")}`, `<b>Niente chinoloni</b>: in Europa l'indicazione per la profilassi è sospesa.${rif("eau")}`, `<b>Guarda le colture precedenti</b> e le resistenze del tuo ospedale: l'EAU non sceglie un farmaco preciso.${rif("eau")}`, "<b>Controlla allergie e funzione renale</b> prima di scegliere."];
+    const SENZA_PROFILASSI = ["cisto", "eswl", "biopsiaP"];
+
+    const mostra = (colore, titolo, p, corpo) => { $("decisione").className = "decisione " + colore; $("decisione").innerHTML = `<h2>${titolo}</h2><p>${p}</p>`; $("corpo").innerHTML = corpo; };
+
+    const chiama = d => sezione("Chi chiamare", ["<b>Infettivologo</b>: nessun farmaco adatto, germe multiresistente, paziente grave o immunodepresso.", "<b>Laboratorio</b>: risultato improbabile, o farmaco utile che non è stato provato."].concat(d.grave ? ["<b>Anestesista</b>: pressione bassa, lattato alto, respiro rapido o confusione."] : []));
+
+    function raccogli() {
+        const esiti = {};
+        Object.keys(FARMACI).forEach(id => { const x = scelto("e-" + id); if (x) esiti[id] = x; });
+        const v = numero($("vfg").value), vfg = v != null && v >= 1 && v <= 200 ? v : null;
+        $("vfg-stato").textContent = v != null && vfg == null ? "da controllare" : "";
+        const sesso = scelto("sesso");
+        return { situazione: scelto("situazione"), sesso, procedura: $("procedura").value, coltura: scelto("coltura"), germe: $("germe").value, esiti, vfg, grave: $("grave").checked, prostataEsclusa: $("esclusa").checked, gravidanza: sesso === "donna" && $("gravidanza").checked, penicillina: scelto("penicillina"), sulfa: $("sulfa").checked, chinoloni: $("chinoloni").checked };
+    }
+
+    function aggiorna() {
+        const d = raccogli(), op = d.situazione === "intervento";
+        $("campo-procedura").hidden = !op;
+        $("campo-esclusa").hidden = !(d.situazione === "cistite" && d.sesso === "uomo");
+        $("campo-gravidanza").hidden = d.sesso !== "donna";
+        $("campo-grave").hidden = !["febbre", "epididimite"].includes(d.situazione);
+        if ($("campo-grave").hidden) d.grave = false;
+        $("campo-antibiogramma").hidden = op && d.coltura === "negativa";
+        const soloUomo = ["cronica", "epididimite"].includes(d.situazione) || (op && ["turp", "biopsiaP", "biopsiaR"].includes(d.procedura));
+        if (soloUomo) { d.gravidanza = false; d.sesso = "uomo"; $("campo-gravidanza").hidden = true; }
+        $("campo-sesso").hidden = soloUomo;
+        const r = consiglia(d);
+        $("avvisi").innerHTML = r.tipo === "profilassi" ? "" : r.avvisi.map(a => `<li>${testo(a)}</li>`).join("");
+        const no = r.farmaci.filter(f => f.livello === "no");
+        const esclusi = no.length ? `<section><h2>Esclusi, e perché</h2><ul class="elenco">${no.map(f => `<li><b>${nomeDi(f.id)}</b> (${d.esiti[f.id]}). ${f.perche.map(testo).join(" ")}</li>`).join("")}</ul></section>` : "";
+
+        if (r.tipo === "scegli") return mostra("", "Scegli l'intervento", "L'antibiotico cambia secondo dove si opera e se le urine sono sterili.", "");
+        if (r.tipo === "nontrattare") return mostra("blu", "Non trattare", "Batteri nelle urine senza sintomi: l'antibiotico non serve, qualunque sia l'antibiogramma." + rif("eau"),
+            sezione("Cosa sapere", [`<b>Vale anche</b> con catetere, neovescica, diabete e negli anziani.${rif("eau")}`, `<b>Fanno eccezione</b> la gravidanza e gli interventi urologici che rompono la mucosa: se è il tuo caso, cambia la scelta nel modulo.${rif("eau")}`, "<b>Non ripetere l'urinocoltura</b> se il paziente continua a stare bene."]) + chiama(d));
+        if (r.tipo === "nontrattareProcedura") return mostra("blu", "Di solito non serve", "Cistoscopia e urodinamica semplici non rompono la mucosa. Se il paziente ha sintomi, rimanda e tratta l'infezione." + rif("eau"),
+            sezione("Cosa sapere", ["<b>Se pensi di fare biopsie, dilatazioni o altro</b>, scegli l'intervento corrispondente.", `<b>Batteri senza sintomi</b>: si trattano solo prima di interventi che rompono la mucosa.${rif("eau")}`]));
+        if (r.tipo === "profilassi") { const [t, v] = PROFILASSI[d.procedura];
+            return mostra(SENZA_PROFILASSI.includes(d.procedura) ? "blu" : "viola", t, `${PROCEDURE[d.procedura][0]}, con urine sterili.`, sezione("Cosa fare", v) + (["cisto", "eswl"].includes(d.procedura) ? "" : sezione("Regole per tutte le profilassi", REGOLE_PROFILASSI))); }
+        const obiettivo = r.sede ? `Il farmaco deve raggiungere ${NOMI_SEDE[r.sede]}.` : "";
+        const subito = d.grave ? sezione("Cosa fare subito", ["<b>Emocolture e urinocoltura</b>, poi antibiotico endovena senza aspettare.", "<b>Ecografia o TC</b>: se c'è un'ostruzione va drenata d'urgenza.", "<b>Chiama l'anestesista</b> se pressione, respiro o coscienza peggiorano."]) : "";
+        const prima = op ? sezione("Prima dell'intervento", [`<b>Tratta sempre la batteriuria</b> prima di un intervento che rompe la mucosa.${rif("eau")}`, `<b>Quanto prima</b>: una dose singola e 3–5 giorni hanno dato risultati simili nell'unico studio.${rif("eau")}`, "<b>Se il paziente ha febbre, rimanda</b>, salvo un drenaggio urgente.", ...(d.procedura === "biopsiaR" ? [`<b>Pulizia rettale con iodopovidone</b>, sempre.${rif("eau")}`] : [])]) : "";
+        const sede = { rene: sezione("Durante la cura", [`<b>Se non migliora in 48–72 ore</b>: TC, cerca ostruzione o ascesso.${rif("eau")}`, `<b>Catetere presente</b>: cambialo o toglilo prima di iniziare.${rif("eau")}`]), prostata: sezione("Durante la cura", [`<b>Non massaggiare la prostata</b> nella fase acuta.${rif("eau")}`, "<b>Controlla il residuo</b>: se non urina, drena.", `<b>Se non migliora in 48–72 ore</b>: cerca un ascesso.${rif("eau")}`, `<b>Catetere presente</b>: cambialo prima di iniziare.${rif("eau")}`]), epididimo: sezione("Da non dimenticare", ["<b>Escludi la torsione</b>: vai al <a href=\"torsione.html\">percorso dedicato</a>.", `<b>Se c'è rischio sessuale</b> serve coprire anche clamidia e gonococco: l'urinocoltura non basta.${rif("eau")}`]), prostataCronica: sezione("Da non dimenticare", [`<b>Clamidia e micoplasmi</b> non crescono nell'urinocoltura: cercali a parte.${rif("eau")}`]) }[r.sede] || "";
+        if (r.tipo === "incompleto") return mostra("", r.manca === "germe" ? "Scegli il germe" : "Inserisci S, I o R", obiettivo + " Fotografa l'antibiogramma o compila a mano: bastano i farmaci che ti interessano.", subito + prima);
+        const di = l => r.farmaci.filter(f => f.livello === l), primo = r.scelti && r.scelti[0];
+        const provvisoria = d.situazione === "asintomatica" ? "In gravidanza l'EAU propone di trattarla, con prove deboli." + rif("eau") + " " : "";
+        const colore = { scelta: d.grave ? "rosso" : "viola", alternativa: d.grave ? "rosso" : "viola", riserva: "rosso", nessuno: "rosso" }[r.tipo];
+        const titolo = r.tipo === "nessuno" ? "Nessun farmaco adatto" : r.tipo === "riserva" ? "Nessuna buona scelta: senti l'infettivologo" : nomeDi(primo.id);
+        const frase = r.tipo === "nessuno" ? "Tra quelli inseriti nessuno va bene per questa sede. Chiama l'infettivologo, e chiedi al laboratorio se può provarne altri." : r.tipo === "riserva" ? `Resta ${r.scelti.map(f => nomeDi(f.id)).join(", ")}, ma con le riserve scritte sotto.` : `${primo.dose}.` + (op ? "" : ` Durata: ${testo(primo.durata)}.`);
+        mostra(colore, titolo, `${provvisoria}${obiettivo} ${frase}`, subito
+            + lista("Adatti a questa sede", di("si")) + lista("Alternative", di("alt")) + lista("Solo se non c'è altro", di("ris"), "Decidi con l'infettivologo.") + esclusi + prima + sede + chiama(d));
+    }
+
+    //Un secondo tocco sulla stessa lettera la toglie
+    let prima = null;
+    document.querySelectorAll(".esito label").forEach(l => {
+        l.addEventListener("pointerdown", () => { const i = l.querySelector("input"); prima = i.checked ? i : null; });
+        l.querySelector("input").addEventListener("click", e => { if (prima === e.target) { e.target.checked = false; aggiorna(); } prima = null; });
+    });
+    document.querySelector("form").addEventListener("input", aggiorna);
+    document.querySelector("form").addEventListener("submit", e => e.preventDefault());
+    $("svuota").addEventListener("click", () => { document.querySelector("form").reset(); chiudi(); stato(""); aggiorna(); });
+    $("stampa").addEventListener("click", () => print());
+
+    /* Foto */
+    const stato = (t, errore) => { $("foto-stato").textContent = t; $("foto-stato").classList.toggle("errore", !!errore); };
+    const chiudi = () => { $("verifica").hidden = true; $("verifica").innerHTML = ""; };
+
+    async function leggiFotoAntibiogramma(file, avanzamento) {
+        const url = URL.createObjectURL(file);
+        try {
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            const worker = await caricaLettore(m => { if (m.status === "recognizing text") avanzamento(m.progress); });
+            await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
+            const leggi = async tela => {
+                const righe = await righeDaTela(worker, tela), r = leggiAntibiogramma(righe.map(l => l.text));
+                for (const id in r.esiti) {
+                    const e = r.esiti[id], l = righe[e.riga], ultima = l.parole.filter(p => /^\W*[SIR]\W*$/i.test(p.text)).pop();
+                    e.riquadro = l.bbox;
+                    if (!e.dubbio && (!ultima || ultima.confidence < 70)) e.dubbio = "sbiadito";
+                }
+                return r;
+            };
+            const quanti = r => Object.keys(r.esiti).length;
+            let tela = null, meglio = null;
+            for (const quarti of [0, 1, 3, 2]) {
+                const t = raddrizza(isolaFoglio(inTela(img, quarti))), r = await leggi(prepara(t, false));
+                if (!meglio || quanti(r) > quanti(meglio)) { meglio = r; tela = t; }
+                if (quanti(meglio) >= 3) break;
+            }
+            return Object.assign(unisciEsiti(meglio, await leggi(prepara(tela, true))), { tela });
+        } finally { URL.revokeObjectURL(url); }
+    }
+
+    //Mostra gli esiti letti; entrano nella pagina solo dopo la conferma
+    function verifica(r, righe) {
+        const trovati = Object.keys(FARMACI).filter(id => r.esiti[id]);
+        if (!trovati.length) { chiudi(); return stato("Non trovo farmaci con S, I o R. Riprova più da vicino, con il foglio piatto e senza ombre, oppure compila a mano.", true); }
+        stato("");
+        const germe = r.germi.length === 1 ? r.germi[0] : "", box = $("verifica");
+        trovati.forEach(id => { const e = r.esiti[id]; if (!e.dubbio && e.esito !== "R" && naturale(germe, id)) e.dubbio = "naturale"; });
+        box.innerHTML = `<h2 tabindex="-1">Controlla cosa ho letto</h2><p>Confronta ogni farmaco con il referto: una S al posto di una R cambia la cura.</p>
+            ${r.germi.length > 1 ? "<p class=\"attenzione\"><b>Sembrano esserci più germi</b>: fotografa un antibiogramma alla volta, altrimenti gli esiti si mescolano.</p>" : ""}
+            <div class="letto germe${germe ? "" : " dubbio"}"><label for="l-germe">Germe</label><select id="l-germe">${$("germe").innerHTML}</select></div>
+            <div class="letti"></div>
+            ${r.ignote.length ? "<div><b>Righe che non uso</b><p class=\"aiuto\">Farmaci non previsti dalla pagina o letti male.</p><ul class=\"elenco\" id=\"ignote\"></ul></div>" : ""}
+            <p id="restano" role="status"></p>
+            <div class="azioni"><button type="button" class="primario" id="usa">Usa questi risultati</button><button type="button" id="annulla">Annulla</button></div>`;
+        r.ignote.forEach(t => { const li = document.createElement("li"); li.textContent = t; $("ignote").append(li); });
+        const lista = box.querySelector(".letti"), sg = $("l-germe");
+        sg.value = germe;
+        const conta = () => {
+            const q = box.querySelectorAll(".dubbio").length;
+            $("usa").disabled = q > 0;
+            $("restano").textContent = q ? (q === 1 ? "Resta una riga" : `Restano ${q} righe`) + " da confermare." : "Tutto confermato.";
+        };
+        sg.addEventListener("change", () => { sg.parentNode.classList.toggle("dubbio", !sg.value); conta(); });
+        trovati.forEach(id => {
+            const e = r.esiti[id], v = document.createElement("div");
+            v.className = "letto farmaco-letto" + (e.dubbio ? " dubbio" : "");
+            v.innerHTML = `<b>${nomeDi(id)}</b><div class="scelte si-no" role="radiogroup" aria-label="${nomeDi(id)}">${LETTERE.map(([l, n]) => `<label><input type="radio" name="l-${id}" value="${l}" aria-label="${n}"${e.esito === l ? " checked" : ""}>${l}</label>`).join("")}</div>`;
+            if (r.tela) v.append(ritaglio(r.tela, e.riquadro));
+            else { const c = document.createElement("code"); c.textContent = righe[e.riga]; v.append(c); }
+            const c = document.createElement("div");
+            c.className = "conferma";
+            c.innerHTML = `<span>${e.dubbio ? `<b>Da confermare.</b> ${MOTIVI_ESITO[e.dubbio]}` : ""}</span>${e.dubbio && e.esito ? "<button type=\"button\" class=\"giusto\">È giusto</button>" : ""}<button type="button" class="togli">Togli</button>`;
+            v.append(c);
+            const conferma = () => { if (v.classList.contains("dubbio")) { v.classList.replace("dubbio", "confermato"); c.querySelector("span").textContent = "Confermato"; const g = c.querySelector(".giusto"); if (g) g.remove(); conta(); } };
+            const g = c.querySelector(".giusto");
+            if (g) g.addEventListener("click", conferma);
+            c.querySelector(".togli").addEventListener("click", () => { v.remove(); conta(); });
+            v.querySelectorAll("input").forEach(i => i.addEventListener("change", conferma));
+            lista.append(v);
+        });
+        conta();
+        box.hidden = false;
+        $("annulla").addEventListener("click", chiudi);
+        $("usa").addEventListener("click", () => {
+            document.querySelectorAll(".esito input").forEach(i => { i.checked = false; });
+            lista.querySelectorAll("input:checked").forEach(i => { document.querySelector(`input[name="e-${i.name.slice(2)}"][value="${i.value}"]`).checked = true; });
+            $("germe").value = sg.value;
+            if ([...$("rari").querySelectorAll("input:checked")].length) $("rari").parentNode.open = true;
+            $("incolla").value = "";
+            chiudi();
+            aggiorna();
+            $("decisione").scrollIntoView({ block: "start" });
+        });
+        box.querySelector("h2").focus({ preventScroll: true });
+        box.scrollIntoView({ block: "start" });
+    }
+
+    $("foto").addEventListener("change", async e => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        chiudi();
+        $("foto").disabled = true;
+        stato("Preparo il lettore. La prima volta scarica circa 7 MB.");
+        try { verifica(await leggiFotoAntibiogramma(file, p => stato(`Leggo la foto… ${Math.round(p * 100)}%`))); }
+        catch (err) {
+            console.error(err);
+            stato(err && err.name === "EncodingError" ? "Non riesco ad aprire questa immagine. Prova con una foto JPG o PNG." : "La lettura della foto non è partita. Controlla la connessione, oppure compila a mano.", true);
+        }
+        $("foto").disabled = false;
+    });
+    $("leggi-testo").addEventListener("click", () => {
+        const righe = $("incolla").value.split(/\r?\n/).filter(x => x.trim());
+        if (!righe.length) return stato("Incolla prima il testo del referto.", true);
+        verifica(leggiAntibiogramma(righe), righe);
+    });
+    aggiorna();
+}
+
+if (typeof module !== "undefined") module.exports = { FARMACI, GERMI, SEDI, PROCEDURE, FONTI_ANTIBIOGRAMMA, consiglia, valutaFarmaco, naturale, leggiRiga, leggiAntibiogramma, unisciEsiti };

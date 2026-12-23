@@ -75,3 +75,17 @@ a.vai { text-align: center; text-decoration: none; padding: 12px; border-radius:
 @media print { .non-stampare { display: none !important; } }
 .gruppo { display: grid; gap: 18px; }
 .campi + .spunta, .campi + .aiuto, select + .campi { margin-top: 10px; }
+
+/* Antibiogramma */
+[hidden] { display: none !important; }
+.esito { padding: 5px 0; }
+.esito .scelte, .farmaco-letto .scelte { gap: 4px; }
+.esito .scelte label, .farmaco-letto .scelte label { min-width: 44px; justify-content: center; padding: 6px 0; font-weight: 650; }
+.farmaci { list-style: none; margin: 10px 0 0; padding: 0; }
+.farmaco { padding: 14px 0; border-top: 1px solid var(--linea); max-width: 74ch; }
+.farmaco > b { font-size: 19px; }
+.farmaco p { margin-top: 4px; }
+.letto.farmaco-letto { grid-template-columns: minmax(0, 1fr) auto; }
+.letto.farmaco-letto canvas, .letto.farmaco-letto code { grid-column: 1 / -1; }
+.letto.germe { grid-template-columns: 80px minmax(0, 1fr); }
+.conferma button.togli { border: 0; background: none; font-weight: 400; text-decoration: underline; }

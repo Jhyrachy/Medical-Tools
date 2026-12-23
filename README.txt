@@ -11,13 +11,17 @@ torsione.html   Sospetta torsione testicolare: punteggio TWIST e percorso fino a
 calcoli.html    Colica e calcoli urinari: drenaggio urgente, attesa, scelta della tecnica, prevenzione.
 andrologia.html Priapismo, frattura del pene, disfunzione erettile, testosterone basso, infertilità, curvatura.
                 Ogni problema ha un indirizzo, per esempio andrologia.html#priapismo
+antibiogramma.html  Dall'antibiogramma (a mano o da foto) al farmaco che arriva nella sede giusta: vescica, rene, prostata.
+                Prima di un intervento distingue terapia (urine positive) e profilassi (urine sterili).
 warfarin.html   Nuova dose settimanale di warfarin in base all'INR, divisa nei giorni, in compresse da 5 mg.
 Ogni pagina ha una sezione "Documentazione" con dati richiesti, regole, un esempio svolto, scelte fatte e limiti.
 
 COME SONO FATTI
 Pagine statiche in HTML, CSS e JavaScript, senza librerie esterne e senza server. Nessun dato viene salvato o inviato.
 emogas.js       Calcoli, fonti, terapie, testi e interfaccia dell'emogas.
-emogas-ocr.js   Lettura della foto: preparazione dell'immagine, riconoscimento, controlli e conferme.
+lettore.js      Lettore di foto comune: raddrizza, pulisce e restituisce righe di testo. Usato da emogas e antibiogramma.
+emogas-ocr.js   Dalle righe ai valori dell'emogas, con controlli e conferme.
+antibiogramma.js  Farmaci, resistenze naturali, regole per sede (consiglia), lettura del referto e interfaccia.
 ocr/            Il lettore Tesseract con i suoi dati e la licenza (vedi ocr/LEGGIMI.txt).
 doac.js, torsione.js, calcoli.js, andrologia.js, warfarin.js   Regole, fonti e interfaccia di ogni strumento.
 strumenti.js    Parti comuni: rimandi alle fonti, elenchi, numeri con la virgola.
