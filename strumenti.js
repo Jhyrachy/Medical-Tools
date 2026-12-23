@@ -10,7 +10,7 @@ function creaRif(fonti) {
 }
 
 function elencoFonti(fonti) {
-    return "<ol class=\"elenco\">" + fonti.map((f, i) => `<li id="fonte-${i + 1}"><a href="${f[2]}">${f[1]}</a> ${f[3] === "passaggi" ? "<b>Letti nell'originale i passaggi usati qui.</b>" : f[3] ? "<b>Letta per intero.</b>" : "Consultata solo su estratti: aprila prima di affidartici."}</li>`).join("") + "</ol>";
+    return "<ol class=\"elenco\">" + fonti.map((f, i) => `<li id="fonte-${i + 1}"><a href="${f[2]}">${f[1]}</a> ${f[3] === "passaggi" ? "<b>Letti nell'originale i passaggi usati qui.</b>" : f[3] ? "" : "Consultata solo su estratti: aprila prima di affidartici."}</li>`).join("") + "</ol>";
 }
 
 const elenco = voci => `<ul class="elenco">${voci.map(v => `<li>${v}</li>`).join("")}</ul>`;
