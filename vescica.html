@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tumore della vescica dopo TURBT</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Classe di rischio EAU del tumore vescicale non muscolo-invasivo, terapia e calendario dei controlli">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body>
+    <header>
+        <h1>Tumore della vescica dopo TURBT</h1>
+        <a href="index.html">Tutti gli strumenti</a>
+    </header>
+
+    <main class="guida">
+        <form>
+            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div>
+            <fieldset><legend>Stadio</legend><div class="scelte"><label><input type="radio" name="stadio" value="Ta"><span>Ta</span></label><label><input type="radio" name="stadio" value="T1"><span>T1</span></label><label><input type="radio" name="stadio" value="CIS"><span>Solo CIS</span></label><label><input type="radio" name="stadio" value="T2"><span>T2 o più</span></label></div><label class="spunta" id="riga-cis"><input type="checkbox" id="cis"><span>CIS associato</span></label></fieldset>
+            <div id="gradi" class="gruppo"><fieldset><legend>Grado (basta uno dei due)</legend><div class="scelte"><label><input type="radio" name="g04" value="LG"><span>Basso grado</span></label><label><input type="radio" name="g04" value="HG"><span>Alto grado</span></label><label><input type="radio" name="g04" value="" checked><span>Non so</span></label></div><br><div class="scelte"><label><input type="radio" name="g73" value="G1"><span>G1</span></label><label><input type="radio" name="g73" value="G2"><span>G2</span></label><label><input type="radio" name="g73" value="G3"><span>G3</span></label><label><input type="radio" name="g73" value="" checked><span>Non so</span></label></div></fieldset></div>
+            <fieldset><legend>Fattori di rischio</legend><div class="campi"><div class="campo"><label for="eta">Età</label><div class="riga"><input id="eta" type="text" inputmode="numeric" autocomplete="off"><span class="unita">anni</span></div><div class="stato" id="eta-stato"></div></div></div><label class="spunta" id="riga-multipli"><input type="checkbox" id="multipli"><span>Tumori multipli</span></label><label class="spunta" id="riga-grande"><input type="checkbox" id="grande"><span>Diametro di 3 cm o più</span></label><label class="spunta" id="riga-recidiva"><input type="checkbox" id="recidiva"><span>È una recidiva</span></label></fieldset>
+            <fieldset><legend>Referto</legend><label class="spunta" id="riga-uretra"><input type="checkbox" id="uretra"><span>CIS nell'uretra prostatica</span></label><label class="spunta" id="riga-lvi"><input type="checkbox" id="lvi"><span>Invasione linfovascolare</span></label><label class="spunta" id="riga-sottotipo"><input type="checkbox" id="sottotipo"><span>Sottotipo aggressivo<br><small>Micropapillare, plasmocitoide, sarcomatoide, a nidi, neuroendocrino.</small></span></label></fieldset>
+            <fieldset><legend>C'è muscolo nel pezzo?</legend><div class="scelte"><label><input type="radio" name="muscolo" value="si"><span>Sì</span></label><label><input type="radio" name="muscolo" value="no"><span>No</span></label><label><input type="radio" name="muscolo" value="" checked><span>Non so</span></label></div></fieldset>
+            <fieldset><legend>Resezione completa?</legend><div class="scelte"><label><input type="radio" name="completa" value="si"><span>Sì</span></label><label><input type="radio" name="completa" value="no"><span>No o dubbio</span></label><label><input type="radio" name="completa" value="" checked><span>Non so</span></label></div><label class="spunta" id="riga-seconda"><input type="checkbox" id="seconda"><span>Seconda TURBT già fatta</span></label></fieldset>
+            <fieldset><legend>Data della TURBT</legend><input type="date" id="data" aria-label="Data della TURBT"></fieldset>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        </form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section class="documentazione non-stampare"><h2>Documentazione</h2>
+<details><summary>Le quattro classi</summary><div><p>Fattori aggiuntivi: <b>età oltre 70, tumori multipli, diametro da 3 cm</b>. <span data-rif="eau:26"></span></p><ul class="elenco"><li><b>Basso</b>: primitivo, senza CIS, Ta o T1 basso grado/G1 senza fattori; oppure Ta basso grado/G1 con un fattore.</li><li><b>Intermedio</b>: senza CIS, tutto ciò che non rientra nelle altre classi.</li><li><b>Alto</b>: ogni T1 alto grado/G3 e ogni CIS, se non è molto alto. Senza CIS anche: Ta basso grado/G2 o T1 G1 con tre fattori; Ta alto grado/G3 o T1 basso grado con almeno due; T1 G2 con almeno uno.</li><li><b>Molto alto</b>: con CIS, Ta alto grado/G3 con tre fattori, T1 G2 con almeno due, T1 alto grado/G3 con almeno uno. Senza CIS, T1 alto grado/G3 con tre. Sempre se c'è CIS nell'uretra prostatica, invasione linfovascolare o un sottotipo aggressivo.</li></ul></div></details>
+<details><summary>Quando rifare la TURBT</summary><div><ul class="elenco"><li>Prima resezione incompleta o dubbia.</li><li>Manca il muscolo, tranne in Ta basso grado/G1 e nel CIS puro.</li><li>Ogni T1.</li></ul><p>Tra 2 e 6 settimane. <span data-rif="eau:21/23"></span></p></div></details>
+<details><summary>Un esempio svolto</summary><div><p>75 anni, T1 alto grado di 4 cm, singolo, senza CIS. Muscolo presente.</p><ol class="elenco"><li>Fattori: età e diametro, quindi <b>due</b>.</li><li>T1 alto grado senza CIS con meno di tre fattori: <b>rischio alto</b>.</li><li>È un T1: <b>seconda TURBT</b> tra 2 e 6 settimane.</li><li>Se fosse anche multiplo, i fattori sarebbero tre: <b>molto alto</b>.</li></ol></div></details>
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Se i due gradi danno classi diverse</b> uso la più alta. L'EAU dice solo che ne basta uno.</li><li><b>Ta G2</b> senza il grado 2004 è almeno intermedio: la tabella mette tra i bassi solo basso grado e G1.</li><li><b>Diametro</b>: l'EAU scrive «&lt; 3 cm» per il rischio basso e «&gt; 3 cm» come fattore. Tre centimetri esatti qui contano come fattore.</li><li><b>Rischio intermedio, dopo i 3 mesi</b>: cistoscopia ogni 6 mesi per 2 anni, contati dal primo controllo.</li></ul></div></details>
+<details><summary>Limiti</summary><div><ul class="elenco"><li><b>Il modello sovrastima</b> la progressione in chi fa il BCG. <span data-rif="eau:26,valida"></span></li><li><b>Dice poco sulla recidiva</b>: per quella l'EAU indica i punteggi EORTC e CUETO, che qui non ci sono. <span data-rif="eau:28"></span></li><li><b>Non copre</b> il fallimento del BCG. <span data-rif="eau:48"></span></li><li><b>Il calcolatore ufficiale</b> è su <a href="https://www.nmibc.net">nmibc.net</a>.</li></ul></div></details>
+</section>
+            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section>
+        </div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="vescica.js"></script>
+</body>
+
+</html>

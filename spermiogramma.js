@@ -24,7 +24,7 @@ const PMC = "https://pmc.ncbi.nlm.nih.gov/articles/";
 const FONTI_SPERMIOGRAMMA = [
     ["oms", "World Health Organization. WHO laboratory manual for the examination and processing of human semen, sesta edizione. Ginevra, 2021. Pagine stampate.", "https://www.who.int/publications/i/item/9789240030787", true],
     ["srh", "EAU Guidelines on Sexual and Reproductive Health, aggiornamento marzo 2026, capitolo 11, infertilità maschile.", "https://uroweb.org/guidelines/sexual-and-reproductive-health", true],
-    ["fertile", "Pozzi E, Belladelli F, Boeri L, et al. Contemporary Diagnostic Work-Up for Male Infertility: Emphasizing Comprehensive Baseline Assessment. World J Mens Health. doi:10.5534/wjmh.240069.", PMC + "PMC11937355/", "passaggi"],
+    ["fertile", "Pozzi E, Belladelli F, Boeri L, et al. Contemporary Diagnostic Work-Up for Male Infertility: Emphasizing Comprehensive Baseline Assessment. World J Mens Health 2025;43(2):265. doi:10.5534/wjmh.240069.", PMC + "PMC11937355/", "passaggi"],
     ["seconda", "Boeri L, Pozzi E, Capogrosso P, et al. Infertile men with semen parameters above WHO reference limits at first assessment may deserve a second semen analysis: Challenging the guidelines in the real-life scenario. PLoS One 2023;18(1):e0280519. doi:10.1371/journal.pone.0280519.", PMC + "PMC9851544/", "passaggi"]
 ];
 
