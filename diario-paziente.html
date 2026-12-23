@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diario minzionale per il paziente</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+    <style>
+        .foglio { max-width: 900px; margin: 0 auto; padding: 0 20px 40px; }
+        .foglio table { display: table; width: 100%; border-collapse: collapse; margin: 10px 0; table-layout: fixed; }
+        .foglio thead { display: table-header-group; } .foglio tbody { display: table-row-group; } .foglio tr { display: table-row; }
+        .foglio th, .foglio td { display: table-cell; border: 1px solid #888; padding: 6px; font-size: 14px; text-align: left; overflow-wrap: anywhere; }
+        .foglio tbody td { height: 32px; }
+        .foglio h2 small { font-weight: 400; font-size: 16px; }
+        @media print { @page { size: A4; margin: 12mm; } .foglio section { break-before: page; } .foglio { padding: 0; } }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Diario minzionale</h1>
+        <a class="non-stampare" href="diario.html">Torna al calcolo</a>
+    </header>
+    <main class="foglio">
+        <p class="non-stampare"><button type="button" onclick="print()">Stampa</button></p>
+        <p><b>Nome</b> ______________________________ &nbsp; <b>Età</b> ______ &nbsp; <b>Peso</b> ______ kg</p>
+        <h2>Come si compila</h2>
+        <ol class="elenco">
+            <li>Scegli tre giorni normali, anche non di fila.</li>
+            <li>La mattina, appena sveglio, urina nel water. Da qui comincia il giorno.</li>
+            <li>Poi urina sempre in un contenitore graduato. Scrivi l'ora e quanti ml sono.</li>
+            <li>Continua anche di notte, ogni volta che ti alzi.</li>
+            <li>Misura anche la prima urina del mattino dopo. Con quella il giorno finisce.</li>
+            <li>Scrivi anche quanto bevi. Un bicchiere sono circa 200 ml.</li>
+        </ol>
+        <section><h2>Giorno 1 <small>data ____ / ____ / ______</small></h2><p>Mi sono alzato alle ______ &nbsp; Sono andato a letto alle ______</p><table><thead><tr><th>Ora</th><th>Quanta urina (ml)</th><th>Ero già a letto per la notte?</th><th>Urgenza o perdite?</th><th>Cosa ho bevuto (ml)</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></tbody></table><p>Prima minzione del mattino dopo: ______ ml, alle ______</p></section>
+        <section><h2>Giorno 2 <small>data ____ / ____ / ______</small></h2><p>Mi sono alzato alle ______ &nbsp; Sono andato a letto alle ______</p><table><thead><tr><th>Ora</th><th>Quanta urina (ml)</th><th>Ero già a letto per la notte?</th><th>Urgenza o perdite?</th><th>Cosa ho bevuto (ml)</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></tbody></table><p>Prima minzione del mattino dopo: ______ ml, alle ______</p></section>
+        <section><h2>Giorno 3 <small>data ____ / ____ / ______</small></h2><p>Mi sono alzato alle ______ &nbsp; Sono andato a letto alle ______</p><table><thead><tr><th>Ora</th><th>Quanta urina (ml)</th><th>Ero già a letto per la notte?</th><th>Urgenza o perdite?</th><th>Cosa ho bevuto (ml)</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></tbody></table><p>Prima minzione del mattino dopo: ______ ml, alle ______</p></section>
+    </main>
+</body>
+
+</html>

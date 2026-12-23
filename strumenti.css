@@ -129,3 +129,14 @@ a.vai { text-align: center; text-decoration: none; padding: 12px; border-radius:
 /* Righe data + valore (misure.html) */
 .prelievo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: stretch; }
 #altra { margin-top: 10px; }
+
+/* Scelte con disegno (rene.html) */
+.figure { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.figure.due { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 300px; }
+.figure label { flex-direction: column; justify-content: flex-start; padding: 8px 6px 10px; text-align: center; font-size: 14px; gap: 6px; }
+.figure svg { width: 100%; max-width: 110px; height: auto; background: #fff; border-radius: 6px; }
+.foto { margin: 18px 0 0; }
+.foto img { width: 100%; max-width: 760px; height: auto; border-radius: 8px; display: block; }
+.foto figcaption { margin-top: 8px; font-size: 15px; max-width: 74ch; }
+.diario textarea { width: 100%; min-height: 48px; font: inherit; color: inherit; background: var(--campo); border: 1px solid var(--linea); border-radius: 8px; padding: 10px 12px; resize: vertical; }
+.diario label { display: block; font-size: 15px; margin-top: 10px; }

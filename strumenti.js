@@ -29,4 +29,42 @@ function numero(testo) {
     return s === "" ? null : Number(s);
 }
 
-if (typeof module !== "undefined") module.exports = { creaRif, elencoFonti, elenco, percorso, numero };
+//Motore comune delle pagine: calcola(S) restituisce [classe, titolo, testo, avvisi, sezioni]; ogni sezione è [titolo, elenco oppure html]
+function avviaPagina(fonti, limiti, calcola) {
+    const $ = id => document.getElementById(id);
+    const S = {
+        v: n => { const e = document.querySelector(`input[name="${n}"]:checked`); return e ? e.value : ""; },
+        c: id => $(id).checked,
+        n: id => {
+            const x = numero($(id).value), [a, b] = limiti[id], male = x != null && (isNaN(x) || x < a || x > b);
+            $(id + "-stato").textContent = male ? `Da ${String(a).replace(".", ",")} a ${b}` : "";
+            return male ? null : x;
+        },
+        mostra: (id, si) => { $(id).hidden = !si; }
+    };
+    function aggiorna() {
+        const [classe, titolo, testo, avvisi, sezioni] = calcola(S);
+        $("decisione").className = "decisione " + classe;
+        $("decisione").innerHTML = `<h2>${titolo}</h2><p>${testo}</p>`;
+        $("avvisi").innerHTML = avvisi.filter(Boolean).map(x => `<li>${x}</li>`).join("");
+        $("corpo").innerHTML = sezioni.filter(Boolean).map(([t, v]) => `<section><h2>${t}</h2>${Array.isArray(v) ? elenco(v.filter(Boolean)) : v}</section>`).join("");
+    }
+    const modulo = document.querySelector("form");
+    $("fonti").innerHTML = elencoFonti(fonti);
+    riempiRif(creaRif(fonti));
+    modulo.addEventListener("input", aggiorna);
+    modulo.addEventListener("submit", e => e.preventDefault());
+    $("svuota").addEventListener("click", () => { modulo.reset(); aggiorna(); scrollTo(0, 0); });
+    $("stampa").addEventListener("click", () => print());
+    aggiorna();
+}
+
+const tabella = (testa, righe) => `<div class="scorri"><table class="regole"><thead><tr>${testa.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${righe.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+//Data più n mesi; se il giorno non esiste, ultimo del mese
+function piuMesi(iso, n) {
+    const [a, m, g] = iso.split("-").map(Number), ultimo = new Date(a, m + n, 0).getDate();
+    return new Date(a, m - 1 + n, Math.min(g, ultimo), 12);
+}
+const mese = d => d.toLocaleDateString("it-IT", { month: "short", year: "numeric" });
+
+if (typeof module !== "undefined") module.exports = { avviaPagina, tabella, piuMesi, mese, creaRif, elencoFonti, elenco, percorso, numero };

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diario minzionale</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Poliuria, poliuria notturna e capacità vescicale calcolate dal diario minzionale">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body>
+    <header>
+        <h1>Diario minzionale</h1>
+        <a href="index.html">Tutti gli strumenti</a>
+    </header>
+
+    <main class="guida">
+        <form>
+            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div>
+<fieldset><legend>Paziente</legend><div class="campi"><div class="campo"><label for="eta">Età</label><div class="riga"><input id="eta" type="text" inputmode="decimal" autocomplete="off"><span class="unita">anni</span></div><div class="stato" id="eta-stato"></div></div><div class="campo"><label for="peso">Peso</label><div class="riga"><input id="peso" type="text" inputmode="decimal" autocomplete="off"><span class="unita">kg</span></div><div class="stato" id="peso-stato"></div></div><div class="campo"><label for="sonno">Ore di sonno</label><div class="riga"><input id="sonno" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ore</span></div><div class="stato" id="sonno-stato"></div></div></div></fieldset>
+<p class="aiuto">Volumi in ml, separati da spazi. <a href="diario-paziente.html">Foglio da stampare per il paziente</a></p><div class="diario"><fieldset><legend>Giorno 1</legend><label for="g1">Di giorno, dopo la prima del mattino</label><textarea id="g1" rows="1" inputmode="text" autocomplete="off" placeholder="250 180 300"></textarea><label for="n1">Di notte, quando si alza</label><textarea id="n1" rows="1" inputmode="text" autocomplete="off" placeholder="200 250"></textarea><label for="m1">Prima minzione del mattino dopo</label><textarea id="m1" rows="1" inputmode="text" autocomplete="off" placeholder="350"></textarea></fieldset>
+</div>
+<div class="diario"><fieldset><legend>Giorno 2</legend><label for="g2">Di giorno, dopo la prima del mattino</label><textarea id="g2" rows="1" inputmode="text" autocomplete="off" placeholder="250 180 300"></textarea><label for="n2">Di notte, quando si alza</label><textarea id="n2" rows="1" inputmode="text" autocomplete="off" placeholder="200 250"></textarea><label for="m2">Prima minzione del mattino dopo</label><textarea id="m2" rows="1" inputmode="text" autocomplete="off" placeholder="350"></textarea></fieldset>
+</div>
+<div class="diario"><fieldset><legend>Giorno 3</legend><label for="g3">Di giorno, dopo la prima del mattino</label><textarea id="g3" rows="1" inputmode="text" autocomplete="off" placeholder="250 180 300"></textarea><label for="n3">Di notte, quando si alza</label><textarea id="n3" rows="1" inputmode="text" autocomplete="off" placeholder="200 250"></textarea><label for="m3">Prima minzione del mattino dopo</label><textarea id="m3" rows="1" inputmode="text" autocomplete="off" placeholder="350"></textarea></fieldset>
+</div>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        </form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section class="documentazione non-stampare"><h2>Documentazione</h2>
+<details><summary>Come si legge un diario</summary><div><ul class="elenco"><li><b>La prima minzione del mattino</b> conta come urina della notte. <span data-rif="f1000"></span></li><li><b>Il giorno</b> comincia dopo la prima minzione del mattino e finisce con quella del mattino dopo.</li><li><b>Almeno tre giorni</b>, anche non di fila. <span data-rif="luts:11"></span></li></ul></div></details>
+<details><summary>Le formule</summary><div><div class="scorri"><table class="regole"><thead><tr><th>Indice</th><th>Come si calcola</th></tr></thead><tbody><tr><td><b>Quota notturna</b></td><td>urina della notte ÷ urina delle 24 ore</td></tr><tr><td><b>Indice di nicturia</b></td><td>urina della notte ÷ minzione più abbondante</td></tr><tr><td><b>Risvegli previsti</b></td><td>indice di nicturia − 1</td></tr><tr><td><b>Capacità notturna</b></td><td>risvegli veri − risvegli previsti. Sopra 0 la vescica di notte tiene meno</td></tr></tbody></table></div><p><span data-rif="f1000"></span></p></div></details>
+<details><summary>Un esempio svolto</summary><div><p>Uomo di 70 anni, 80 kg. Di giorno 250, 200, 300, 250. Di notte 300 e 350. Al mattino 350.</p><ol class="elenco"><li>In 24 ore: 2000 ml, cioè 25 ml/kg. Normale.</li><li>Di notte: 1000 ml, cioè il <b>50%</b>. Sopra il 33%: poliuria notturna.</li><li>Indice di nicturia: 1000 ÷ 350 = 2,9. Risvegli previsti 1,9, veri 2: la capacità è quasi quella attesa.</li></ol></div></details>
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Soglia per età</b>: 20% fino a 35 anni, 25% tra 36 e 64, 33% da 65. L'EAU dà solo 20% nei giovani e 33% oltre i 65; il 25% viene da una revisione. <span data-rif="luts:61,wjm"></span></li><li><b>90 ml all'ora</b>: il testo EAU scrive «90 ml al minuto», ma è un refuso. Le altre fonti dicono all'ora. <span data-rif="f1000,tzu"></span></li><li><b>Capacità notturna</b>: per la letteratura è ridotta sopra 0. Qui la segnalo come problema da 1 in su, cioè quando si alza almeno una volta più del previsto. Tra 0 e 1 compare solo un avviso.</li><li><b>Risvegli</b>: sono la media delle notti inserite.</li></ul></div></details>
+<details><summary>Limiti</summary><div><ul class="elenco"><li><b>Le dosi di desmopressina</b> sono quelle per gli uomini. Nella donna cambiano: controlla la scheda tecnica.</li><li><b>Il diario</b> non distingue vescica iperattiva da ostruzione.</li><li><b>Ogni minzione dimenticata</b> cambia il risultato.</li></ul></div></details>
+</section>
+            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section>
+        </div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="diario.js"></script>
+</body>
+
+</html>

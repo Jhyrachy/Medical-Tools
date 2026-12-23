@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tumore del testicolo</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Stadio UICC 2025, prognosi IGCCCG, terapia adiuvante e calendario dei controlli">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body>
+    <header>
+        <h1>Tumore del testicolo</h1>
+        <a href="index.html">Tutti gli strumenti</a>
+    </header>
+
+    <main class="guida">
+        <form>
+            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div>
+<fieldset><legend>A che punto sei?</legend><div class="scelte"><label><input type="radio" name="quale" value="prima" checked><span>Sospetto, prima dell'intervento</span></label><label><input type="radio" name="quale" value="dopo"><span>Dopo l'orchiectomia</span></label></div></fieldset>
+<div id="q-dopo" class="gruppo"><fieldset><legend>Istologia</legend><div class="scelte"><label><input type="radio" name="tipo" value="sem"><span>Seminoma puro</span></label><label><input type="radio" name="tipo" value="non"><span>Non seminoma o misto</span></label></div></fieldset>
+<fieldset><legend>pT</legend><div class="scelte"><label><input type="radio" name="pt" value="is"><span>in situ</span></label><label><input type="radio" name="pt" value="1"><span>1</span></label><label><input type="radio" name="pt" value="2"><span>2</span></label><label><input type="radio" name="pt" value="3"><span>3</span></label><label><input type="radio" name="pt" value="4"><span>4</span></label></div><label class="spunta" id="riga-lvi"><input type="checkbox" id="lvi"><span>Invasione vascolare o linfatica</span></label><div id="gruppo-rete" class="gruppo"><label class="spunta" id="riga-rete"><input type="checkbox" id="rete"><span>Invasione della rete testis</span></label><div class="campi"><div class="campo"><label for="dim">Diametro</label><div class="riga"><input id="dim" type="text" inputmode="decimal" autocomplete="off"><span class="unita">cm</span></div><div class="stato" id="dim-stato"></div></div></div></div>
+</fieldset>
+<fieldset><legend>Linfonodi retroperitoneali</legend><div class="scelte"><label><input type="radio" name="n" value="0" checked><span>N0</span></label><label><input type="radio" name="n" value="1"><span>N1: fino a 2 cm</span></label><label><input type="radio" name="n" value="2"><span>N2: 2–5 cm, o più di 5 linfonodi</span></label><label><input type="radio" name="n" value="3"><span>N3: oltre 5 cm</span></label></div></fieldset>
+<fieldset><legend>Metastasi</legend><div class="scelte"><label><input type="radio" name="m" value="0" checked><span>Nessuna</span></label><label><input type="radio" name="m" value="a"><span>Polmone o altri linfonodi</span></label><label><input type="radio" name="m" value="b"><span>Altri organi</span></label></div><div id="gruppo-mediastino" class="gruppo"><label class="spunta" id="riga-mediastino"><input type="checkbox" id="mediastino"><span>Origine nel mediastino</span></label></div>
+</fieldset>
+<fieldset><legend>Marcatori dopo l'orchiectomia</legend><div class="scelte"><label><input type="radio" name="marcatori" value="normali"><span>Normali</span></label><label><input type="radio" name="marcatori" value="alti"><span>Alti</span></label><label><input type="radio" name="marcatori" value="no"><span>Non fatti</span></label></div><div id="valori" class="gruppo"><div class="campi"><div class="campo"><label for="afp">AFP</label><div class="riga"><input id="afp" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ng/ml</span></div><div class="stato" id="afp-stato"></div></div><div class="campo"><label for="hcg">hCG</label><div class="riga"><input id="hcg" type="text" inputmode="decimal" autocomplete="off"><span class="unita">UI/l</span></div><div class="stato" id="hcg-stato"></div></div><div class="campo"><label for="ldh">LDH</label><div class="riga"><input id="ldh" type="text" inputmode="decimal" autocomplete="off"><span class="unita">× limite</span></div><div class="stato" id="ldh-stato"></div></div></div><p class="aiuto">LDH: valore diviso per il limite superiore del laboratorio.</p></div>
+</fieldset>
+</div>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        </form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section class="documentazione non-stampare"><h2>Documentazione</h2>
+<details><summary>Gli stadi (UICC 2025)</summary><div><div class="scorri"><table class="regole"><thead><tr><th>Stadio</th><th>Cosa significa</th></tr></thead><tbody><tr><td><b>IA</b></td><td>pT1, N0, M0, marcatori normali</td></tr><tr><td><b>IB</b></td><td>pT2–4, N0, M0, marcatori normali</td></tr><tr><td><b>IS</b></td><td>N0, M0, marcatori ancora alti</td></tr><tr><td><b>IIA, IIB, IIC</b></td><td>N1, N2, N3, con S0–1</td></tr><tr><td><b>IIIA</b></td><td>M1a con S0–1</td></tr><tr><td><b>IIIB</b></td><td>N1–3 o M1a, con S2</td></tr><tr><td><b>IIIC</b></td><td>S3, oppure M1b</td></tr></tbody></table></div><p><span data-rif="eau:8/9"></span></p></div></details>
+<details><summary>La S dei marcatori</summary><div><div class="scorri"><table class="regole"><thead><tr><th></th><th>LDH</th><th>hCG (UI/l)</th><th>AFP (ng/ml)</th></tr></thead><tbody><tr><td><b>S1</b></td><td>sotto 1,5 volte</td><td>e sotto 5000</td><td>e sotto 1000</td></tr><tr><td><b>S2</b></td><td>1,5–10 volte</td><td>o 5000–50.000</td><td>o 1000–10.000</td></tr><tr><td><b>S3</b></td><td>oltre 10 volte</td><td>o oltre 50.000</td><td>o oltre 10.000</td></tr></tbody></table></div><p><span data-rif="eau:8"></span></p></div></details>
+<details><summary>IGCCCG</summary><div><div class="scorri"><table class="regole"><thead><tr><th></th><th>Non seminoma</th><th>Seminoma</th></tr></thead><tbody><tr><td><b>Buona</b></td><td>testicolo o retroperitoneo, solo polmone o linfonodi, S0–1</td><td>nessuna metastasi oltre a polmone e linfonodi</td></tr><tr><td><b>Intermedia</b></td><td>come sopra, ma S2</td><td>metastasi in altri organi</td></tr><tr><td><b>Sfavorevole</b></td><td>mediastino, altri organi, oppure S3</td><td>non esiste</td></tr></tbody></table></div><p><span data-rif="eau:10"></span></p></div></details>
+<details><summary>Un esempio svolto</summary><div><p>Uomo di 28 anni, non seminoma, pT2 con invasione vascolare, linfonodo di 3 cm, AFP 1500 dopo l'orchiectomia.</p><ol class="elenco"><li>N2 con S2: non è IIB, ma <b>stadio IIIB</b>.</li><li>S2, senza altri organi: <b>prognosi intermedia</b>.</li><li>BEP per 4 cicli. Prima, conservazione del seme.</li></ol></div></details>
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Recidiva nel seminoma</b>: uso i due fattori classici, 4 cm e rete testis. Modelli più recenti ne usano altri, senza un accordo. <span data-rif="eau:9/16"></span></li><li><b>Avviso AFP</b> sopra 20 ng/ml nel seminoma: la soglia è mia. L'EAU parla di aumento «significativo». <span data-rif="eau:12"></span></li><li><b>Marcatori ai limiti</b> (1000, 5000, 1,5 volte): li conto nella categoria superiore.</li></ul></div></details>
+<details><summary>Limiti</summary><div><ul class="elenco"><li><b>Non copre</b> i tumori a cellule di Leydig e Sertoli, quelli prepuberi e le recidive.</li><li><b>Malattia metastatica</b>: la pagina serve per orientarti. Decide il centro oncologico.</li><li><b>I controlli</b> sono quelli minimi per chi è in remissione completa.</li></ul></div></details>
+</section>
+            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section>
+        </div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="testicolo.js"></script>
+</body>
+
+</html>
