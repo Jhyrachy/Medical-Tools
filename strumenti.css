@@ -14,6 +14,7 @@ fieldset + fieldset { margin-top: 2px; }
 
 .decisione { color: #fff; background: #463d54; border-radius: 14px; padding: clamp(20px, 3vw, 34px); scroll-margin-top: 12px; }
 .decisione .rif a { color: inherit; }
+.rif a { white-space: nowrap; }
 .decisione.rosso { background: var(--acido); }
 .decisione.viola { background: var(--neutro); }
 .decisione.blu { background: var(--basico); }

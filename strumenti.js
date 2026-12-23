@@ -2,11 +2,13 @@
 
 //fonti: [chiave, testo, indirizzo, letta]. letta = true: riscontrata sul testo completo; "passaggi": letti nell'originale solo i passaggi usati; false: solo estratti
 function creaRif(fonti) {
-    return (...chiavi) => "<sup class=\"rif\">" + chiavi.map(k => {
+    //"eau:40/45" rimanda alla fonte "eau", pagine 40 e 45
+    return (...chiavi) => "<sup class=\"rif\">" + chiavi.map(chiave => {
+        const [k, pagine] = chiave.split(":");
         const i = fonti.findIndex(f => f[0] === k);
         if (i < 0) throw new Error("Fonte sconosciuta: " + k);
-        return `<a href="#fonte-${i + 1}">${i + 1}</a>`;
-    }).join(",") + "</sup>";
+        return `<a href="#fonte-${i + 1}">${i + 1}${pagine ? `, p. ${pagine.split("/").join(", ")}` : ""}</a>`;
+    }).join(chiavi.some(c => c.includes(":")) ? "; " : ",") + "</sup>";
 }
 
 function elencoFonti(fonti) {
