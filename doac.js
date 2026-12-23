@@ -109,6 +109,9 @@ if (typeof document !== "undefined") {
     $("procedura").innerHTML = "<option value=\"\">Scegli la procedura</option>"
         + ["minimo", "basso", "alto"].map(r => `<optgroup label="Rischio ${NOMI_RISCHIO[r]}">` + PROCEDURE.map((p, i) => p[1] === r ? `<option value="${i}">${p[0]}</option>` : "").join("") + `<option value="${r}">Altra procedura a rischio ${NOMI_RISCHIO[r]}</option></optgroup>`).join("");
     $("fonti").innerHTML = elencoFonti(FONTI_DOAC);
+    riempiRif(rif);
+    $("tabella-procedure").innerHTML = "<div class=\"scorri\"><table class=\"regole\"><thead><tr><th>Procedura</th><th>Rischio</th><th>Fonte</th></tr></thead><tbody>"
+        + PROCEDURE.map(p => `<tr><td>${p[0]}</td><td>${NOMI_RISCHIO[p[1]]}</td><td>${p[2].length ? rif(...p[2]) : "per analogia"}</td></tr>`).join("") + "</tbody></table></div>";
 
     const LIMITI = { anni: [18, 115], peso: [30, 250], creatinina: [0.2, 20], crcl: [1, 250], livello: [0, 2000], ore: [0, 400], cha: [0, 9] };
     const leggi = k => {

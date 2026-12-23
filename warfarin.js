@@ -71,6 +71,7 @@ if (typeof document !== "undefined") {
     $("tutti").innerHTML = "<option value=\"\">Scegli</option>" + opzioni;
     $("giorni").innerHTML = GIORNI.map((g, i) => `<label class="giorno" for="g${i}"><span>${g}</span><select id="g${i}">${opzioni}</select></label>`).join("");
     $("fonti").innerHTML = elencoFonti(FONTI_WARFARIN);
+    riempiRif(rif);
 
     const mostra = (colore, titolo, testo, corpo) => {
         $("decisione").className = "decisione " + colore;

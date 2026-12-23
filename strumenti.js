@@ -16,6 +16,11 @@ function elencoFonti(fonti) {
 const elenco = voci => `<ul class="elenco">${voci.map(v => `<li>${v}</li>`).join("")}</ul>`;
 const percorso = passi => `<ol class="percorso">${passi.map(p => `<li${p[2] ? " class=\"aperto\"" : ""}><b>${p[0]}</b><span>${p[1]}</span></li>`).join("")}</ol>`;
 
+//Riempie i rimandi scritti nella pagina: <span data-rif="jama,nota97">
+function riempiRif(rif) {
+    document.querySelectorAll("[data-rif]").forEach(e => { e.innerHTML = rif(...e.dataset.rif.split(",")); });
+}
+
 //Numero scritto all'italiana; null se vuoto, NaN se non è un numero
 function numero(testo) {
     const s = testo.trim().replace(",", ".");

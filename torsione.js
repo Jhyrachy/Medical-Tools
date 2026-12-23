@@ -43,6 +43,7 @@ if (typeof document !== "undefined") {
     const scelto = nome => (document.querySelector(`input[name=${nome}]:checked`) || {}).value;
     $("segni").innerHTML = SEGNI.map(([k, p, nome, aiuto]) => `<div class="domanda" role="radiogroup" aria-labelledby="d-${k}"><span id="d-${k}">${nome} <b>(${p})</b>${aiuto ? `<small>${aiuto}</small>` : ""}</span><div class="scelte si-no"><label><input type="radio" name="${k}" value="1">Sì</label><label><input type="radio" name="${k}" value="0">No</label></div></div>`).join("");
     $("fonti").innerHTML = elencoFonti(FONTI_TORSIONE);
+    riempiRif(rif);
 
     const SALA = [
         "<b>Avvisa sala operatoria e anestesista adesso</b>. Digiuno, accesso venoso, analgesia. Il digiuno incompleto non è un motivo per aspettare: decide l'anestesista.",

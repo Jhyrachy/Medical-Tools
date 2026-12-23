@@ -1,7 +1,34 @@
-Handmade collection of tools used in medical practice.
-Warfarin (warfarin.html): weekly dose adjustment from the INR, split over the week in 5 mg tablets
-Emogas: A step-by-step blood gas analysis (acid-base, compensation, anion gap, oxygenation) with explanations in Italian. It can read the values from a photo of the printout: the OCR (folder ocr) runs in the browser and the photo never leaves the device
-DOAC and surgery (doac.html): when to stop and restart oral anticoagulants before urological procedures, elective or urgent
-Testicular torsion (torsione.html): decision pathway with the TWIST score
+MEDICAL TOOLS
+Raccolta di strumenti per la pratica medica, pensati per un urologo: primo livello, poi si chiama lo specialista.
+Online: https://jhyrachy.github.io/Medical-Tools
+Medical decision support pages, in Italian. They support clinical judgement and do not replace it.
 
-Live demo: https://jhyrachy.github.io/Medical-Tools
+GLI STRUMENTI
+emogas.html     Emogas passo per passo: disturbo, compenso, gap anionico, ossigeno, elettroliti e cosa fare subito.
+                Legge i valori anche dalla foto del referto; la foto resta sul dispositivo.
+doac.html       Anticoagulanti e interventi urologici: quando sospendere e riprendere, urgenze, calendario con le date.
+torsione.html   Sospetta torsione testicolare: punteggio TWIST e percorso fino alla sala.
+warfarin.html   Nuova dose settimanale di warfarin in base all'INR, divisa nei giorni, in compresse da 5 mg.
+Ogni pagina ha una sezione "Documentazione" con dati richiesti, regole, un esempio svolto, scelte fatte e limiti.
+
+COME SONO FATTI
+Pagine statiche in HTML, CSS e JavaScript, senza librerie esterne e senza server. Nessun dato viene salvato o inviato.
+emogas.js       Calcoli, fonti, terapie, testi e interfaccia dell'emogas.
+emogas-ocr.js   Lettura della foto: preparazione dell'immagine, riconoscimento, controlli e conferme.
+ocr/            Il lettore Tesseract con i suoi dati e la licenza (vedi ocr/LEGGIMI.txt).
+doac.js, torsione.js, warfarin.js   Regole, fonti e interfaccia di ogni strumento.
+strumenti.js    Parti comuni: rimandi alle fonti, elenchi, numeri con la virgola.
+emogas.css      Colori e stile di base di tutte le pagine. strumenti.css aggiunge percorsi, calendario e schemi.
+tools.js        Vecchio calcolatore del warfarin. Non più usato: conteneva errori.
+
+COME MODIFICARLI
+- Le regole stanno in funzioni separate dalla pagina e si possono provare con Node, per esempio:
+  node -e 'console.log(require("./warfarin.js").pianoWarfarin({inr:4.2,target:2.5,quarti:28,passo:1,sangue:"no",stabile:false}))'
+- Soglie: NORMA e PLAUSIBILE in emogas.js; pianoDoac, pianoUrgente e pianoAvk in doac.js; valutaTorsione in torsione.js;
+  pianoWarfarin in warfarin.js.
+- Se cambi una soglia, aggiorna anche lo schema e la Documentazione della stessa pagina: sono scritti a mano.
+- Fonti: ogni voce ha una chiave, richiamata nei testi con rif("chiave") o data-rif="chiave". Il numero si calcola da solo.
+  Segna una fonte come letta per intero solo se l'hai davvero riscontrata sul testo completo.
+
+PUBBLICAZIONE
+GitHub Pages pubblica il branch master: ogni modifica unita a master va online in pochi minuti.

@@ -819,6 +819,7 @@ if (typeof document !== "undefined") {
     $("mostra").addEventListener("change", e => document.body.classList.toggle("compatto", !e.target.checked));
     document.body.classList.toggle("compatto", !$("mostra").checked);
     document.querySelectorAll("[data-rif]").forEach(e => { e.innerHTML = rif(...e.dataset.rif.split(" ")); });
+    $("conta-fonti").textContent = `${FONTI.filter(f => f[4]).length} fonti su ${FONTI.length} sono state lette sul testo completo.`;
     $("fonti").innerHTML = FONTI.map((f, i) => (f[1] ? `${i ? "</ol>" : ""}<h4>${f[1]}</h4><ol start="${i + 1}">` : "")
         + `<li id="fonte-${i + 1}">${f[3] ? `<a href="${f[3]}" target="_blank" rel="noopener">${f[2]}</a>` : f[2]}${f[4] ? `<br><b>Riscontrata sul testo completo.</b> ${f[4]}` : ""}</li>`).join("") + "</ol>";
     //Usata da emogas-ocr.js dopo la conferma: sostituisce tutti i valori precedenti

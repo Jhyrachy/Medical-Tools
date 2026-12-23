@@ -181,3 +181,23 @@ dd { margin: 0; }
     main { display: block; }
     .verdetto { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Documentazione, uguale in tutti gli strumenti */
+.documentazione details { border-top: 1px solid var(--linea); }
+.documentazione details:last-child { border-bottom: 1px solid var(--linea); }
+.documentazione .premessa { margin-bottom: 14px; }
+.documentazione summary { margin: 0; padding-block: 12px; }
+.documentazione details > div { padding-bottom: 20px; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.documentazione p, .documentazione .elenco { max-width: 74ch; margin: 0; }
+.documentazione .elenco { padding-left: 22px; }
+.documentazione .elenco li { margin-bottom: 6px; }
+.regole { font-size: 15px; }
+.regole th, .regole td { padding: 8px 14px 8px 0; }
+@media (max-width: 600px) {
+    .regole { display: table; }
+    .regole.larga { min-width: 460px; }
+    .regole thead { display: table-header-group; }
+    .regole tbody { display: table-row-group; }
+    .regole tr { display: table-row; }
+    .regole tbody td, .regole td:last-child { display: table-cell; border-bottom: 1px solid var(--linea); padding: 8px 12px 8px 0; }
+}
