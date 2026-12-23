@@ -81,6 +81,10 @@ const GERMI = {
     altro: ["Altro germe", "altro", []]
 };
 
+//ESBL segnalato dal laboratorio, o probabile per la resistenza alle cefalosporine di terza generazione
+const FORSE_ESBL = ["kpneumoniae", "koxytoca", "ecoli", "pmirabilis"];
+const conEsbl = d => !!GERMI[d.germe] && GERMI[d.germe][1] === "entero" && (!!d.esbl || (FORSE_ESBL.includes(d.germe) && d.esiti.ceftriaxone === "R"));
+
 function naturale(germe, id) {
     const g = GERMI[germe];
     if (!g) return false;
@@ -202,11 +206,20 @@ function valutaFarmaco(id, esito, d, sede) {
     if (id === "amoxclav" && !/^vescica/.test(sede)) perche.push(["Per la cistite il limite è più largo: chiedi al laboratorio se la «S» vale anche fuori dalla vescica.", "tabelle"]);
     if (classe === "chinolone" && /^vescica/.test(sede)) perche.push(["L'EAU chiede di non usarlo nella cistite: solo se gli altri non sono possibili.", "eau"]);
     else if (classe === "chinolone") perche.push([/^pre/.test(sede) ? "Qui è una terapia mirata, non una profilassi: per la profilassi in Europa l'indicazione è sospesa." : "Può dare effetti indesiderati gravi e duraturi: avvisa il paziente.", "eau"]);
-    if (classe === "carbapenemico") perche.push(["Da tenere per i germi multiresistenti.", "eau"]);
+    const esbl = conEsbl(d);
+    let prio = 0;
+    if (classe === "carbapenemico" && esbl && ["rene", "prostata", "epididimo"].includes(sede)) {
+        const primo = d.grave && id !== "ertapenem";
+        livello = primo ? "si" : "alt"; prio = primo ? -2 : 0;
+        perche.push([primo ? "Nel paziente grave l'EAU lo consiglia per coprire gli ESBL. Restringi la cura appena possibile." : "Con un germe ESBL è giustificato: decidilo con l'infettivologo.", "eau"]);
+    } else if (classe === "carbapenemico") perche.push(["Da tenere per i germi multiresistenti.", "eau"]);
+    if (esbl && !/^vescica/.test(sede) && (id === "amoxclav" || classe === "cefalosporina" && !["ceftazavi", "ceftolotazo"].includes(id))) { livello = "ris"; perche.push(["Germe ESBL: fuori dalla vescica può funzionare poco anche se «S». Senti l'infettivologo."]); }
+    const altroChinolone = { ciprofloxacina: "levofloxacina", levofloxacina: "ciprofloxacina" }[id];
+    if (altroChinolone && d.esiti[altroChinolone] === "R") { livello = "ris"; perche.push([`Resiste a ${nomeDi(altroChinolone).toLowerCase()}: anche questo può fallire.`]); }
     if (classe === "aminoglicoside" && ["rene", "prostata"].includes(sede)) perche.push(["Non studiato da solo nella pielonefrite: di solito si associa, e solo nei primi giorni.", "eau"]);
     if (["ceftazavi", "ceftolotazo", "colistina"].includes(id)) perche.push(["Farmaco di riserva: decidilo con l'infettivologo."]);
     if (id === "ampicillina" && /^vescica/.test(sede) && tipo !== "enterococco") perche.push(["L'EAU sconsiglia le aminopenicilline nella cistite.", "eau"]);
-    if (id === "piptazo" && d.esiti.ceftriaxone === "R") { livello = livello === "no" ? "no" : "ris"; perche.push(["Il germe resiste alle cefalosporine di terza generazione: niente dose ridotta (ogni 8 ore in 30 minuti). Senti l'infettivologo.", "dosi"]); }
+    if (id === "piptazo" && (d.esiti.ceftriaxone === "R" || esbl)) { livello = livello === "no" ? "no" : "ris"; perche.push(["Germe ESBL o resistente alle cefalosporine di terza generazione: niente dose ridotta (ogni 8 ore in 30 minuti). Senti l'infettivologo.", "dosi"]); }
 
     //Dose
     let dose = FARMACI[id][3];
@@ -216,7 +229,7 @@ function valutaFarmaco(id, esito, d, sede) {
     }
     if (id === "cefpodoxima" && ["rene"].includes(sede)) dose = "200 mg ogni 12 ore";
     if (id === "cefpodoxima" && sede === "vescica") dose = "100 mg ogni 12 ore";
-    return { id, livello, perche, dose, durata: durata(id, d, sede) };
+    return { id, livello, perche, dose, prio, durata: durata(id, d, sede) };
 }
 
 function durata(id, d, sede) {
@@ -240,7 +253,8 @@ function avvisiReferto(d) {
     const a = [], g = GERMI[d.germe], e = d.esiti, tipo = g && g[1];
     const sospetti = Object.keys(e).filter(id => e[id] && e[id] !== "R" && naturale(d.germe, id));
     if (sospetti.length) a.push([`<b>Risultato improbabile</b>: ${g[0]} è resistente per natura a ${sospetti.map(nomeDi).join(", ")}. Potrebbe essere sbagliato il germe, il test o la lettura.`, "resistenze"]);
-    if (["kpneumoniae", "koxytoca", "ecoli", "pmirabilis"].includes(d.germe) && e.ceftriaxone === "R") a.push(["<b>Possibile ESBL</b>: resiste alle cefalosporine di terza generazione. Se il paziente è grave, chiama l'infettivologo.", "eau"]);
+    if (d.esbl && tipo === "entero") a.push(["<b>Germe ESBL</b>: penicilline e cefalosporine possono funzionare poco anche se «S», soprattutto fuori dalla vescica. Se c'è febbre, senti l'infettivologo."], ["<b>Perché il laboratorio scrive comunque «S»</b>: EUCAST chiede di riferire il risultato com'è, anche con ESBL.", "tabelle"]);
+    else if (FORSE_ESBL.includes(d.germe) && e.ceftriaxone === "R") a.push(["<b>Possibile ESBL</b>: resiste alle cefalosporine di terza generazione. Se il paziente è grave, chiama l'infettivologo.", "eau"]);
     if (tipo === "entero" && ["meropenem", "imipenem", "ertapenem"].some(id => e[id] === "R")) a.push(["<b>Resistente a un carbapenemico</b>: chiama subito l'infettivologo e avvisa il reparto per l'isolamento. Un carbapenemico può non funzionare anche se risulta «S» o «I».", "tabelle"]);
     if (g && g[3]) a.push(["<b>Può produrre AmpC</b>: con un'infezione grave non fidarti delle cefalosporine di terza generazione, anche se «S». Senti l'infettivologo.", "resistenze"]);
     if (d.germe === "saureus") a.push(["<b>S. aureus nelle urine può venire dal sangue</b>: fai le emocolture.", "eau"]);
@@ -253,18 +267,72 @@ function avvisiReferto(d) {
 }
 
 function consiglia(d) {
-    const sede = sedeDi(d), out = { sede, farmaci: [], avvisi: avvisiReferto(d) };
+    if (d.ceppi && d.ceppi.length === 1) d = Object.assign({}, d, d.ceppi[0]);
+    const piu = d.ceppi && d.ceppi.length > 1;
+    const sede = sedeDi(d), out = { sede, farmaci: [], avvisi: piu ? avvisiInsieme(d) : avvisiReferto(d) };
     //Quando l'antibiogramma non serve
     if (d.situazione === "asintomatica" && !d.gravidanza) return Object.assign(out, { tipo: "nontrattare" });
     if (d.situazione === "intervento" && !d.procedura) return Object.assign(out, { tipo: "scegli" });
     if (d.situazione === "intervento" && d.coltura === "negativa") return Object.assign(out, { tipo: "profilassi" });
     if (d.situazione === "intervento" && !sede) return Object.assign(out, { tipo: "nontrattareProcedura" });
     out.sede = sede || (d.gravidanza ? "vescica" : null);
+    if (piu) return consigliaInsieme(d, out);
     const provati = Object.keys(d.esiti).filter(id => d.esiti[id] && id !== "oxacillina");
     if (!d.germe || !provati.length) return Object.assign(out, { tipo: "incompleto", manca: !d.germe ? "germe" : "esiti" });
-    out.farmaci = provati.map(id => valutaFarmaco(id, d.esiti[id], d, out.sede)).sort((a, b) => ORDINE[a.livello] - ORDINE[b.livello] || preferenza(a.id, out.sede, d.grave) - preferenza(b.id, out.sede, d.grave));
+    out.farmaci = provati.map(id => valutaFarmaco(id, d.esiti[id], d, out.sede)).sort((a, b) => ORDINE[a.livello] - ORDINE[b.livello] || (a.prio || 0) - (b.prio || 0) || preferenza(a.id, out.sede, d.grave) - preferenza(b.id, out.sede, d.grave));
     const migliori = out.farmaci.filter(f => f.livello === "si"), alt = out.farmaci.filter(f => f.livello === "alt"), ris = out.farmaci.filter(f => f.livello === "ris");
     return Object.assign(out, { tipo: migliori.length ? "scelta" : alt.length ? "alternativa" : ris.length ? "riserva" : "nessuno", scelti: migliori.length ? migliori : alt.length ? alt : ris });
+}
+
+/* Più germi nello stesso referto: un farmaco vale quanto vale contro il germe che copre peggio.
+   Un farmaco non provato per un germe non conta come attivo. */
+const avvisiInsieme = d => [["<b>Più germi</b>: può essere un'infezione mista, frequente con il catetere, o una contaminazione. Se non torna con i sintomi, ripeti l'urinocoltura.", "eau"]]
+    .concat(d.ceppi.flatMap(c => avvisiReferto(Object.assign({}, d, c)).map(a => [`<i>${c.germe ? GERMI[c.germe][0] : "Germe da scegliere"}.</i> ${a[0]}`].concat(a.slice(1)))));
+
+function consigliaInsieme(d, out) {
+    out.ceppi = d.ceppi;
+    const vuoto = d.ceppi.findIndex(c => !c.germe || !Object.keys(c.esiti).some(id => c.esiti[id] && id !== "oxacillina"));
+    if (vuoto >= 0) return Object.assign(out, { tipo: "incompleto", manca: d.ceppi[vuoto].germe ? "esiti" : "germe", quale: vuoto });
+    const nome = c => GERMI[c.germe][0];
+    //EUCAST: per gli enterococchi l'amoxicillina-clavulanato segue l'ampicillina
+    const esitoDi = (c, id) => c.esiti[id] || (GERMI[c.germe][1] === "enterococco" && id === "amoxclav" && c.esiti.ampicillina) || null;
+    const ids = Object.keys(FARMACI).filter(id => id !== "oxacillina" && d.ceppi.some(c => c.esiti[id]));
+    const valuta = (c, id, esito) => valutaFarmaco(id, esito, Object.assign({}, d, c), out.sede);
+    const tutti = ids.map(id => {
+        const celle = d.ceppi.map(c => {
+            const esito = esitoDi(c, id);
+            if (esito) return Object.assign(valuta(c, id, esito), { esito, dedotto: !c.esiti[id] });
+            if (naturale(c.germe, id)) return { livello: "no", naturale: true, perche: [["resistente per natura.", "resistenze"]] };
+            const inutile = conEsbl(Object.assign({}, d, c)) && (id === "ampicillina" || classeDi(id) === "cefalosporina" && !["ceftazavi", "ceftolotazo"].includes(id));   //un ESBL le distrugge: non vale la pena chiedere
+            return { livello: "manca", utile: !inutile && valuta(c, id, "S").livello !== "no", perche: [["non provato."]] };
+        });
+        const coprono = celle.every(x => x.livello !== "no" && x.livello !== "manca");
+        const f = { id, celle, coprono, livello: coprono ? celle.map(x => x.livello).sort((a, b) => ORDINE[b] - ORDINE[a])[0] : "no", prio: Math.min(...celle.map(x => x.prio || 0)) };
+        if (coprono) {
+            const forte = celle.find(x => x.esito === "I") || celle[0], visti = new Set();
+            Object.assign(f, { dose: forte.dose, durata: forte.durata, perche: celle.flatMap(x => x.perche).filter(m => !visti.has(m[0]) && visti.add(m[0])) });
+            if (celle.some(x => x.dedotto)) f.perche.push(["Per l'enterococco il risultato si ricava dall'ampicillina.", "tabelle"]);
+        } else f.perche = celle.flatMap((x, i) => ["no", "manca"].includes(x.livello) ? x.perche.map(m => [`<i>${nome(d.ceppi[i])}</i>: ${m[0][0].toLowerCase()}${m[0].slice(1)}`].concat(m.slice(1))) : []);
+        return f;
+    });
+    const ordina = (a, b) => ORDINE[a.livello] - ORDINE[b.livello] || a.prio - b.prio || preferenza(a.id, out.sede, d.grave) - preferenza(b.id, out.sede, d.grave);
+    out.farmaci = tutti.sort(ordina);
+    //Coppie: ogni germe coperto da almeno uno dei due, senza contare i farmaci "solo se non c'è altro"
+    const buono = x => x.livello === "si" || x.livello === "alt", coppie = [];
+    tutti.forEach((a, i) => tutti.slice(i + 1).forEach(b => {
+        if (classeDi(a.id) === classeDi(b.id) || a.celle.every(buono) || b.celle.every(buono) || !a.celle.every((x, k) => buono(x) || buono(b.celle[k]))) return;
+        const chi = f => f.celle.map((x, k) => buono(x) ? k : -1).filter(k => k >= 0);
+        const voto = d.ceppi.reduce((v, _, k) => v + Math.min(...[a, b].filter(f => buono(f.celle[k])).map(f => ORDINE[f.celle[k].livello] * 100 + f.prio * 10 + preferenza(f.id, out.sede, d.grave))), 0);
+        coppie.push({ voto, farmaci: [a, b].map(f => { const k = chi(f), x = k.map(n => f.celle[n]).find(c => c.esito === "I") || f.celle[k[0]]; return { id: f.id, dose: x.dose, durata: x.durata, perche: x.perche, contro: k.map(n => nome(d.ceppi[n])) }; }) });
+    }));
+    //L'amoxicillina-clavulanato non aggiunge niente a una coppia che regge già con l'ampicillina
+    const chiave = (c, da, a) => c.farmaci.map(f => f.id === da ? a : f.id).sort().join(), gia = new Set(coppie.map(c => chiave(c)));
+    out.coppie = coppie.filter(c => !(c.farmaci.some(f => f.id === "amoxclav") && gia.has(chiave(c, "amoxclav", "ampicillina")))).sort((a, b) => a.voto - b.voto).slice(0, 3);
+    out.daChiedere = tutti.filter(f => !f.coprono && f.celle.some(x => x.livello === "manca") && f.celle.every(x => x.livello === "manca" ? x.utile : x.livello !== "no")).map(f => [f.id, f.celle.map((x, i) => x.livello === "manca" ? nome(d.ceppi[i]) : null).filter(Boolean)]);
+    const di = l => tutti.filter(f => f.livello === l);
+    out.tipo = di("si").length ? "scelta" : di("alt").length ? "alternativa" : out.coppie.length ? "associazione" : di("ris").length ? "riserva" : "nessuno";
+    out.scelti = { scelta: di("si"), alternativa: di("alt"), riserva: di("ris") }[out.tipo] || [];
+    return out;
 }
 
 function preferenza(id, sede, grave) {
@@ -279,13 +347,13 @@ function preferenza(id, sede, grave) {
 const PAROLE = {
     FOSFOMICINA: "fosfomicina", FOSFOMYCIN: "fosfomicina", NITROFURANTOINA: "nitrofurantoina", NITROFURANTOIN: "nitrofurantoina", MECILLINAM: "pivmecillinam", PIVMECILLINAM: "pivmecillinam",
     COTRIMOXAZOLO: "cotrimoxazolo", SULFAMETOXAZOLO: "cotrimoxazolo", SULFAMETHOXAZOLE: "cotrimoxazolo", SULFAMETOSSAZOLO: "cotrimoxazolo", TRIMETOPRIM: "trimetoprim", TRIMETHOPRIM: "trimetoprim",
-    AMPICILLINA: "ampicillina", AMPICILLIN: "ampicillina", AMOXICILLINA: "ampicillina", AMOXICILLIN: "ampicillina", AUGMENTIN: "amoxclav",
+    AMPICILLINA: "ampicillina", AMPICILLIN: "ampicillina", AMOXICILLINA: "ampicillina", AMOXICILLIN: "ampicillina", AUGMENTIN: "amoxclav", AMOX: "ampicillina",
     CEFALEXINA: "cefalexina", CEFALEXIN: "cefalexina", CEFADROXIL: "cefalexina", CEFUROXIMA: "cefuroxima", CEFUROXIME: "cefuroxima", CEFIXIMA: "cefixima", CEFIXIME: "cefixima", CEFPODOXIMA: "cefpodoxima", CEFPODOXIME: "cefpodoxima", CEFPODOXIM: "cefpodoxima",
     CIPROFLOXACINA: "ciprofloxacina", CIPROFLOXACIN: "ciprofloxacina", LEVOFLOXACINA: "levofloxacina", LEVOFLOXACIN: "levofloxacina", DOXICICLINA: "doxiciclina", DOXYCYCLINE: "doxiciclina", TETRACICLINA: "doxiciclina", TETRACYCLINE: "doxiciclina", LINEZOLID: "linezolid",
     CEFAZOLINA: "cefazolina", CEFAZOLIN: "cefazolina", CEFTRIAXONE: "ceftriaxone", CEFOTAXIMA: "ceftriaxone", CEFOTAXIME: "ceftriaxone", CEFTAZIDIMA: "ceftazidima", CEFTAZIDIME: "ceftazidima", CEFEPIME: "cefepime", CEFEPIMA: "cefepime",
     GENTAMICINA: "gentamicina", GENTAMICIN: "gentamicina", AMIKACINA: "amikacina", AMIKACIN: "amikacina", PIPERACILLINA: "piperacillina", PIPERACILLIN: "piperacillina", ERTAPENEM: "ertapenem", MEROPENEM: "meropenem", IMIPENEM: "imipenem",
     VANCOMICINA: "vancomicina", VANCOMYCIN: "vancomicina", TEICOPLANINA: "teicoplanina", TEICOPLANIN: "teicoplanina", CEFTOLOZANO: "ceftolozano", CEFTOLOZANE: "ceftolozano", COLISTINA: "colistina", COLISTIN: "colistina", OXACILLINA: "oxacillina", OXACILLIN: "oxacillina", CEFOXITINA: "oxacillina", CEFOXITIN: "oxacillina",
-    AVIBACTAM: "+avibactam", TAZOBACTAM: "+tazobactam", CLAVULANICO: "+clavulanato", CLAVULANATO: "+clavulanato", CLAVULANIC: "+clavulanato", SULBACTAM: "+altro", VABORBACTAM: "+altro", RELEBACTAM: "+altro", ENMETAZOBACTAM: "+altro",
+    AVIBACTAM: "+avibactam", TAZOBACTAM: "+tazobactam", CLAVULANICO: "+clavulanato", CLAVULANATO: "+clavulanato", CLAVULANIC: "+clavulanato", CLAV: "+clavulanato", SULBACTAM: "+altro", VABORBACTAM: "+altro", RELEBACTAM: "+altro", ENMETAZOBACTAM: "+altro",
     //Farmaci che la pagina non usa: vanno riconosciuti per non scambiarli con altri
     TOBRAMICINA: "", TOBRAMYCIN: "", NETILMICINA: "", TIGECICLINA: "", TIGECYCLINE: "", MINOCICLINA: "", NORFLOXACINA: "", NORFLOXACIN: "", OFLOXACINA: "", OFLOXACIN: "", MOXIFLOXACINA: "", MOXIFLOXACIN: "", AZTREONAM: "", CEFTAROLINA: "", CEFTAROLINE: "", CEFTOBIPROLO: "", CEFIDEROCOL: "", CEFTIBUTEN: "", CEFACLOR: "", ERITROMICINA: "", CLARITROMICINA: "", AZITROMICINA: "", CLINDAMICINA: "", RIFAMPICINA: "", DAPTOMICINA: "", TEMOCILLINA: "", STREPTOMICINA: "", BENZILPENICILLINA: "", PENICILLINA: "", CLORAMFENICOLO: ""
 };
@@ -325,12 +393,26 @@ const GERMI_TESTO = [
 
 const MOTIVI_ESITO = {
     nome: "Il nome del farmaco si leggeva male.", associazione: "Forse è un'associazione di due farmaci: controlla il nome.", manca: "S, I o R non si legge: sceglilo tu.", bnd: "Il laboratorio non dà un giudizio (BND, limite non disponibile): togli la riga.", vicina: "La lettera non è bene in linea con il nome: controlla che non sia della riga vicina.", doppio: "Sulla riga ci sono risultati diversi.",
-    discorde: "Due letture della foto hanno dato risultati diversi.", unica: "L'ho trovato in una sola lettura su due.", sbiadito: "La lettera è poco leggibile.", ripetuto: "Il farmaco compare due volte con risultati diversi.", naturale: "Risultato improbabile per questo germe.", i: "«I» cambia la dose: controlla."
+    discorde: "Due letture della foto hanno dato risultati diversi.", unica: "L'ho trovato in una sola lettura su due.", sbiadito: "La lettera è poco leggibile.", ripetuto: "Compare più volte con risultati diversi: ho messo il più prudente.", mic: "La lettera non torna con la MIC e i limiti scritti accanto: controlla.", naturale: "Risultato improbabile per questo germe.", i: "«I» cambia la dose: controlla."
 };
+
+//Controllo incrociato: "S 2 8 8" ha MIC 2 e limiti 8 e 8. Falso solo se la lettera è incompatibile con i numeri.
+function tornaConMic(esito, coda) {
+    const n = [...coda.matchAll(/([<>≤≥]?)\s*=?\s*(\d+(?:[.,]\d+)?)/g)].slice(0, 3).map(m => [m[1], parseFloat(m[2].replace(",", ".").replace(/^0(\d+)$/, "0.$1"))]);
+    if (n.length < 3 || n[1][1] > n[2][1]) return true;
+    const [[segno, mic], [, s], [, r]] = n;
+    if (/[>≥]/.test(segno)) return mic < r || esito === "R";
+    if (/[<≤]/.test(segno)) return mic > r || (mic <= s ? esito === "S" : esito !== "R");
+    return esito === (mic <= s ? "S" : mic > r ? "R" : "I");
+}
 
 //Una riga → { id, esito, dubbio } oppure null
 function leggiRiga(testo, seguente) {
-    const s = testo.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const tutto = testo.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    //I limiti per meningite ed endocardite qui non servono
+    const altrove = /MENING|ENDOCARD/.test(tutto) && !/NON\s+(MENING|ENDOCARD)/.test(tutto);
+    const variante = /\bUTI\b|CISTIT|NON\s+COMP/.test(tutto) ? "cistite" : /\b[IE]\.?V\b/.test(tutto) ? "endovena" : /\bOS\b/.test(tutto) ? "per bocca" : "";
+    const s = tutto.replace(/\(\s*(NON\s+)?(ALTR[OEI]|MENING\w*|ENDOCARD\w*)[^A-Z0-9]*/g, " ");
     const parti = [...s.matchAll(/[A-Z0-9|$]{4,}/g)].map(m => ({ parola: m[0].replace(/0/g, "O").replace(/[1|]/g, "I").replace(/5|\$/g, "S"), fine: m.index + m[0].length, inizio: m.index }));
     let base = null, aggiunta = null, fine = 0, dubbio = false, ignote = 0;
     for (const p of parti) {
@@ -354,37 +436,54 @@ function leggiRiga(testo, seguente) {
     if (!aggiunta && (ignote || /^\s*[\/+]/.test(s.slice(fine))) && ["ceftazidima", "ampicillina", "cefepime", "meropenem", "imipenem", "trimetoprim"].includes(id)) dubbio = "associazione";
     //Risultato: solo una S, I o R isolata, non i limiti di riferimento (S<=8 R>8)
     const intera = s.slice(fine), senza = intera.replace(/\b[SIR]\s*(<|>|≤|≥|=)\s*=?\s*[\d.,]+/g, " ");
-    const lettere = x => new Set([...x.matchAll(/(?<![A-Z0-9])(SENSIBIL\w*|SUSCEPTIBLE|RESISTENT\w*|RESISTANT|INTERMEDI\w*|S{1,2}|R{1,2}|I)(?![A-Z0-9])/g)].map(m => m[1][0]));
+    const lettere = x => new Set([...x.matchAll(/(?<![A-Z0-9])(SENSIBIL\w*|SUSCEPTIBLE|RESISTENT\w*|RESISTANT|INTERMEDI\w*|SE|S{1,2}|R{1,2}|I)(?![A-Z0-9])/g)].map(m => m[1] === "SE" ? "I" : m[1][0]));
     let coda = senza, trovati = lettere(senza);
+    //Tabelle con la lettera prima della MIC: quello che sta dopo i numeri è bordo o sporco, non un risultato
+    const limiti = /\bS\s*[<≤=].*\bR\s*[>≥]/.test(intera), davanti = intera.match(/^([^0-9<>≤≥]*?)\s*[<>≤≥=]*\s*\d/);
+    if (!limiti && davanti) { const l = lettere(davanti[1]); if (l.size === 1) trovati = l; }
     if (!trovati.size) {
         //Referti con la lettera prima della MIC ("S <=1"): i limiti invece vanno sempre in coppia, S e R
         const l = lettere(intera);
         if (l.size === 1) { trovati = l; if (!/[SIR]\s+[<>≤≥=]/.test(intera)) dubbio = dubbio || "sbiadito"; }
         //Una I isolata si legge spesso come barra, 1 o punto esclamativo: va sempre confermata
-        else if (!l.size && /\d\s+[|!1L\]\[]\s*$/.test(intera)) { trovati = new Set("I"); }
+        else if (!l.size && (intera.match(/\d+([.,]\d+)?/g) || []).length < 3 && /\d\s+[|!1L\]\[]\s*$/.test(intera)) { trovati = new Set("I"); }
     }
     if (/SENSIBILE\s+(A|AD)\s+(DOSE|ESPOSIZ)/.test(coda)) { trovati.clear(); trovati.add("I"); }
     if (!trovati.size && /\bBND\b/.test(coda)) return { id, esito: null, dubbio: "bnd" };
     if (trovati.size !== 1) return { id, esito: null, dubbio: trovati.size ? "doppio" : "manca" };
     const esito = [...trovati][0];
-    return { id, esito, dubbio: dubbio || (esito === "I" ? "i" : false) };
+    if (!limiti && davanti && lettere(davanti[1]).size === 1 && !tornaConMic(esito, intera)) dubbio = "mic";
+    return { id, esito, dubbio: dubbio || (esito === "I" ? "i" : false), altrove, variante };
 }
 
 function leggiAntibiogramma(righe) {
-    const esiti = {}, germi = new Set(), ignote = [];
-    let ceppo = 0;
+    const esiti = {}, germi = new Set(), ignote = [], PRUDENTE = { S: 0, I: 1, R: 2 };
+    let ceppo = 0, titolo = null, altraTabella = false, esbl = false;
     righe.forEach((t, i) => {
-        const s = t.toUpperCase(), c0 = s.match(/\b(?:CEPPO|ISOLATO|ATB:?)\s*N?[.°]?\s*([2-9])\b/);
-        if (c0) ceppo = +c0[1];
-        GERMI_TESTO.forEach(([k, re]) => { if (re.test(s)) germi.add(k); });
+        const s = t.toUpperCase(), qui = GERMI_TESTO.filter(([, re]) => re.test(s)).map(x => x[0]);
+        qui.forEach(k => germi.add(k));
+        //"Ceppo 1  Proteus mirabilis" è il titolo della tabella; l'elenco dei germi in cima al referto no
+        const c0 = s.match(/\b(?:CEPPO|ISOLATO|ATB:?)\s*N?[.°]?\s*([1-9])\b/);
+        if (c0 && qui.length === 1) { if (!titolo) { titolo = qui[0]; ceppo = +c0[1]; } else if (titolo !== qui[0]) altraTabella = true; }
+        if (altraTabella) return;
+        if (/ESBL\W{0,4}\+|ESBL\W{1,4}POS/.test(s)) esbl = true;
         const r = leggiRiga(t, righe[i + 1]);
         //Una riga con S, I o R in fondo ma senza un farmaco noto va mostrata, non persa in silenzio
-        if (!r) { if (!/(?<![<>])=|ANTIBIOTIC|\bMIC\b/.test(s) && /[A-Z]{5,}.*(?<![A-Z0-9])[SIR]\W*$/.test(s)) ignote.push(t.trim()); return; }
-        const c = esiti[r.id];
-        if (c) { if (c.esito !== r.esito) c.dubbio = "ripetuto"; return; }
-        esiti[r.id] = Object.assign(r, { riga: i });
+        if (!r) { if (!/(?<![<>])=|ANTIBIO|\bMIC\b/.test(s) && /[A-Z]{5,}.*(?<![A-Z0-9])[SIR]\W*$/.test(s)) ignote.push(t.trim()); return; }
+        if (r.altrove) return;
+        const c = esiti[r.id], voce = { esito: r.esito, variante: r.variante, riga: i };
+        Object.assign(r, { riga: i, voci: [voce] });
+        if (!c) { esiti[r.id] = r; return; }
+        const voci = c.voci.concat(voce);
+        if (c.esito !== r.esito) {
+            //Tiene il risultato più prudente; il limite per la sola cistite vale solo se non c'è altro
+            const debole = x => x.variante === "cistite" || x.esito == null, scelto = debole(c) !== debole(r) ? (debole(c) ? r : c) : PRUDENTE[r.esito] > PRUDENTE[c.esito] ? r : c;
+            esiti[r.id] = Object.assign({}, scelto, { dubbio: "ripetuto" });
+        } else if (c.dubbio && !r.dubbio) esiti[r.id] = r;
+        esiti[r.id].voci = voci;
     });
-    return { esiti, germi: [...germi], ignote, ceppo };
+    const altri = titolo ? [...germi].filter(k => k !== titolo) : [];
+    return { esiti, germi: titolo ? [titolo] : [...germi], altri, ignote, ceppo, esbl };
 }
 
 function unisciEsiti(a, b) {
@@ -392,11 +491,13 @@ function unisciEsiti(a, b) {
     for (const id of Object.keys(FARMACI)) {
         const x = a.esiti[id], y = b.esiti[id];
         if (!x && !y) continue;
-        if (x && y && x.esito === y.esito) esiti[id] = Object.assign({}, x, { dubbio: x.dubbio && y.dubbio ? x.dubbio : ["associazione", "ripetuto", "vicina", "i"].find(m => m === x.dubbio || m === y.dubbio) || false });
-        else if (x && y) esiti[id] = Object.assign({}, x.esito ? x : y, { dubbio: "discorde" });
+        if (x && y && x.esito === y.esito) esiti[id] = Object.assign({}, x, { dubbio: x.dubbio && y.dubbio ? x.dubbio : ["associazione", "ripetuto", "mic", "vicina", "i"].find(m => m === x.dubbio || m === y.dubbio) || false });
+        else if (x && y) esiti[id] = Object.assign({}, "SIR".indexOf(y.esito || "-") > "SIR".indexOf(x.esito || "-") ? y : x, { dubbio: "discorde" });   //in vista il più prudente
         else esiti[id] = Object.assign({}, x || y, { dubbio: (x || y).dubbio || "unica" });
     }
-    return { esiti, germi: [...new Set(a.germi.concat(b.germi))], ignote: a.ignote, ceppo: a.ceppo || b.ceppo };
+    //Se solo una lettura ha trovato il titolo della tabella, vale quello
+    const t = [a, b].filter(x => x.ceppo && x.germi.length === 1), germi = t.length ? [...new Set(t.map(x => x.germi[0]))] : [...new Set(a.germi.concat(b.germi))];
+    return { esiti, germi, altri: [...new Set(a.altri.concat(b.altri))].filter(k => !germi.includes(k)), ignote: a.ignote, ceppo: a.ceppo || b.ceppo, esbl: a.esbl || b.esbl };
 }
 
 /* ---------- 4. Interfaccia ---------- */
@@ -453,17 +554,44 @@ if (typeof document !== "undefined") {
 
     const chiama = d => sezione("Chi chiamare", ["<b>Infettivologo</b>: nessun farmaco adatto, germe multiresistente, paziente grave o immunodepresso.", "<b>Laboratorio</b>: risultato improbabile, o farmaco utile che non è stato provato."].concat(d.grave ? ["<b>Anestesista</b>: pressione bassa, lattato alto, respiro rapido o confusione."] : []));
 
+    /* Il modulo mostra un germe alla volta; gli altri restano qui */
+    const ceppoVuoto = () => ({ germe: "", esiti: {}, esbl: false });
+    let ceppi = [ceppoVuoto()], attuale = 0;
+    function mostraCeppo(i) {
+        attuale = i;
+        const c = ceppi[i];
+        $("germe").value = c.germe;
+        $("esbl").checked = c.esbl;
+        document.querySelectorAll(".esito input").forEach(x => { x.checked = c.esiti[x.name.slice(2)] === x.value; });
+        if ($("rari").querySelector("input:checked")) $("rari").parentNode.open = true;
+        aggiorna();
+    }
+    function schede() {
+        $("ceppi").innerHTML = ceppi.length > 1 ? ceppi.map((c, i) => `<button type="button" data-ceppo="${i}" aria-pressed="${i === attuale}">${i + 1}. ${c.germe ? GERMI[c.germe][0] : "da scegliere"}</button>`).join("") : "";
+        $("togli-ceppo").hidden = ceppi.length < 2;
+        $("altro-ceppo").hidden = ceppi.length > 2;
+        $("campo-esbl").hidden = (GERMI[$("germe").value] || [])[1] !== "entero";
+    }
+
     function raccogli() {
         const esiti = {};
         Object.keys(FARMACI).forEach(id => { const x = scelto("e-" + id); if (x) esiti[id] = x; });
+        ceppi[attuale] = { germe: $("germe").value, esiti, esbl: $("esbl").checked };
         const v = numero($("vfg").value), vfg = v != null && v >= 1 && v <= 200 ? v : null;
         $("vfg-stato").textContent = v != null && vfg == null ? "da controllare" : "";
         const sesso = scelto("sesso");
-        return { situazione: scelto("situazione"), sesso, procedura: $("procedura").value, coltura: scelto("coltura"), germe: $("germe").value, esiti, vfg, grave: $("grave").checked, prostataEsclusa: $("esclusa").checked, gravidanza: sesso === "donna" && $("gravidanza").checked, penicillina: scelto("penicillina"), sulfa: $("sulfa").checked, chinoloni: $("chinoloni").checked };
+        return { situazione: scelto("situazione"), sesso, procedura: $("procedura").value, coltura: scelto("coltura"), ceppi: ceppi.slice(), germe: $("germe").value, esiti, esbl: $("esbl").checked, vfg, grave: $("grave").checked, prostataEsclusa: $("esclusa").checked, gravidanza: sesso === "donna" && $("gravidanza").checked, penicillina: scelto("penicillina"), sulfa: $("sulfa").checked, chinoloni: $("chinoloni").checked };
+    }
+
+    //Una riga per farmaco, una colonna per germe
+    function tabellaCeppi(r) {
+        const cella = x => x.naturale ? "R per natura" : x.livello === "manca" ? "non provato" : x.esito + (x.dedotto ? " (dall'ampicillina)" : "") + (x.livello === "no" && x.esito !== "R" ? ", escluso" : "");
+        return `<section><h2>Cosa copre ogni farmaco</h2><div class="scorri"><table class="regole"><thead><tr><th>Farmaco</th>${r.ceppi.map(c => `<th>${GERMI[c.germe][0]}</th>`).join("")}</tr></thead><tbody>${r.farmaci.map(f => `<tr><td>${f.coprono ? `<b>${nomeDi(f.id)}</b>` : nomeDi(f.id)}</td>${f.celle.map(x => `<td>${cella(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="aiuto">In grassetto quelli utilizzabili contro tutti i germi.</p></section>`;
     }
 
     function aggiorna() {
         const d = raccogli(), op = d.situazione === "intervento";
+        schede();
         $("campo-procedura").hidden = !op;
         $("campo-esclusa").hidden = !(d.situazione === "cistite" && d.sesso === "uomo");
         $("campo-gravidanza").hidden = d.sesso !== "donna";
@@ -476,7 +604,7 @@ if (typeof document !== "undefined") {
         const r = consiglia(d);
         $("avvisi").innerHTML = r.tipo === "profilassi" ? "" : r.avvisi.map(a => `<li>${testo(a)}</li>`).join("");
         const no = r.farmaci.filter(f => f.livello === "no");
-        const esclusi = no.length ? `<section><h2>Esclusi, e perché</h2><ul class="elenco">${no.map(f => `<li><b>${nomeDi(f.id)}</b> (${d.esiti[f.id]}). ${f.perche.map(testo).join(" ")}</li>`).join("")}</ul></section>` : "";
+        const esclusi = no.length ? `<section><h2>${r.ceppi ? "Da soli non bastano, e perché" : "Esclusi, e perché"}</h2><ul class="elenco">${no.map(f => `<li><b>${nomeDi(f.id)}</b>${r.ceppi ? "" : ` (${d.esiti[f.id]})`}. ${f.perche.map(testo).join(" ")}</li>`).join("")}</ul></section>` : "";
 
         if (r.tipo === "scegli") return mostra("", "Scegli l'intervento", "L'antibiotico cambia secondo dove si opera e se le urine sono sterili.", "");
         if (r.tipo === "nontrattare") return mostra("blu", "Non trattare", "Batteri nelle urine senza sintomi: l'antibiotico non serve, qualunque sia l'antibiogramma." + rif("eau"),
@@ -491,13 +619,17 @@ if (typeof document !== "undefined") {
         const subito = d.grave ? sezione("Cosa fare subito", ["<b>Emocolture e urinocoltura</b>, poi antibiotico endovena senza aspettare.", "<b>Ecografia o TC</b>: se c'è un'ostruzione va drenata d'urgenza.", "<b>Chiama l'anestesista</b> se pressione, respiro o coscienza peggiorano."]) : "";
         const prima = op ? sezione("Prima dell'intervento", [`<b>Tratta sempre la batteriuria</b> prima di un intervento che rompe la mucosa.${rif("eau")}`, `<b>Quanto prima</b>: una dose singola e 3–5 giorni hanno dato risultati simili nell'unico studio.${rif("eau")}`, "<b>Se il paziente ha febbre, rimanda</b>, salvo un drenaggio urgente.", ...(d.procedura === "biopsiaR" ? [`<b>Pulizia rettale con iodopovidone</b>, sempre.${rif("eau")}`] : [])]) : "";
         const sede = { rene: sezione("Durante la cura", [`<b>Se non migliora in 48–72 ore</b>: TC, cerca ostruzione o ascesso.${rif("eau")}`, `<b>Catetere presente</b>: cambialo o toglilo prima di iniziare.${rif("eau")}`]), prostata: sezione("Durante la cura", [`<b>Non massaggiare la prostata</b> nella fase acuta.${rif("eau")}`, "<b>Controlla il residuo</b>: se non urina, drena.", `<b>Se non migliora in 48–72 ore</b>: cerca un ascesso.${rif("eau")}`, `<b>Catetere presente</b>: cambialo prima di iniziare.${rif("eau")}`]), epididimo: sezione("Da non dimenticare", ["<b>Escludi la torsione</b>: vai al <a href=\"torsione.html\">percorso dedicato</a>.", `<b>Se c'è rischio sessuale</b> serve coprire anche clamidia e gonococco: l'urinocoltura non basta.${rif("eau")}`]), prostataCronica: sezione("Da non dimenticare", [`<b>Clamidia e micoplasmi</b> non crescono nell'urinocoltura: cercali a parte.${rif("eau")}`]) }[r.sede] || "";
-        if (r.tipo === "incompleto") return mostra("", r.manca === "germe" ? "Scegli il germe" : "Inserisci S, I o R", obiettivo + " Fotografa l'antibiogramma o compila a mano: bastano i farmaci che ti interessano.", subito + prima);
+        if (r.tipo === "incompleto") return mostra("", (r.manca === "germe" ? "Scegli il germe" : "Inserisci S, I o R") + (r.quale != null ? `: germe ${r.quale + 1}` : ""), obiettivo + " Fotografa l'antibiogramma o compila a mano: bastano i farmaci che ti interessano.", subito + prima);
         const di = l => r.farmaci.filter(f => f.livello === l), primo = r.scelti && r.scelti[0];
         const provvisoria = d.situazione === "asintomatica" ? "In gravidanza l'EAU propone di trattarla, con prove deboli." + rif("eau") + " " : "";
+        const insieme = r.ceppi ? tabellaCeppi(r) + (r.daChiedere.length ? sezione("Da chiedere al laboratorio", r.daChiedere.map(([id, g]) => `<b>${nomeDi(id)}</b>: non provato per ${g.join(", ")}. Se fosse attivo, coprirebbe tutti i germi.`)) : "") : "";
+        const associazioni = r.coppie && r.coppie.length && r.tipo === "associazione" ? `<section><h2>Associazioni possibili</h2><p class="aiuto">Nessun farmaco da solo è una buona scelta. Concorda l'associazione con l'infettivologo.</p>${r.coppie.map(c => `<h3>${c.farmaci.map(f => nomeDi(f.id)).join(" + ")}</h3><ul class="farmaci">${c.farmaci.map(f => `<li class="farmaco"><b>${nomeDi(f.id)}</b><p>Per ${f.contro.join(", ")}: ${f.dose}</p>${op ? "" : `<p><b>Durata:</b> ${testo(f.durata)}.</p>`}${f.perche.map(m => `<p class="aiuto">${testo(m)}</p>`).join("")}</li>`).join("")}</ul>`).join("")}</section>` : "";
+        if (r.tipo === "associazione") return mostra(d.grave ? "rosso" : "viola", r.coppie[0].farmaci.map(f => nomeDi(f.id)).join(" + "), `${provvisoria}${obiettivo} Nessun farmaco da solo copre bene tutti i germi: concorda l'associazione con l'infettivologo.`,
+            subito + associazioni + insieme + lista("Un farmaco solo, se non c'è altro", r.farmaci.filter(f => f.livello === "ris"), "Decidi con l'infettivologo.") + esclusi + prima + sede + chiama(d));
         const colore = { scelta: d.grave ? "rosso" : "viola", alternativa: d.grave ? "rosso" : "viola", riserva: "rosso", nessuno: "rosso" }[r.tipo];
         const titolo = r.tipo === "nessuno" ? "Nessun farmaco adatto" : r.tipo === "riserva" ? "Nessuna buona scelta: senti l'infettivologo" : nomeDi(primo.id);
         const frase = r.tipo === "nessuno" ? "Tra quelli inseriti nessuno va bene per questa sede. Chiama l'infettivologo, e chiedi al laboratorio se può provarne altri." : r.tipo === "riserva" ? `Resta ${r.scelti.map(f => nomeDi(f.id)).join(", ")}, ma con le riserve scritte sotto.` : `${primo.dose}.` + (op ? "" : ` Durata: ${testo(primo.durata)}.`);
-        mostra(colore, titolo, `${provvisoria}${obiettivo} ${frase}`, subito
+        mostra(colore, titolo, `${provvisoria}${obiettivo} ${r.ceppi && primo ? "Copre tutti i germi. " : ""}${frase}`, subito + insieme
             + lista("Adatti a questa sede", di("si")) + lista("Alternative", di("alt")) + lista("Solo se non c'è altro", di("ris"), "Decidi con l'infettivologo.") + esclusi + prima + sede + chiama(d));
     }
 
@@ -509,7 +641,10 @@ if (typeof document !== "undefined") {
     });
     document.querySelector("form").addEventListener("input", aggiorna);
     document.querySelector("form").addEventListener("submit", e => e.preventDefault());
-    $("svuota").addEventListener("click", () => { document.querySelector("form").reset(); chiudi(); stato(""); aggiorna(); });
+    $("svuota").addEventListener("click", () => { ceppi = [ceppoVuoto()]; attuale = 0; document.querySelector("form").reset(); chiudi(); stato(""); aggiorna(); });
+    $("ceppi").addEventListener("click", e => { const b = e.target.closest("[data-ceppo]"); if (b) { mostraCeppo(+b.dataset.ceppo); $("ceppi").querySelector("[aria-pressed=true]").focus(); } });
+    $("altro-ceppo").addEventListener("click", () => { raccogli(); ceppi.push(ceppoVuoto()); mostraCeppo(ceppi.length - 1); $("germe").focus(); });
+    $("togli-ceppo").addEventListener("click", () => { ceppi.splice(attuale, 1); mostraCeppo(Math.max(0, attuale - 1)); $("germe").focus(); });
     $("stampa").addEventListener("click", () => print());
 
     /* Foto */
@@ -530,8 +665,9 @@ if (typeof document !== "undefined") {
                 const centro = p => (p.bbox.y0 + p.bbox.y1) / 2, nomeRiga = l => l.parole.find(p => /[a-z]{5}/i.test(p.text)) || l.parole[0];
                 const file = Object.values(r.esiti).map(e => centro(nomeRiga(righe[e.riga]))).sort((a, b) => a - b), salti = file.slice(1).map((y, i) => y - file[i]).sort((a, b) => a - b), passo = salti[salti.length >> 1];
                 for (const id in r.esiti) {
-                    const e = r.esiti[id], l = righe[e.riga], ultima = l.parole.filter(p => /^\W*(S{1,2}|R{1,2}|I)\W*$/i.test(p.text)).pop();
-                    e.riquadro = l.bbox;
+                    const e = r.esiti[id], l = righe[e.riga], ultima = l.parole.filter(p => /^\W*(SE|S{1,2}|R{1,2}|I)\W*$/i.test(p.text)).pop();
+                    const b = e.voci.map(v => righe[v.riga].bbox);
+                    e.riquadro = { x0: Math.min(...b.map(x => x.x0)), y0: Math.min(...b.map(x => x.y0)), x1: Math.max(...b.map(x => x.x1)), y1: Math.max(...b.map(x => x.y1)) };
                     if (!e.dubbio && (!ultima || ultima.confidence < 70)) e.dubbio = "sbiadito";
                     if (ultima && passo && Math.abs(centro(ultima) - centro(nomeRiga(l))) > passo * 0.3) e.dubbio = "vicina";
                 }
@@ -558,12 +694,13 @@ if (typeof document !== "undefined") {
         const trovati = Object.keys(FARMACI).filter(id => r.esiti[id]);
         if (!trovati.length) { chiudi(); return stato("Non trovo farmaci con S, I o R. Riprova più da vicino, con il foglio piatto e senza ombre, oppure compila a mano.", true); }
         stato("");
-        const germe = r.germi.length === 1 ? r.germi[0] : "", box = $("verifica");
+        const germe = r.germi.length === 1 ? r.germi[0] : "", box = $("verifica"), daFare = r.altri.filter(k => !ceppi.some(c => c.germe === k));
         trovati.forEach(id => { const e = r.esiti[id]; if (!e.dubbio && e.esito !== "R" && naturale(germe, id)) e.dubbio = "naturale"; });
         box.innerHTML = `<h2 tabindex="-1">Controlla cosa ho letto</h2><p>Confronta ogni farmaco con il referto: una S al posto di una R cambia la cura.</p>
-            ${r.germi.length > 1 ? "<p class=\"attenzione\"><b>Sembrano esserci più germi</b>: fotografa un antibiogramma alla volta, altrimenti gli esiti si mescolano.</p>" : ""}
-            ${r.ceppo > 1 ? `<p class="attenzione"><b>Questo è il ceppo ${r.ceppo}</b>: nel referto c'è almeno un altro germe, con il suo antibiogramma. La terapia deve coprirli entrambi.</p>` : ""}
+            ${r.germi.length > 1 ? "<p class=\"attenzione\"><b>Sembrano esserci più germi</b>: fotografa una tabella alla volta, altrimenti gli esiti si mescolano. Poi scegli qui il germe di questa.</p>" : ""}
+            ${daFare.length || (r.ceppo > 1 && !r.altri.length && !ceppi.some(c => c.germe && c.germe !== germe)) ? `<p class="attenzione"><b>Questo è il ceppo ${r.ceppo}</b>: nel referto c'è anche ${daFare.length ? daFare.map(k => GERMI[k][0]).join(", ") : "almeno un altro germe"}. Dopo aver confermato, fotografa anche quell'antibiogramma: la cura deve coprirli tutti.</p>` : ""}
             <div class="letto germe${germe ? "" : " dubbio"}"><label for="l-germe">Germe</label><select id="l-germe">${$("germe").innerHTML}</select></div>
+            <label class="spunta"><input type="checkbox" id="l-esbl"${r.esbl ? " checked" : ""}><span>Il referto segnala <b>ESBL</b></span></label>
             <div class="letti"></div>
             ${r.ignote.length ? "<div><b>Righe che non uso</b><p class=\"aiuto\">Farmaci non previsti dalla pagina o letti male.</p><ul class=\"elenco\" id=\"ignote\"></ul></div>" : ""}
             <p id="restano" role="status"></p>
@@ -585,7 +722,7 @@ if (typeof document !== "undefined") {
             else { const c = document.createElement("code"); c.textContent = righe[e.riga]; v.append(c); }
             const c = document.createElement("div");
             c.className = "conferma";
-            c.innerHTML = `<span>${e.dubbio ? `<b>Da confermare.</b> ${MOTIVI_ESITO[e.dubbio]}` : ""}</span>${e.dubbio && e.esito ? "<button type=\"button\" class=\"giusto\">È giusto</button>" : ""}<button type="button" class="togli">Togli</button>`;
+            c.innerHTML = `<span>${e.dubbio ? `<b>Da confermare.</b> ${MOTIVI_ESITO[e.dubbio]}${e.dubbio === "ripetuto" ? " Letti: " + e.voci.map(x => `${x.variante ? x.variante + " " : ""}${x.esito || "?"}`).join(", ") + "." : ""}` : ""}</span>${e.dubbio && e.esito ? "<button type=\"button\" class=\"giusto\">È giusto</button>" : ""}<button type="button" class="togli">Togli</button>`;
             v.append(c);
             const conferma = () => { if (v.classList.contains("dubbio")) { v.classList.replace("dubbio", "confermato"); c.querySelector("span").textContent = "Confermato"; const g = c.querySelector(".giusto"); if (g) g.remove(); conta(); } };
             const g = c.querySelector(".giusto");
@@ -598,13 +735,19 @@ if (typeof document !== "undefined") {
         box.hidden = false;
         $("annulla").addEventListener("click", chiudi);
         $("usa").addEventListener("click", () => {
+            //Un germe diverso da quello già inserito diventa un ceppo in più
+            const pieno = ceppi[attuale].germe && Object.keys(ceppi[attuale].esiti).length, stesso = ceppi.findIndex(c => c.germe === sg.value);
+            if (stesso >= 0) attuale = stesso; else if (pieno) { ceppi.push(ceppoVuoto()); attuale = ceppi.length - 1; }
             document.querySelectorAll(".esito input").forEach(i => { i.checked = false; });
+            $("esbl").checked = $("l-esbl").checked;
             lista.querySelectorAll("input:checked").forEach(i => { document.querySelector(`input[name="e-${i.name.slice(2)}"][value="${i.value}"]`).checked = true; });
             $("germe").value = sg.value;
             if ([...$("rari").querySelectorAll("input:checked")].length) $("rari").parentNode.open = true;
             $("incolla").value = "";
+            const mancano = r.altri.filter(k => !ceppi.some(c => c.germe === k) && k !== sg.value);
             chiudi();
             aggiorna();
+            if (mancano.length) stato(`Manca ancora ${mancano.map(k => GERMI[k][0]).join(", ")}: fotografa anche il suo antibiogramma.`);
             $("decisione").scrollIntoView({ block: "start" });
         });
         box.querySelector("h2").focus({ preventScroll: true });
@@ -633,4 +776,4 @@ if (typeof document !== "undefined") {
     aggiorna();
 }
 
-if (typeof module !== "undefined") module.exports = { FARMACI, GERMI, SEDI, PROCEDURE, FONTI_ANTIBIOGRAMMA, consiglia, valutaFarmaco, naturale, leggiRiga, leggiAntibiogramma, unisciEsiti };
+if (typeof module !== "undefined") module.exports = { FARMACI, GERMI, SEDI, PROCEDURE, FONTI_ANTIBIOGRAMMA, consiglia, valutaFarmaco, naturale, leggiRiga, leggiAntibiogramma, unisciEsiti, tornaConMic, conEsbl };
