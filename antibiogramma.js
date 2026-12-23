@@ -324,7 +324,7 @@ const GERMI_TESTO = [
 ];
 
 const MOTIVI_ESITO = {
-    nome: "Il nome del farmaco si leggeva male.", associazione: "Forse è un'associazione di due farmaci: controlla il nome.", manca: "S, I o R non si legge: sceglilo tu.", doppio: "Sulla riga ci sono risultati diversi.",
+    nome: "Il nome del farmaco si leggeva male.", associazione: "Forse è un'associazione di due farmaci: controlla il nome.", manca: "S, I o R non si legge: sceglilo tu.", bnd: "Il laboratorio non dà un giudizio (BND, limite non disponibile): togli la riga.", vicina: "La lettera non è bene in linea con il nome: controlla che non sia della riga vicina.", doppio: "Sulla riga ci sono risultati diversi.",
     discorde: "Due letture della foto hanno dato risultati diversi.", unica: "L'ho trovato in una sola lettura su due.", sbiadito: "La lettera è poco leggibile.", ripetuto: "Il farmaco compare due volte con risultati diversi.", naturale: "Risultato improbabile per questo germe.", i: "«I» cambia la dose: controlla."
 };
 
@@ -354,7 +354,7 @@ function leggiRiga(testo, seguente) {
     if (!aggiunta && (ignote || /^\s*[\/+]/.test(s.slice(fine))) && ["ceftazidima", "ampicillina", "cefepime", "meropenem", "imipenem", "trimetoprim"].includes(id)) dubbio = "associazione";
     //Risultato: solo una S, I o R isolata, non i limiti di riferimento (S<=8 R>8)
     const intera = s.slice(fine), senza = intera.replace(/\b[SIR]\s*(<|>|≤|≥|=)\s*=?\s*[\d.,]+/g, " ");
-    const lettere = x => new Set([...x.matchAll(/(?<![A-Z0-9])(SENSIBIL\w*|SUSCEPTIBLE|RESISTENT\w*|RESISTANT|INTERMEDI\w*|[SIR])(?![A-Z0-9])/g)].map(m => m[1][0]));
+    const lettere = x => new Set([...x.matchAll(/(?<![A-Z0-9])(SENSIBIL\w*|SUSCEPTIBLE|RESISTENT\w*|RESISTANT|INTERMEDI\w*|S{1,2}|R{1,2}|I)(?![A-Z0-9])/g)].map(m => m[1][0]));
     let coda = senza, trovati = lettere(senza);
     if (!trovati.size) {
         //Referti con la lettera prima della MIC ("S <=1"): i limiti invece vanno sempre in coppia, S e R
@@ -364,6 +364,7 @@ function leggiRiga(testo, seguente) {
         else if (!l.size && /\d\s+[|!1L\]\[]\s*$/.test(intera)) { trovati = new Set("I"); }
     }
     if (/SENSIBILE\s+(A|AD)\s+(DOSE|ESPOSIZ)/.test(coda)) { trovati.clear(); trovati.add("I"); }
+    if (!trovati.size && /\bBND\b/.test(coda)) return { id, esito: null, dubbio: "bnd" };
     if (trovati.size !== 1) return { id, esito: null, dubbio: trovati.size ? "doppio" : "manca" };
     const esito = [...trovati][0];
     return { id, esito, dubbio: dubbio || (esito === "I" ? "i" : false) };
@@ -371,17 +372,19 @@ function leggiRiga(testo, seguente) {
 
 function leggiAntibiogramma(righe) {
     const esiti = {}, germi = new Set(), ignote = [];
+    let ceppo = 0;
     righe.forEach((t, i) => {
-        const s = t.toUpperCase();
+        const s = t.toUpperCase(), c0 = s.match(/\b(?:CEPPO|ISOLATO|ATB:?)\s*N?[.°]?\s*([2-9])\b/);
+        if (c0) ceppo = +c0[1];
         GERMI_TESTO.forEach(([k, re]) => { if (re.test(s)) germi.add(k); });
         const r = leggiRiga(t, righe[i + 1]);
         //Una riga con S, I o R in fondo ma senza un farmaco noto va mostrata, non persa in silenzio
-        if (!r) { if (/[A-Z]{5,}.*(?<![A-Z0-9])[SIR]\W*$/.test(s)) ignote.push(t.trim()); return; }
+        if (!r) { if (!/(?<![<>])=|ANTIBIOTIC|\bMIC\b/.test(s) && /[A-Z]{5,}.*(?<![A-Z0-9])[SIR]\W*$/.test(s)) ignote.push(t.trim()); return; }
         const c = esiti[r.id];
         if (c) { if (c.esito !== r.esito) c.dubbio = "ripetuto"; return; }
         esiti[r.id] = Object.assign(r, { riga: i });
     });
-    return { esiti, germi: [...germi], ignote };
+    return { esiti, germi: [...germi], ignote, ceppo };
 }
 
 function unisciEsiti(a, b) {
@@ -389,11 +392,11 @@ function unisciEsiti(a, b) {
     for (const id of Object.keys(FARMACI)) {
         const x = a.esiti[id], y = b.esiti[id];
         if (!x && !y) continue;
-        if (x && y && x.esito === y.esito) esiti[id] = Object.assign({}, x, { dubbio: x.dubbio && y.dubbio ? x.dubbio : ["associazione", "ripetuto", "i"].find(m => m === x.dubbio || m === y.dubbio) || false });
+        if (x && y && x.esito === y.esito) esiti[id] = Object.assign({}, x, { dubbio: x.dubbio && y.dubbio ? x.dubbio : ["associazione", "ripetuto", "vicina", "i"].find(m => m === x.dubbio || m === y.dubbio) || false });
         else if (x && y) esiti[id] = Object.assign({}, x.esito ? x : y, { dubbio: "discorde" });
         else esiti[id] = Object.assign({}, x || y, { dubbio: (x || y).dubbio || "unica" });
     }
-    return { esiti, germi: [...new Set(a.germi.concat(b.germi))], ignote: a.ignote };
+    return { esiti, germi: [...new Set(a.germi.concat(b.germi))], ignote: a.ignote, ceppo: a.ceppo || b.ceppo };
 }
 
 /* ---------- 4. Interfaccia ---------- */
@@ -523,21 +526,30 @@ if (typeof document !== "undefined") {
             await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
             const leggi = async tela => {
                 const righe = await righeDaTela(worker, tela), r = leggiAntibiogramma(righe.map(l => l.text));
+                //Distanza tra due farmaci vicini: serve a capire se la lettera è davvero della stessa riga
+                const centro = p => (p.bbox.y0 + p.bbox.y1) / 2, nomeRiga = l => l.parole.find(p => /[a-z]{5}/i.test(p.text)) || l.parole[0];
+                const file = Object.values(r.esiti).map(e => centro(nomeRiga(righe[e.riga]))).sort((a, b) => a - b), salti = file.slice(1).map((y, i) => y - file[i]).sort((a, b) => a - b), passo = salti[salti.length >> 1];
                 for (const id in r.esiti) {
-                    const e = r.esiti[id], l = righe[e.riga], ultima = l.parole.filter(p => /^\W*[SIR]\W*$/i.test(p.text)).pop();
+                    const e = r.esiti[id], l = righe[e.riga], ultima = l.parole.filter(p => /^\W*(S{1,2}|R{1,2}|I)\W*$/i.test(p.text)).pop();
                     e.riquadro = l.bbox;
                     if (!e.dubbio && (!ultima || ultima.confidence < 70)) e.dubbio = "sbiadito";
+                    if (ultima && passo && Math.abs(centro(ultima) - centro(nomeRiga(l))) > passo * 0.3) e.dubbio = "vicina";
                 }
                 return r;
             };
-            const quanti = r => Object.keys(r.esiti).length;
+            const quanti = r => Object.keys(r.esiti).length, completi = r => Object.values(r.esiti).filter(e => e.esito).length;
             let tela = null, meglio = null;
+            const tenta = async (quarti, isola) => {
+                const intera = inTela(img, quarti), t = spiana(spiana(raddrizza(isola ? isolaFoglio(intera) : intera))), r = await leggi(togliLinee(prepara(t, false)));
+                if (!meglio || completi(r) > completi(meglio) || completi(r) === completi(meglio) && quanti(r) > quanti(meglio)) { meglio = r; tela = t; }
+            };
             for (const quarti of [0, 1, 3, 2]) {
-                const t = raddrizza(isolaFoglio(inTela(img, quarti))), r = await leggi(prepara(t, false));
-                if (!meglio || quanti(r) > quanti(meglio)) { meglio = r; tela = t; }
+                await tenta(quarti, true);
+                //Tanti nomi e pochi risultati: forse il foglio è stato ritagliato male, riprova con la foto intera
+                if (quanti(meglio) >= 3 && completi(meglio) < quanti(meglio) / 2) await tenta(quarti, false);
                 if (quanti(meglio) >= 3) break;
             }
-            return Object.assign(unisciEsiti(meglio, await leggi(prepara(tela, true))), { tela });
+            return Object.assign(unisciEsiti(meglio, await leggi(togliLinee(prepara(tela, true)))), { tela });
         } finally { URL.revokeObjectURL(url); }
     }
 
@@ -550,6 +562,7 @@ if (typeof document !== "undefined") {
         trovati.forEach(id => { const e = r.esiti[id]; if (!e.dubbio && e.esito !== "R" && naturale(germe, id)) e.dubbio = "naturale"; });
         box.innerHTML = `<h2 tabindex="-1">Controlla cosa ho letto</h2><p>Confronta ogni farmaco con il referto: una S al posto di una R cambia la cura.</p>
             ${r.germi.length > 1 ? "<p class=\"attenzione\"><b>Sembrano esserci più germi</b>: fotografa un antibiogramma alla volta, altrimenti gli esiti si mescolano.</p>" : ""}
+            ${r.ceppo > 1 ? `<p class="attenzione"><b>Questo è il ceppo ${r.ceppo}</b>: nel referto c'è almeno un altro germe, con il suo antibiogramma. La terapia deve coprirli entrambi.</p>` : ""}
             <div class="letto germe${germe ? "" : " dubbio"}"><label for="l-germe">Germe</label><select id="l-germe">${$("germe").innerHTML}</select></div>
             <div class="letti"></div>
             ${r.ignote.length ? "<div><b>Righe che non uso</b><p class=\"aiuto\">Farmaci non previsti dalla pagina o letti male.</p><ul class=\"elenco\" id=\"ignote\"></ul></div>" : ""}
