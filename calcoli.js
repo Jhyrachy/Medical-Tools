@@ -45,11 +45,11 @@ const PMC = "https://pmc.ncbi.nlm.nih.gov/articles/";
 const FONTI_CALCOLI = [
     ["eau", "EAU Guidelines on Urolithiasis, 2026, p. 8–79.", "https://uroweb.org/guidelines/urolithiasis", true],
     ["aua", "Pearle MS, Matlaga BR et al. Surgical Management of Kidney and Ureteral Stones: AUA Guideline (2026). Raccomandazioni 1–61, p. 2–6.", "https://www.auanet.org/guidelines-and-quality/guidelines/kidney-stones-surgical-management-guideline", true],
-    ["size", "Jendeberg J et al. Size matters: the width and location of a ureteral stone accurately predict the chance of spontaneous passage. Eur Radiol 2017;27:4775.", PMC + "PMC5635101/", "passaggi"],
-    ["met", "Efficacy of alpha-blockers in medical expulsive therapy for ureteral stones: a systematic review and meta-analysis, 2010–2025. Arab J Urol.", PMC + "PMC12777816/", "passaggi"],
-    ["colica", "Krieger A et al. Questionable role of opioids for analgesia in renal colic and its urological interventions. BJUI Compass 2025;6:e70038.", PMC + "PMC12152362/", "passaggi"],
-    ["fans", "Tessitore A et al. Ketorolac analgesia in the emergency department in adults: a systematic review and meta-analysis. Clin Exp Emerg Med 2026;13:140. Dosi nella colica renale.", PMC + "PMC13346938/", "passaggi"],
-    ["core", "Kidney Stone Pathophysiology, Evaluation and Management: Core Curriculum 2023. Am J Kidney Dis.", PMC + "PMC11370273/", "passaggi"]
+    ["size", "Jendeberg J et al. Size matters: the width and location of a ureteral stone accurately predict the chance of spontaneous passage. Eur Radiol 2017;27:4775.", PMC + "PMC5635101/", true],
+    ["met", "Efficacy of alpha-blockers in medical expulsive therapy for ureteral stones: a systematic review and meta-analysis, 2010–2025. Arab J Urol.", PMC + "PMC12777816/", true],
+    ["colica", "Krieger A et al. Questionable role of opioids for analgesia in renal colic and its urological interventions. BJUI Compass 2025;6:e70038.", PMC + "PMC12152362/", true],
+    ["fans", "Tessitore A et al. Ketorolac analgesia in the emergency department in adults: a systematic review and meta-analysis. Clin Exp Emerg Med 2026;13:140. Dosi nella colica renale.", PMC + "PMC13346938/", true],
+    ["core", "Kidney Stone Pathophysiology, Evaluation and Management: Core Curriculum 2023. Am J Kidney Dis.", PMC + "PMC11370273/", true]
 ];
 
 if (typeof module !== "undefined") module.exports = { ESPULSIONE, probabilita, tecniche, pianoCalcolo, FONTI_CALCOLI };
@@ -64,7 +64,7 @@ if (typeof document !== "undefined") {
     riempiRif(rif);
 
     const DOLORE = [
-        `<b>FANS per primo</b>,${rif("eau")} se i reni funzionano e non ci sono controindicazioni: diclofenac 75 mg im, oppure ketorolac 10 mg ev, che in uno studio ha funzionato quanto 20 e 30 mg.${rif("fans")}`,
+        `<b>FANS per primo</b>,${rif("eau")} se i reni funzionano e non ci sono controindicazioni: diclofenac 75 mg im, oppure ketorolac 10 mg ev, che in uno studio ha funzionato quanto 20 e 30 mg.${rif("colica")}`,
         `<b>Paracetamolo 1 g ev</b> se il FANS non si può dare: gravidanza, insufficienza renale, rene unico, ulcera, anticoagulanti, cuore a rischio (soprattutto il diclofenac).${rif("colica")}`,
         `<b>Oppioide solo se non bastano</b>: dà più vomito e più richieste di altri farmaci.${rif("colica")} Per esempio tramadolo, non petidina.${rif("eau")}`,
         `<b>Antispastici</b>: aggiunti al FANS non danno altro sollievo.${rif("eau")}`,

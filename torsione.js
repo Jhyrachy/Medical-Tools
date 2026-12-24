@@ -30,13 +30,12 @@ function valutaTorsione({ risposte, eta, forte, risolto, eco }) {
 
 const FONTI_TORSIONE = [
     ["eau", "EAU Guidelines on Paediatric Urology, aggiornamento marzo 2026. Capitolo 8, Acute scrotum, p. 29–32.", "https://uroweb.org/guidelines/paediatric-urology/chapter/acute-scrotum", true],
-    ["twist", "Barbosa JA et al. Development and initial validation of a scoring system to diagnose testicular torsion in children. J Urol 2013;189:1859–64. Punteggio e soglie confermati nei testi completi delle fonti 3 e 4.", "https://radiopaedia.org/articles/twist-score-1", false],
     ["adulti", "Barbosa JABA et al. Validation of the TWIST score for testicular torsion in adults. Int Urol Nephrol 2021;53:7–11.", "https://doi.org/10.1007/s11255-020-02618-4", true],
     ["valida", "Hisamatsu E et al. Validation of testicular workup for ischemia and suspected torsion score in patients with acute scrotum. J Pediatr Urol 2022;18:684–90.", "https://doi.org/10.1016/j.jpurol.2022.07.013", true],
     ["mellick", "Mellick LB et al. A systematic review of testicle survival time after a torsion event. Pediatr Emerg Care 2019;35:821–5. Percentuali: tabella 1, gruppo I. Atrofia: p. 824.", "https://doi.org/10.1097/PEC.0000000000001287", true],
     ["trauma", "EAU Guidelines on Urological Trauma, aggiornamento marzo 2026: trauma testicolare, p. 34–39.", "https://uroweb.org/guidelines/urological-trauma", true],
     ["infezioni", "EAU Guidelines on Urological Infections, aggiornamento marzo 2026: epididimite acuta, p. 44–46.", "https://uroweb.org/guidelines/urological-infections", true],
-    ["sessions", "Sessions AE et al. Testicular torsion: direction, degree, duration and disinformation. J Urol 2003;169:663–5.", "https://pubmed.ncbi.nlm.nih.gov/12544339/", false]
+    ["verso", "Harvey M, Chanwai G, Cave G. Manual Testicular Detorsion under Propofol Sedation. Case Rep Med 2009;2009:529346. doi:10.1155/2009/529346. Riporta la casistica di Sessions (J Urol 2003): torsione verso l'interno in 108 casi su 162.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2760202/", true]
 ];
 
 if (typeof module !== "undefined") module.exports = { SEGNI, SALVATI, FONTI_TORSIONE, valutaTorsione };
@@ -56,7 +55,7 @@ if (typeof document !== "undefined") {
     const DETORSIONE = [
         `<b>Solo se non ritarda la sala</b>, con analgesia.${rif("eau")}`,
         `<b>Ruota verso l'esterno</b>, verso la coscia, come aprire un libro.${rif("eau")} Possono servire più giri.`,
-        `<b>Se il dolore aumenta o senti resistenza, fermati.</b>${rif("eau")} Puoi provare al contrario: in circa 1 caso su 3 la torsione è nell'altro verso.${rif("sessions")}`,
+        `<b>Se il dolore aumenta o senti resistenza, fermati.</b>${rif("eau")} Puoi provare al contrario: in circa 1 caso su 3 la torsione è nell'altro verso.${rif("verso")}`,
         `<b>Riesce</b> se i sintomi passano subito e l'esame torna normale.${rif("eau")}`,
         `<b>Va operato comunque, subito</b>: dopo la manovra in sala c'era ancora una torsione residua in 17 pazienti su 53, e 11 di loro non avevano più dolore.${rif("eau")}`];
     const INTERVENTO = ["Detorci e avvolgi il testicolo in garze calde. Rivaluta dopo alcuni minuti: colore e sanguinamento al taglio dell'albuginea.", `Se è vitale, fissalo. Orchiectomia solo se è chiaramente necrotico.${rif("eau")}`, `Fissa anche l'altro testicolo nello stesso intervento, non in un secondo tempo.${rif("eau")}`];

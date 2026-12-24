@@ -1,10 +1,10 @@
 /* Diario minzionale: poliuria, poliuria notturna, capacità vescicale. */
 const PMCD = "https://pmc.ncbi.nlm.nih.gov/articles/";
 const FONTI_DIARIO = [
-    ["luts", "EAU Guidelines on the Management of Non-neurogenic Male Lower Urinary Tract Symptoms (LUTS), aggiornamento marzo 2026.", "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts", "passaggi"],
-    ["f1000", "Fine ND, Weiss JP, Wein AJ. Nocturia: consequences, classification, and management. F1000Research 2017;6. doi:10.12688/f1000research.11979.1. Tabella 2: gli indici del diario.", PMCD + "PMC5583737/", "passaggi"],
-    ["wjm", "Hou XY, Zhang L, Zhang ZJ, et al. Nocturia: An overview of current evaluation and treatment strategies. World J Methodol 2025;15(4). doi:10.5662/wjm.v15.i4.104696.", PMCD + "PMC12400380/", "passaggi"],
-    ["tzu", "Chang TL, Kuo HC. Nocturia, nocturnal polyuria, and nocturnal enuresis in adults: What we know and what we do not know. Tzu Chi Med J 2024;36(4):370–376. doi:10.4103/tcmj.tcmj_53_24.", PMCD + "PMC11483088/", "passaggi"]
+    ["luts", "EAU Guidelines on the Management of Non-neurogenic Male Lower Urinary Tract Symptoms (LUTS), aggiornamento marzo 2026.", "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts", true],
+    ["f1000", "Fine ND, Weiss JP, Wein AJ. Nocturia: consequences, classification, and management. F1000Research 2017;6. doi:10.12688/f1000research.11979.1. Tabella 2: gli indici del diario.", PMCD + "PMC5583737/", true],
+    ["wjm", "Hou XY, Zhang L, Zhang ZJ, et al. Nocturia: An overview of current evaluation and treatment strategies. World J Methodol 2025;15(4). doi:10.5662/wjm.v15.i4.104696.", PMCD + "PMC12400380/", true],
+    ["tzu", "Chang TL, Kuo HC. Nocturia, nocturnal polyuria, and nocturnal enuresis in adults: What we know and what we do not know. Tzu Chi Med J 2024;36(4):370–376. doi:10.4103/tcmj.tcmj_53_24.", PMCD + "PMC11483088/", true]
 ];
 //giorni: [{ g: [ml di giorno], n: [ml di notte], m: prima del mattino }]
 function analizza(giorni, { eta, peso, sonno }) {

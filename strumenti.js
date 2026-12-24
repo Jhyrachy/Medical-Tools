@@ -1,6 +1,6 @@
 /* Parti comuni ai percorsi decisionali: fonti numerate e lettura del modulo */
 
-//fonti: [chiave, testo, indirizzo, letta]. letta = true: riscontrata sul testo completo; "passaggi": letti nell'originale solo i passaggi usati; false: solo estratti
+//fonti: [chiave, testo, indirizzo, true]. Ogni frase che cita una fonte va riscontrata sull'originale: niente fonti viste solo in estratto
 //Una pagina che usa solo una parte dell'elenco dichiara le sue in <body data-fonti="srh,aua">
 const fontiPagina = fonti => {
     const usate = typeof document !== "undefined" && document.body.dataset.fonti;
@@ -20,7 +20,7 @@ function creaRif(tutte) {
 
 function elencoFonti(tutte) {
     const fonti = fontiPagina(tutte);
-    return "<ol class=\"elenco\">" + fonti.map((f, i) => `<li id="fonte-${i + 1}"><a href="${f[2]}">${f[1]}</a> ${f[3] === "passaggi" ? "<b>Letti nell'originale i passaggi usati qui.</b>" : f[3] ? "" : "Consultata solo su estratti: aprila prima di affidartici."}</li>`).join("") + "</ol>";
+    return "<ol class=\"elenco\">" + fonti.map((f, i) => `<li id="fonte-${i + 1}"><a href="${f[2]}">${f[1]}</a></li>`).join("") + "</ol>";
 }
 
 const elenco = voci => `<ul class="elenco">${voci.map(v => `<li>${v}</li>`).join("")}</ul>`;

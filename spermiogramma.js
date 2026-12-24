@@ -24,8 +24,8 @@ const PMC = "https://pmc.ncbi.nlm.nih.gov/articles/";
 const FONTI_SPERMIOGRAMMA = [
     ["oms", "World Health Organization. WHO laboratory manual for the examination and processing of human semen, sesta edizione. Ginevra, 2021. Pagine stampate.", "https://www.who.int/publications/i/item/9789240030787", true],
     ["srh", "EAU Guidelines on Sexual and Reproductive Health, aggiornamento marzo 2026, capitolo 11, infertilità maschile.", "https://uroweb.org/guidelines/sexual-and-reproductive-health", true],
-    ["fertile", "Pozzi E, Belladelli F, Boeri L, et al. Contemporary Diagnostic Work-Up for Male Infertility: Emphasizing Comprehensive Baseline Assessment. World J Mens Health 2025;43(2):265. doi:10.5534/wjmh.240069.", PMC + "PMC11937355/", "passaggi"],
-    ["seconda", "Boeri L, Pozzi E, Capogrosso P, et al. Infertile men with semen parameters above WHO reference limits at first assessment may deserve a second semen analysis: Challenging the guidelines in the real-life scenario. PLoS One 2023;18(1):e0280519. doi:10.1371/journal.pone.0280519.", PMC + "PMC9851544/", "passaggi"]
+    ["fertile", "Pozzi E, Belladelli F, Boeri L, et al. Contemporary Diagnostic Work-Up for Male Infertility: Emphasizing Comprehensive Baseline Assessment. World J Mens Health 2025;43(2):265. doi:10.5534/wjmh.240069.", PMC + "PMC11937355/", true],
+    ["seconda", "Boeri L, Pozzi E, Capogrosso P, et al. Infertile men with semen parameters above WHO reference limits at first assessment may deserve a second semen analysis: Challenging the guidelines in the real-life scenario. PLoS One 2023;18(1):e0280519. doi:10.1371/journal.pone.0280519.", PMC + "PMC9851544/", true]
 ];
 
 //Tra quali centili cade un valore, nella popolazione di uomini che hanno concepito entro un anno
@@ -259,7 +259,7 @@ if (typeof document !== "undefined") {
 
     //Che cosa significa un valore basso: una frase sola
     const SIGNIFICATO = {
-        volume: `Prima causa: campione incompleto. Poi eiaculazione retrograda, ostruzione, vescicole seminali assenti.${rif("oms:10/15", "srh:133/154")}`,
+        volume: `Prima causa: campione incompleto. Poi eiaculazione retrograda, ostruzione, vescicole seminali assenti.${rif("oms:10/15", "srh:70")}`,
         ph: `Conta solo se è basso: manca il liquido alcalino delle vescicole seminali.${rif("oms:17")}`,
         conc: `Dipende anche da quanto liquido c'è: guarda insieme il numero totale.${rif("oms:10")}`,
         totale: `È il numero che descrive meglio quanto produce il testicolo.${rif("oms:10", "srh:129")}`,
@@ -320,10 +320,10 @@ if (typeof document !== "undefined") {
         const sezioni = [], sez = (t, v) => { v = v.filter(Boolean); if (v.length) sezioni.push(`<section><h2>${t}</h2>${elenco(v)}</section>`); };
         if (["azoospermia-prima", "ripeti"].includes(r.quadro)) sez("Cosa fare adesso", [
             r.zero && `<b>Chiedi la centrifugazione</b>: 3.000 g per 15 minuti e ricerca nel sedimento.${rif("srh:130")}`, RIPETERE, RACCOLTA,
-            r.zero && d.volume != null && d.volume < 1.4 && `<b>Cerca spermatozoi nelle urine</b> dopo l'eiaculazione.${rif("srh:154")}`,
+            r.zero && d.volume != null && d.volume < 1.4 && `<b>Cerca spermatozoi nelle urine</b> dopo l'eiaculazione.${rif("srh:71")}`,
             r.esami.includes("congela") && VOCI.congela, r.grave && "<b>FSH e testosterone subito</b>: non serve aspettare il secondo esame.", `<b>Visita già ora</b>: se senti una massa, ecografia subito.`]);
         if (["azoospermia", "confermato"].includes(r.quadro)) sez("Cosa fare adesso", [...COMPLETO, ...r.esami.map(x => VOCI[x]),
-            r.zero && d.volume != null && d.volume < 1.4 && `<b>Cerca spermatozoi nelle urine</b> dopo l'eiaculazione.${rif("srh:154")}`,
+            r.zero && d.volume != null && d.volume < 1.4 && `<b>Cerca spermatozoi nelle urine</b> dopo l'eiaculazione.${rif("srh:71")}`,
             r.ostruzione && `<b>Palpa i deferenti</b>: la loro assenza sfugge spesso.${rif("srh:133")} <b>Ecografia transrettale</b> se sospetti un'ostruzione.${rif("srh:135")}`,
             d.varicocele && !r.zero && `<b>Varicocele palpabile con seme alterato</b>: valuta la correzione.${rif("srh:147")}`]);
         if (r.quadro === "normale") sez("Cosa fare adesso", ["<b>Se la coppia non concepisce</b>, visita comunque lui e studia lei.", `<b>Un secondo esame</b> ha senso se i testicoli sono piccoli o l'FSH è alto: in uno studio il secondo era alterato più spesso.${rif("seconda")}`]);

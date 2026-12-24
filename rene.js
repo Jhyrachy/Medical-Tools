@@ -1,13 +1,11 @@
 /* Tumore del rene: RENAL, PADUA e SPARE, rischio dopo l'intervento, cisti di Bosniak, IMDC. */
 const PMCR = "https://pmc.ncbi.nlm.nih.gov/articles/";
 const FONTI_RENE = [
-    ["eau", "EAU Guidelines on Renal Cell Carcinoma, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/renal-cell-carcinoma", "passaggi"],
-    ["oconnor", "O'Connor E, Timm B, Lawrentschuk N, Ischia J. Open partial nephrectomy: current review. Transl Androl Urol 2020;9(6):3149–3159. doi:10.21037/tau-20-474. Tabella 3: punti di RENAL e PADUA.", PMCR + "PMC7807322/", "passaggi"],
-    ["corradi", "Corradi R, Vertosick E, Nguyen D, et al. Nephrometry scores and perioperative outcomes following robotic partial nephrectomy. Int Braz J Urol 2017;43(6):1075–1083. doi:10.1590/S1677-5538.IBJU.2016.0571.", PMCR + "PMC5734070/", "passaggi"],
-    ["trifecta", "Karamık K, Aktaş Y, Erdemir AG, et al. Predicting Strict Trifecta Outcomes after Robot-Assisted Partial Nephrectomy: Comparison of RENAL, PADUA, and C-Index Scores. J Kidney Cancer VHL 2021;8(4):1–12. doi:10.15586/jkcvhl.v8i4.183.", PMCR + "PMC8490181/", "passaggi"],
-    ["annals", "Arora M, Randhawa LS, Lakhera D, et al. Interobserver reproducibility of RENAL nephrometry score in comparison to simplified PADUA Renal nephrometry score. Urol Ann 2023;15(4):373–382. doi:10.4103/ua.ua_37_23. Punti SPARE e immagini TC.", PMCR + "PMC10699184/", "passaggi"],
-    ["kutikov", "Kutikov A, Uzzo RG. The R.E.N.A.L. nephrometry score: a comprehensive standardized system for quantitating renal tumor size, location and depth. J Urol 2009;182(3):844–853. doi:10.1016/j.juro.2009.05.035. Articolo originale.", "https://doi.org/10.1016/j.juro.2009.05.035", false],
-    ["ficarra", "Ficarra V, Novara G, Secco S, et al. Preoperative aspects and dimensions used for an anatomical (PADUA) classification of renal tumours in patients who are candidates for nephron-sparing surgery. Eur Urol 2009;56(5):786–793. doi:10.1016/j.eururo.2009.07.040. Articolo originale.", "https://doi.org/10.1016/j.eururo.2009.07.040", false]
+    ["eau", "EAU Guidelines on Renal Cell Carcinoma, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/renal-cell-carcinoma", true],
+    ["oconnor", "O'Connor E, Timm B, Lawrentschuk N, Ischia J. Open partial nephrectomy: current review. Transl Androl Urol 2020;9(6):3149–3159. doi:10.21037/tau-20-474. Tabella 3: punti di RENAL e PADUA.", PMCR + "PMC7807322/", true],
+    ["corradi", "Corradi R, Vertosick E, Nguyen D, et al. Nephrometry scores and perioperative outcomes following robotic partial nephrectomy. Int Braz J Urol 2017;43(6):1075–1083. doi:10.1590/S1677-5538.IBJU.2016.0571.", PMCR + "PMC5734070/", true],
+    ["trifecta", "Karamık K, Aktaş Y, Erdemir AG, et al. Predicting Strict Trifecta Outcomes after Robot-Assisted Partial Nephrectomy: Comparison of RENAL, PADUA, and C-Index Scores. J Kidney Cancer VHL 2021;8(4):1–12. doi:10.15586/jkcvhl.v8i4.183.", PMCR + "PMC8490181/", true],
+    ["annals", "Arora M, Randhawa LS, Lakhera D, et al. Interobserver reproducibility of RENAL nephrometry score in comparison to simplified PADUA Renal nephrometry score. Urol Ann 2023;15(4):373–382. doi:10.4103/ua.ua_37_23. Punti SPARE e immagini TC.", PMCR + "PMC10699184/", true]
 ];
 //d = diametro in cm; eso, vic, polo 1–3; long, bordo, seno, via 1–2
 function nefrometria(x) {
@@ -66,7 +64,7 @@ if (typeof document !== "undefined") {
                 t.startsWith("T1") && !fragile && `<b>Nefrectomia parziale</b>, se fattibile. Nei T1 è la raccomandazione forte.${rif("eau:35")}`,
                 t.startsWith("T2") && !fragile && (unico ? `<b>Nefrectomia parziale se tecnicamente possibile</b>: rene unico o insufficienza renale.${rif("eau:35")}` : `<b>Nefrectomia radicale</b> laparoscopica o robotica.${rif("eau:40")}`),
                 t === "T1a" && `<b>Sorveglianza attiva</b>: possibile se non serve trattare subito${d < 2 ? ", soprattutto sotto 2 cm" : ""}. Biopsia in casi selezionati.${rif("eau:24/44")}`,
-                fragile && t.startsWith("T1") && `<b>Non operabile</b>: ablazione o radioterapia stereotassica. Prima biopsia, in un tempo separato.${rif("eau:44")}`,
+                fragile && t.startsWith("T1") && `<b>Non operabile</b>: ablazione o radioterapia stereotassica. Prima biopsia, in un tempo separato.${rif("eau:41/44")}`,
                 fragile && t.startsWith("T1") && (d > 4 ? `<b>Oltre 4 cm</b>: né radiofrequenza né crioablazione di routine.${rif("eau:44")}` : d > 3 && `<b>Oltre 3 cm</b>: evita la radiofrequenza di routine.${rif("eau:44")}`),
                 fragile && t.startsWith("T2") && "<b>Non operabile e oltre 7 cm</b>: caso da discutere in gruppo multidisciplinare.",
                 alta && !fragile && "<b>Complessità alta</b>: non esclude la parziale. Pesa esperienza del chirurgo e centro, e avvisa della possibile conversione a radicale."]]);

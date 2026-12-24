@@ -13,8 +13,8 @@ const FREQUENZE = ["Mai", "Meno di 1 su 5", "Meno della metà", "Circa la metà"
 const VITA = ["Molto contento", "Contento", "Abbastanza soddisfatto", "Così così", "Abbastanza insoddisfatto", "Scontento", "Malissimo"];
 const PMC = "https://pmc.ncbi.nlm.nih.gov/articles/";
 const FONTI_IPSS = [
-    ["luts", "EAU Guidelines on the Management of Non-neurogenic Male Lower Urinary Tract Symptoms (LUTS), aggiornamento marzo 2026.", "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts", "passaggi"],
-    ["residuo", "Lammers HA, Teunissen TAM, Bor H, et al. No Relationship Between the International Prostate Symptom Score and Post-Void Residual Volume in Primary Care. Res Rep Urol 2020;12:167–174. doi:10.2147/RRU.S241961.", PMC + "PMC7211310/", "passaggi"],
+    ["luts", "EAU Guidelines on the Management of Non-neurogenic Male Lower Urinary Tract Symptoms (LUTS), aggiornamento marzo 2026.", "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts", true],
+    ["residuo", "Lammers HA, Teunissen TAM, Bor H, et al. No Relationship Between the International Prostate Symptom Score and Post-Void Residual Volume in Primary Care. Res Rep Urol 2020;12:167–174. doi:10.2147/RRU.S241961.", PMC + "PMC7211310/", true],
     ["mid", "Wiemer L, Lehmacher W, Schönburg S, et al. Defining the Minimal Important Difference in International Prostate Symptom Score for Men with Lower Urinary Tract Symptoms Using a Patient-centered Anchor Measure. Eur Urol Open Sci 2025;81. doi:10.1016/j.euros.2025.09.003.", PMC + "PMC12509103/", true]
 ];
 

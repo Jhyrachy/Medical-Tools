@@ -1,17 +1,17 @@
 /* Calcolatori rapidi: tempo di raddoppio del PSA, volumi ecografici, filtrato, conversioni. */
 const PMC = "https://pmc.ncbi.nlm.nih.gov/articles/";
 const FONTI_MISURE = [
-    ["eau", "EAU-EANM-ESTRO-ESUR-ISUP-SIOG Guidelines on Prostate Cancer, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/prostate-cancer", "passaggi"],
-    ["howard", "Howard LE, Moreira D, De Hoedt A, et al. Cut-points for PSA doubling time in men with non-metastatic castration-resistant prostate cancer. BJU Int 2017;120(5B):E80–E86. doi:10.1111/bju.13856.", PMC + "PMC5617753/", "passaggi"],
-    ["guo", "Guo S, Zhang J, Jiao J, et al. Comparison of prostate volume measured by transabdominal ultrasound and MRI with the radical prostatectomy specimen volume: a retrospective observational study. BMC Urol 2023;23. doi:10.1186/s12894-023-01234-5.", PMC + "PMC10111778/", "passaggi"],
-    ["wasserman", "Wasserman NF, Niendorf E, Spilseth B. Measurement of Prostate Volume with MRI (A Guide for the Perplexed): Biproximate Method with Analysis of Precision and Accuracy. Sci Rep 2020;10. doi:10.1038/s41598-019-57046-x.", PMC + "PMC6969030/", "passaggi"],
-    ["chang", "Chang WL, Lai SH, Cheng CF, et al. Comparative Effectiveness of Two Models of Point-of-Care Ultrasound for Detection of Post-Void Residual Urine during Acute Ischemic Stroke. Diagnostics 2023;13(15):2599. doi:10.3390/diagnostics13152599.", PMC + "PMC10417127/", "passaggi"],
-    ["luts", "EAU Guidelines on the Management of Non-neurogenic Male Lower Urinary Tract Symptoms (LUTS), aggiornamento marzo 2026.", "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts", "passaggi"],
-    ["srh", "EAU Guidelines on Sexual and Reproductive Health, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/sexual-and-reproductive-health", "passaggi"],
-    ["esur", "Bertolotto M, Freeman S, Richenberg J, et al. Ultrasound evaluation of varicoceles: systematic literature review and rationale of the ESUR-SPIWG Guidelines and Recommendations. J Ultrasound 2020;23(4):487–507. doi:10.1007/s40477-020-00509-z.", PMC + "PMC7588576/", "passaggi"],
-    ["esteves", "Esteves SC. Scrotal Ultrasound in the Infertile Male—A Practical Compass for the Urologist (commento). Int Braz J Urol 2026;52(2). doi:10.1590/S1677-5538.IBJU.2025.9920.1.", PMC + "PMC13124173/", "passaggi"],
-    ["inker", "Inker LA, Eneanya ND, Coresh J, et al. New Creatinine- and Cystatin C–Based Equations to Estimate GFR without Race. N Engl J Med 2021;385(19):1737–1749. doi:10.1056/NEJMoa2102953.", PMC + "PMC8822996/", "passaggi"],
-    ["rule", "Rule AD. Ten myths regarding estimated glomerular filtration rate. Clin Kidney J 2026;19(12). doi:10.1093/ckj/sfag406.", PMC + "PMC13838326/", "passaggi"]
+    ["eau", "EAU-EANM-ESTRO-ESUR-ISUP-SIOG Guidelines on Prostate Cancer, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/prostate-cancer", true],
+    ["howard", "Howard LE, Moreira D, De Hoedt A, et al. Cut-points for PSA doubling time in men with non-metastatic castration-resistant prostate cancer. BJU Int 2017;120(5B):E80–E86. doi:10.1111/bju.13856.", PMC + "PMC5617753/", true],
+    ["guo", "Guo S, Zhang J, Jiao J, et al. Comparison of prostate volume measured by transabdominal ultrasound and MRI with the radical prostatectomy specimen volume: a retrospective observational study. BMC Urol 2023;23. doi:10.1186/s12894-023-01234-5.", PMC + "PMC10111778/", true],
+    ["wasserman", "Wasserman NF, Niendorf E, Spilseth B. Measurement of Prostate Volume with MRI (A Guide for the Perplexed): Biproximate Method with Analysis of Precision and Accuracy. Sci Rep 2020;10. doi:10.1038/s41598-019-57046-x.", PMC + "PMC6969030/", true],
+    ["chang", "Chang WL, Lai SH, Cheng CF, et al. Comparative Effectiveness of Two Models of Point-of-Care Ultrasound for Detection of Post-Void Residual Urine during Acute Ischemic Stroke. Diagnostics 2023;13(15):2599. doi:10.3390/diagnostics13152599.", PMC + "PMC10417127/", true],
+    ["luts", "EAU Guidelines on the Management of Non-neurogenic Male Lower Urinary Tract Symptoms (LUTS), aggiornamento marzo 2026.", "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts", true],
+    ["srh", "EAU Guidelines on Sexual and Reproductive Health, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/sexual-and-reproductive-health", true],
+    ["esur", "Bertolotto M, Freeman S, Richenberg J, et al. Ultrasound evaluation of varicoceles: systematic literature review and rationale of the ESUR-SPIWG Guidelines and Recommendations. J Ultrasound 2020;23(4):487–507. doi:10.1007/s40477-020-00509-z.", PMC + "PMC7588576/", true],
+    ["esteves", "Esteves SC. Scrotal Ultrasound in the Infertile Male—A Practical Compass for the Urologist (commento). Int Braz J Urol 2026;52(2). doi:10.1590/S1677-5538.IBJU.2025.9920.1.", PMC + "PMC13124173/", true],
+    ["inker", "Inker LA, Eneanya ND, Coresh J, et al. New Creatinine- and Cystatin C–Based Equations to Estimate GFR without Race. N Engl J Med 2021;385(19):1737–1749. doi:10.1056/NEJMoa2102953.", PMC + "PMC8822996/", true],
+    ["rule", "Rule AD. Ten myths regarding estimated glomerular filtration rate. Clin Kidney J 2026;19(12). doi:10.1093/ckj/sfag406.", PMC + "PMC13838326/", true]
 ];
 const GIORNO = 864e5, MESE = 30.4375;
 //t di Student a due code, 95%, per 1–10 gradi di libertà

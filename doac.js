@@ -95,7 +95,7 @@ const FONTI_DOAC = [
     ["nota97", "AIFA. Nota 97, allegato 2: gestione degli anticoagulanti orali in occasione di procedure e interventi (criteri EHRA 2018).", "https://www.aifa.gov.it/nota-97", true],
     ["eaucalcoli", "EAU Guidelines on Urolithiasis 2026, p. 28–31. Rischio di sanguinamento delle procedure per calcoli.", "https://uroweb.org/guidelines/urolithiasis", true],
     ["chest", "Douketis JD et al. Perioperative management of antithrombotic therapy. CHEST 2022;162:e207–43, con la rettifica del 2023 (164:267). Rischio di trombosi p. e212; warfarin p. e216–e220; DOAC p. e224–e228; antiaggreganti p. e228–e232.", "https://doi.org/10.1016/j.chest.2022.07.025", true],
-    ["andexxa", "Andexanet alfa ritirato dal mercato statunitense, dicembre 2025. TCTMD.", "https://www.tctmd.com/news/andexanet-alfa-pulled-us-market", false]
+    ["andexxa", "O'Brien B, et al. Use of reversal agents for factor Xa inhibitors and progression of traumatic intracranial hemorrhage. World J Crit Care Med 2026;15(4):124802. doi:10.5492/wjccm.124802. Riporta il ritiro di andexanet dal mercato statunitense, dicembre 2025.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC13882780/", true]
 ];
 
 if (typeof module !== "undefined") module.exports = { FARMACI, PROCEDURE, FONTI_DOAC, clearance, oreNota97, pianoDoac, pianoUrgente, pianoAvk };

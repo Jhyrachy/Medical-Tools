@@ -1,7 +1,7 @@
 /* Tumore della vescica non muscolo-invasivo: classe di rischio EAU 2021, terapia e controlli (EAU 2026). */
 const FONTI_VESCICA = [
-    ["eau", "EAU Guidelines on Non-muscle-invasive Bladder Cancer (TaT1 and CIS), aggiornamento marzo 2026.", "https://uroweb.org/guidelines/non-muscle-invasive-bladder-cancer", "passaggi"],
-    ["valida", "Miyake M, Kitamura H, Nishimura N, et al. Validation of non-muscle-invasive bladder cancer risk stratification updated in the 2021 European Association of Urology guidelines. BJUI Compass 2024;5(2):269–280. doi:10.1002/bco2.305.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10869660/", "passaggi"]
+    ["eau", "EAU Guidelines on Non-muscle-invasive Bladder Cancer (TaT1 and CIS), aggiornamento marzo 2026.", "https://uroweb.org/guidelines/non-muscle-invasive-bladder-cancer", true],
+    ["valida", "Miyake M, Kitamura H, Nishimura N, et al. Validation of non-muscle-invasive bladder cancer risk stratification updated in the 2021 European Association of Urology guidelines. BJUI Compass 2024;5(2):269–280. doi:10.1002/bco2.305.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10869660/", true]
 ];
 const CLASSI = ["basso", "intermedio", "alto", "molto alto"];
 //Probabilità di progressione a 1, 5 e 10 anni senza BCG (tabella 6.3)

@@ -68,8 +68,8 @@ COME MODIFICARLI
   pianoCalcolo e tecniche in calcoli.js; una funzione per problema in andrologia.js; pianoWarfarin in warfarin.js.
 - Se cambi una soglia, aggiorna anche lo schema e "Regole, limiti e fonti" della stessa pagina: sono scritti a mano.
 - Fonti: ogni voce ha una chiave, richiamata nei testi con rif("chiave") o data-rif="chiave". Il numero si calcola da solo.
-  Segna una fonte come letta per intero solo se l'hai davvero riscontrata sul testo completo; "passaggi" se hai letto
-  nell'originale solo le parti usate.
+  Cita solo fonti aperte nell'originale, e confronta ogni frase col testo prima di pubblicarla. Se una fonte non si trova,
+  sostituiscila o togli la frase.
 
 PUBBLICAZIONE
 GitHub Pages pubblica il branch master: ogni modifica unita a master va online in pochi minuti.

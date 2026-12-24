@@ -49,11 +49,9 @@ function pianoWarfarin({ inr, target, quarti, passo, sangue, stabile, causa, ini
 
 const FONTI_WARFARIN = [
     ["chest", "Holbrook A et al. Evidence-based management of anticoagulant therapy. CHEST 2012;141(2 Suppl):e152S–84S. INR isolato fuori fascia racc. 3.2, p. e161; eparina racc. 3.3; fascia 2–3 racc. 4.1; vitamina K racc. 9.1, p. e173–4; emorragia grave racc. 9.3.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3278055/", true],
-    ["cfp", "Warfarin tips & dosing nomograms. Canadian Family Physician 2013;59:856. INR basso.", "https://www.cfp.ca/content/59/8/856", false],
-    ["uw", "UW Health. Ambulatory warfarin management guideline. INR poco sopra la fascia.", "https://bynder.uwhealth.org/m/64c31419dcfcc54c/original/Ambulatory-Warfarin-Management-Guideline.pdf", false],
+    ["cfp", "Dumont Z, Mordasiewicz M, Kosar L, Schuster B. Warfarin: its highs and lows. Can Fam Physician 2013;59(8):856–860. Schema per fascia di INR: tabella 2, p. 858, su dati della University of Wisconsin-Madison.", "https://www.cfp.ca/content/59/8/856", true],
     ["fcsa", "Consensus SIMG-FCSA sulle corrette procedure di anticoagulazione, 2018. INR alto p. 28–29; controlli p. 27; emorragie p. 33–35; interazioni p. 55–59.", "https://simg.it/documenti/pdf/doc_finale_simg_fcsa_febbraio_2018.pdf", true],
-    ["ash", "American Society of Hematology. VTE: optimal management of anticoagulation, 2018 (guida tascabile). INR alto ed emorragia grave.", "https://www.hematology.org/-/media/hematology/files/education/clinicians/guidelines-quality/documents/ash-vte-anticoagulation-pocket-guide.pdf", false],
-    ["rcp", "Coumadin, riassunto delle caratteristiche del prodotto, 2021. Fasce di INR, controlli quando cambiano i farmaci.", "https://www.teofarmasrl.it/wp-content/uploads/2021/02/IT_Coumadin_RCP_11-2021.pdf", false]
+    ["ash", "Witt DM, Nieuwlaat R, Clark NP, et al. American Society of Hematology 2018 guidelines for management of venous thromboembolism: optimal management of anticoagulation therapy. Blood Adv 2018;2(22):3257–3291. INR alto ed emorragia grave: racc. 16–17.", "https://doi.org/10.1182/bloodadvances.2018024893", true]
 ];
 
 if (typeof module !== "undefined") module.exports = { distribuisci, nuovaDose, pianoWarfarin, FONTI_WARFARIN };
@@ -83,7 +81,7 @@ if (typeof document !== "undefined") {
         "<b>Dosi saltate o doppie</b>: è la prima cosa da chiedere.",
         `<b>Antibiotici e antifungini</b>: cotrimossazolo, metronidazolo, chinoloni, amoxicillina, ceftriaxone e fluconazolo aumentano l'effetto. La rifampicina lo riduce.${rif("fcsa")}`,
         `<b>Altri farmaci che lo aumentano</b>: amiodarone, paracetamolo e tramadolo.${rif("fcsa")} I FANS vanno evitati: fanno sanguinare anche con l'INR giusto.${rif("chest", "fcsa")}`,
-        `<b>Ogni farmaco iniziato o sospeso</b> richiede controlli più frequenti.${rif("fcsa", "rcp")} Con un antibiotico, dopo 3–5 giorni e alla fine del ciclo.`,
+        `<b>Ogni farmaco iniziato o sospeso</b> richiede controlli più frequenti.${rif("fcsa")} Con un antibiotico, dopo 3–5 giorni e alla fine del ciclo.`,
         `<b>Lo alzano anche</b>: diarrea, febbre, alcol, cambi di dieta, malattie del fegato e della tiroide.${rif("fcsa")}`,
         "<b>Lo abbassano</b>: più verdure a foglia verde del solito e integratori con vitamina K."]);
 
@@ -108,7 +106,7 @@ if (typeof document !== "undefined") {
             ["INR precedenti", stabile == null ? "Non indicati" : stabile ? "Nella fascia" : "Già fuori fascia", stabile == null]]);
         $("avvisi").innerHTML = $("valvola").checked && inr != null && inr < target - 0.5 && sangue === "no" ? `<li><b>INR basso con valvola meccanica o trombosi recente.</b> Chiama oggi il cardiologo o il centro anticoagulazione: decidono loro se serve eparina. Negli altri casi, per un singolo INR basso, l'eparina di routine è sconsigliata.${rif("chest")}</li>` : "";
 
-        const saltaTesto = { 0: null, 0.5: `<b>Dimezza o salta la prossima dose</b>, una sola volta. Saltala se il rischio di sanguinare è alto.${rif("fcsa")}`, 1: `<b>Salta la prossima dose</b>, una sola volta.${rif("fcsa", "uw")}` };
+        const saltaTesto = { 0: null, 0.5: `<b>Dimezza o salta la prossima dose</b>, una sola volta. Saltala se il rischio di sanguinare è alto.${rif("fcsa")}`, 1: `<b>Salta la prossima dose</b>, una sola volta.${rif("fcsa", "cfp")}` };
 
         if (p.esito === "emergenza") return mostra("rosso", "Emergenza: antagonizza e chiama", `Emorragia grave: in un organo critico (cervello, retroperitoneo), oppure emoglobina scesa di almeno 2 g/dl o almeno 2 unità trasfuse.${rif("fcsa")}`,
             sezione("Cosa fare subito", [
@@ -150,7 +148,7 @@ if (typeof document !== "undefined") {
             + (quarti ? `<section><h2>Settimana, invariata</h2>${settimana(vecchi)}</section>` : "") + CAUSE);
 
         //cambia
-        const verso = p.segno > 0 ? "Aumenta" : "Riduci", fonte = p.segno > 0 ? rif("cfp") : (p.max > 10 ? rif("fcsa") : rif("uw"));
+        const verso = p.segno > 0 ? "Aumenta" : "Riduci", fonte = p.segno > 0 || p.max <= 10 ? rif("cfp") : rif("fcsa");
         const passi = [saltaTesto[p.salta], `<b>Ricontrolla l'INR ${"entro 1 settimana"}</b>.${p.segno > 0 ? "" : rif("fcsa")}`];
         if (!p.dose) return mostra("viola", `${verso} la dose, col centro`, `INR ${it(inr)}. Serve una variazione del ${p.min}–${p.max}%, ma con queste compresse il passo minimo supera il 20%.`, sezione("Cosa fare", [...passi, "<b>Chiedi al centro anticoagulazione</b> come ottenere la dose giusta."].filter(Boolean)) + CAUSE);
         const nuovi = distribuisci(p.dose.quarti, passo);

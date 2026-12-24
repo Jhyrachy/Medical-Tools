@@ -1,7 +1,7 @@
 /* Tumore del testicolo: stadio UICC 2025, prognosi IGCCCG, terapia e controlli EAU 2026. */
 const FONTI_TESTICOLO = [
-    ["eau", "EAU Guidelines on Testicular Cancer, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/testicular-cancer", "passaggi"],
-    ["srh", "EAU Guidelines on Sexual and Reproductive Health, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/sexual-and-reproductive-health", "passaggi"]
+    ["eau", "EAU Guidelines on Testicular Cancer, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/testicular-cancer", true],
+    ["srh", "EAU Guidelines on Sexual and Reproductive Health, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/sexual-and-reproductive-health", true]
 ];
 //ldh in multipli del limite superiore
 const categoriaS = m => m.afp > 10000 || m.hcg > 50000 || m.ldh > 10 ? 3 : m.afp >= 1000 || m.hcg >= 5000 || m.ldh >= 1.5 ? 2 : 1;
