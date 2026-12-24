@@ -1,7 +1,14 @@
 /* Parti comuni ai percorsi decisionali: fonti numerate e lettura del modulo */
 
 //fonti: [chiave, testo, indirizzo, letta]. letta = true: riscontrata sul testo completo; "passaggi": letti nell'originale solo i passaggi usati; false: solo estratti
-function creaRif(fonti) {
+//Una pagina che usa solo una parte dell'elenco dichiara le sue in <body data-fonti="srh,aua">
+const fontiPagina = fonti => {
+    const usate = typeof document !== "undefined" && document.body.dataset.fonti;
+    return usate ? fonti.filter(f => usate.split(",").includes(f[0])) : fonti;
+};
+
+function creaRif(tutte) {
+    const fonti = fontiPagina(tutte);
     //"eau:40/45" rimanda alla fonte "eau", pagine 40 e 45
     return (...chiavi) => "<sup class=\"rif\">" + chiavi.map(chiave => {
         const [k, pagine] = chiave.split(":");
@@ -11,7 +18,8 @@ function creaRif(fonti) {
     }).join(chiavi.some(c => c.includes(":")) ? "; " : ",") + "</sup>";
 }
 
-function elencoFonti(fonti) {
+function elencoFonti(tutte) {
+    const fonti = fontiPagina(tutte);
     return "<ol class=\"elenco\">" + fonti.map((f, i) => `<li id="fonte-${i + 1}"><a href="${f[2]}">${f[1]}</a> ${f[3] === "passaggi" ? "<b>Letti nell'originale i passaggi usati qui.</b>" : f[3] ? "" : "Consultata solo su estratti: aprila prima di affidartici."}</li>`).join("") + "</ol>";
 }
 
@@ -40,7 +48,7 @@ function avviaPagina(fonti, limiti, calcola) {
             $(id + "-stato").textContent = male ? `Da ${String(a).replace(".", ",")} a ${b}` : "";
             return male ? null : x;
         },
-        mostra: (id, si) => { $(id).hidden = !si; }
+        mostra: (id, si) => { if ($(id)) $(id).hidden = !si; }
     };
     function aggiorna() {
         const [classe, titolo, testo, avvisi, sezioni] = calcola(S);

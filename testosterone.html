@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Testosterone basso</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Quando è davvero basso, chi trattare, chi no, controlli.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="srh,bssm" data-referto="testosterone">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Testosterone basso</h1>
+        <p class="scopo">Quando è davvero basso, chi trattare, chi no, controlli</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa gli esami del sangue</span></label>
+                <p class="aiuto"><b>Legge</b>: testosterone totale e libero, LH, prolattina, ematocrito, PSA.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+            <input type="radio" name="problema" value="testosterone" checked hidden>
+
+            <div class="gruppo" id="p-testosterone"><fieldset><legend>Paziente</legend><label class="spunta"><input type="checkbox" id="t-sintomi"><span>Ha sintomi<br><small>Meno desiderio, meno erezioni mattutine, stanchezza</small></span></label><label class="spunta"><input type="checkbox" id="figli"><span><b>Vuole figli</b>, adesso o in futuro</span></label></fieldset><fieldset><legend>Esami</legend><label for="unita">Unità del testosterone</label><select id="unita"><option value="ngml">ng/ml</option><option value="nmol">nmol/l</option><option value="ngdl">ng/dl</option></select><div class="campi"><div class="campo"><label for="tt">Testosterone totale</label><div class="riga"><input id="tt" type="text" inputmode="decimal" autocomplete="off"><span class="unita"></span></div><div class="stato" id="tt-stato"></div></div><div class="campo"><label for="libero">Testosterone libero</label><div class="riga"><input id="libero" type="text" inputmode="decimal" autocomplete="off"><span class="unita">pmol/l</span></div><div class="stato" id="libero-stato"></div></div><div class="campo"><label for="ht">Ematocrito</label><div class="riga"><input id="ht" type="text" inputmode="decimal" autocomplete="off"><span class="unita">%</span></div><div class="stato" id="ht-stato"></div></div><div class="campo"><label for="psa">PSA</label><div class="riga"><input id="psa" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ng/ml</span></div><div class="stato" id="psa-stato"></div></div></div><label class="spunta"><input type="checkbox" id="ripetuto"><span>Confermato da due prelievi al mattino</span></label><label class="spunta"><input type="checkbox" id="prolattina"><span>Prolattina alta</span></label><p class="aiuto">LH</p><div class="scelte"><label><input type="radio" name="lh" value="boh" checked>Non fatto</label><label><input type="radio" name="lh" value="basso">Basso</label><label><input type="radio" name="lh" value="normale">Normale</label><label><input type="radio" name="lh" value="alto">Alto</label></div></fieldset><fieldset><legend>Controindicazioni</legend><label class="spunta"><input type="checkbox" id="c-prostata"><span>Tumore della prostata attivo, o nodulo sospetto</span></label><label class="spunta"><input type="checkbox" id="c-mammella"><span>Tumore della mammella</span></label><label class="spunta"><input type="checkbox" id="c-cuore"><span>Scompenso cardiaco grave o non controllato</span></label><label class="spunta"><input type="checkbox" id="c-luts"><span>Sintomi urinari gravi (IPSS oltre 19)<br><small>Controindicazione relativa</small></span></label><label class="spunta"><input type="checkbox" id="c-trombosi"><span>Trombosi venose in famiglia<br><small>Controindicazione relativa</small></span></label></fieldset></div>
+
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section><h2>Il percorso</h2><div id="percorso"></div></section>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Testosterone: le regole</summary><div><ol class="elenco"><li><b>Prolattina alta, oppure sotto 6 nmol/l con LH non alto</b>: ipofisi da studiare. <span data-rif="srh"></span></li><li><b>Senza sintomi</b>: non si tratta.</li><li><b>Da 12 nmol/l in su</b>, salvo libero sotto 220 pmol/l: non è la causa. <span data-rif="srh"></span></li><li><b>Un solo prelievo</b>: si ripete.</li><li><b>Vuole figli</b>, poi <b>controindicazioni</b>: niente testosterone. Sono ematocrito da 54%, tumore della prostata o della mammella, scompenso non controllato. <span data-rif="srh"></span> Le relative (IPSS oltre 19, ematocrito 48–54, trombosi in famiglia) danno solo un avviso.</li><li><b>Manca l'LH</b>: si dosa.</li><li><b>Sotto 8</b> o libero basso: terapia. <b>Tra 8 e 12</b>: prova di 6 mesi. <span data-rif="srh,bssm"></span></li></ol><div class="scorri"><table class="regole"><thead><tr><th>nmol/l</th><th>ng/ml</th><th>ng/dl</th></tr></thead><tbody><tr><td>6</td><td>1,7</td><td>173</td></tr><tr><td>8</td><td>2,3</td><td>231</td></tr><tr><td>12</td><td>3,5</td><td>346</td></tr></tbody></table></div><p><b>Esempio</b>: 2,0 ng/ml in due prelievi = 6,9 nmol/l. Con sintomi, LH normale e nessuna controindicazione: terapia.</p><ul class="elenco"><li><b>Zona di confine</b>: per l'EAU si può trattare sotto 12 se ci sono sintomi, con più beneficio sotto 8. Tra 8 e 12 la pagina propone una prova a tempo. <span data-rif="srh"></span></li><li><b>Apnee del sonno</b>: non sono una controindicazione. <span data-rif="srh"></span></li><li><b>PSA oltre 4</b> blocca la terapia. In chi ha familiarità la fonte usa 3. <span data-rif="bssm"></span></li></ul></div></details>
+
+            <details><summary>Limiti</summary><div><ul class="elenco"><li><b>Vale per l'uomo adulto.</b></li></ul></div></details></section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="erezione.html">Disfunzione erettile</a><a href="infertilita.html">Infertilità maschile</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="andrologia.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

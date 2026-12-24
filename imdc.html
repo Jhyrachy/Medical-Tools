@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tumore del rene metastatico</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Prognosi IMDC e nefrectomia citoriduttiva.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="eau" data-referto="imdc">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Tumore del rene metastatico</h1>
+        <p class="scopo">Prognosi IMDC e nefrectomia citoriduttiva</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa gli esami del sangue</span></label>
+                <p class="aiuto"><b>Legge</b>: emoglobina, calcio, neutrofili e piastrine, confrontati con i limiti del referto.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+<input type="radio" name="quale" value="metastasi" checked hidden>
+
+<div id="q-metastasi" class="gruppo"><fieldset><legend>Fattori IMDC</legend><label class="spunta" id="riga-i-ps"><input type="checkbox" id="i-ps"><span>Karnofsky sotto 80%</span></label><label class="spunta" id="riga-i-anno"><input type="checkbox" id="i-anno"><span>Meno di un anno dalla diagnosi alla terapia sistemica</span></label><label class="spunta" id="riga-i-hb"><input type="checkbox" id="i-hb"><span>Emoglobina sotto il limite</span></label><label class="spunta" id="riga-i-ca"><input type="checkbox" id="i-ca"><span>Calcio corretto sopra il limite<br><small>Oltre 10,2 mg/dl.</small></span></label><label class="spunta" id="riga-i-neu"><input type="checkbox" id="i-neu"><span>Neutrofili sopra il limite</span></label><label class="spunta" id="riga-i-plt"><input type="checkbox" id="i-plt"><span>Piastrine sopra il limite</span></label></fieldset>
+</div>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Come si conta</summary><div><p>Un punto per ogni voce segnata. 0 punti: prognosi favorevole. 1–2: intermedia. 3 o più: sfavorevole.</p></div></details></section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="rene-controlli.html">Tumore del rene operato</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="rene.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

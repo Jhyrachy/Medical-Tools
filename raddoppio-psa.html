@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Raddoppio del PSA</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Tempo di raddoppio e velocità, e cosa cambia nelle diverse situazioni.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="eau,howard" data-referto="raddoppio-psa">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Raddoppio del PSA</h1>
+        <p class="scopo">Tempo di raddoppio e velocità, e cosa cambia nelle diverse situazioni</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa un referto del PSA</span></label>
+                <p class="aiuto"><b>Legge</b>: PSA e data del prelievo. Una foto per ogni referto: i valori si aggiungono.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+<input type="radio" name="quale" value="psa" checked hidden>
+<div id="c-psa" class="gruppo"><fieldset><legend>Prelievi</legend><div id="prelievi"></div><button type="button" id="altra">Aggiungi un prelievo</button></fieldset>
+<fieldset><legend>Situazione</legend><div class="scelte"><label><input type="radio" name="contesto" value="as"><span>Sorveglianza attiva</span></label><label><input type="radio" name="contesto" value="ww"><span>Vigile attesa</span></label><label><input type="radio" name="contesto" value="rp"><span>Dopo prostatectomia</span></label><label><input type="radio" name="contesto" value="rt"><span>Dopo radioterapia</span></label><label><input type="radio" name="contesto" value="crpc"><span>Resistente alla castrazione, senza metastasi</span></label></div></fieldset>
+<div id="chiedi-isup" class="gruppo"><fieldset><legend>ISUP</legend><div class="scelte"><label><input type="radio" name="isup" value="basso"><span>1–3</span></label><label><input type="radio" name="isup" value="alto"><span>4–5</span></label></div></fieldset>
+</div><div id="chiedi-ritardo" class="gruppo"><fieldset><legend>Recidiva comparsa</legend><div class="scelte"><label><input type="radio" name="ritardo" value="presto"><span>Entro 18 mesi</span></label><label><input type="radio" name="ritardo" value="tardi"><span>Dopo 18 mesi</span></label></div></fieldset>
+</div></div>
+
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Tempo di raddoppio del PSA</summary><div><ol class="elenco"><li>Si fa il logaritmo naturale di ogni PSA.</li><li>Si traccia la retta che passa meglio tra i punti, nel tempo.</li><li>Tempo di raddoppio = 0,693 ÷ pendenza della retta. <span data-rif="eau:101"></span></li></ol><p><b>Regole EAU</b>: almeno tre valori, almeno 4 settimane tra uno e l'altro, tutti negli ultimi 12 mesi. <span data-rif="eau:101"></span></p><p><b>Esempio</b>: PSA 0,20, poi 0,28 dopo 3 mesi, poi 0,40 dopo 6. Raddoppia in 6 mesi. Dopo prostatectomia è una recidiva ad alto rischio.</p></div></details>
+
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Solo gli ultimi 12 mesi</b>: i PSA più vecchi vengono esclusi. Se ne restano meno di tre li uso tutti, e la pagina lo dice.</li><li><b>Avviso «aumento piccolo»</b> sotto il 30% in tutto: la soglia è mia, circa il doppio della variazione spontanea del 15%.</li><li><b>Intervallo al 95%</b> solo da quattro valori in su: con tre è troppo largo per servire.</li><li><b>PSA «&lt; 0,01»</b>: non è un numero e non si può usare.</li></ul></div></details>
+<details><summary>Limiti</summary><div><ul class="elenco"><li><b>Esistono più di 20 definizioni</b> di raddoppio e velocità del PSA, con risultati anche molto diversi. <span data-rif="eau:101"></span></li><li><b>Prima della diagnosi</b> la cinetica del PSA non aggiunge molto al PSA da solo. <span data-rif="eau:101"></span></li><li><b>Infezione, ritenzione, biopsia recente</b> alzano il PSA: quei valori vanno esclusi a mano. <span data-rif="eau:28"></span></li></ul></div></details>
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="rischio.html">Tumore della prostata: classe di rischio</a><a href="capra-s.html">Dopo prostatectomia: CAPRA-S</a><a href="volume-prostata.html">Volume della prostata</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="misure.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

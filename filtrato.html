@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Filtrato renale</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="CKD-EPI 2021, da creatinina, età e sesso.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="inker,rule" data-referto="filtrato">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Filtrato renale</h1>
+        <p class="scopo">CKD-EPI 2021, da creatinina, età e sesso</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa gli esami del sangue</span></label>
+                <p class="aiuto"><b>Legge</b>: creatinina, età e sesso.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+<input type="radio" name="quale" value="filtrato" checked hidden>
+
+<div id="c-filtrato" class="gruppo"><fieldset><legend>Paziente</legend><div class="scelte"><label><input type="radio" name="g-sesso" value="M"><span>Uomo</span></label><label><input type="radio" name="g-sesso" value="F"><span>Donna</span></label></div><br><div class="campi"><div class="campo"><label for="g-c">Creatinina</label><div class="riga"><input id="g-c" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mg/dl</span></div><div class="stato" id="g-c-stato"></div></div><div class="campo"><label for="g-e">Età</label><div class="riga"><input id="g-e" type="text" inputmode="decimal" autocomplete="off"><span class="unita">anni</span></div><div class="stato" id="g-e-stato"></div></div></div></fieldset>
+</div>
+
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Filtrato renale</summary><div><p>CKD-EPI 2021, senza la razza: 142 × min(Cr/κ; 1)<sup>α</sup> × max(Cr/κ; 1)<sup>−1,200</sup> × 0,9938<sup>età</sup>, × 1,012 se donna. κ è 0,7 nella donna e 0,9 nell'uomo; α è −0,241 e −0,302. <span data-rif="inker"></span></p><p><b>Esempio</b>: uomo di 70 anni, creatinina 1,5. Filtrato 50.</p></div></details>
+
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="doac.html">Anticoagulanti e interventi</a><a href="nefrometria.html">Massa renale: RENAL e PADUA</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="misure.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

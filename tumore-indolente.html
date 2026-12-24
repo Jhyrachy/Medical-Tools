@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sorveglianza attiva della prostata</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Tumore già trovato: sorvegliare o curare, e quanto è probabile che sia indolente.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="eau,indolente" data-referto="tumore-indolente">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Sorveglianza attiva della prostata</h1>
+        <p class="scopo">Tumore già trovato: sorvegliare o curare, e quanto è probabile che sia indolente</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'istologico della biopsia</span></label>
+                <p class="aiuto"><b>Legge</b>: ISUP o Gleason, cribriforme, PSA, volume.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+            <input type="radio" name="modo" value="diagnosi" checked hidden>
+            <fieldset><legend>Paziente</legend><div class="campi"><div class="campo"><label for="eta">Età</label><div class="riga"><input id="eta" type="text" inputmode="decimal" autocomplete="off" placeholder="66" aria-describedby="eta-stato"><span class="unita">anni</span></div><span class="stato" id="eta-stato"></span></div><div class="campo"><label for="psa">PSA totale</label><div class="riga"><input id="psa" type="text" inputmode="decimal" autocomplete="off" placeholder="6,5" aria-describedby="psa-stato"><span class="unita">ng/ml</span></div><span class="stato" id="psa-stato"></span></div><div class="campo"><label for="volume">Volume</label><div class="riga"><input id="volume" type="text" inputmode="decimal" autocomplete="off" placeholder="45" aria-describedby="volume-stato"><span class="unita">ml</span></div><span class="stato" id="volume-stato"></span></div></div><p class="aiuto">Volume misurato: meglio dalla risonanza che dall'ecografia.<span data-rif="eau:28"></span></p></fieldset>
+            <fieldset><legend>Esplorazione rettale</legend><div class="scelte"><label><input type="radio" name="dre" value="no" checked>Non fatta</label><label><input type="radio" name="dre" value="0">Normale</label><label><input type="radio" name="dre" value="1">Sospetta</label><label><input type="radio" name="dre" value="2">Chiaramente oltre la prostata</label></div></fieldset>
+            <fieldset><legend>Altro</legend><label class="spunta"><input type="checkbox" id="ari"><span>Prende finasteride o dutasteride</span></label></fieldset>
+
+            <fieldset><legend>Grado ISUP</legend><div class="scelte"><label><input type="radio" name="isup" value="1">1</label><label><input type="radio" name="isup" value="2">2</label><label><input type="radio" name="isup" value="3">3</label><label><input type="radio" name="isup" value="4">4</label><label><input type="radio" name="isup" value="5">5</label></div><p class="aiuto">1 = Gleason 3+3; 2 = 3+4; 3 = 4+3; 4 = 8; 5 = 9–10.</p></fieldset>
+            <fieldset><legend>Referto e paziente</legend><label class="spunta"><input type="checkbox" id="cribriforme"><span>Aspetto cribriforme o intraduttale</span></label><label class="spunta"><input type="checkbox" id="meta"><span>Più di metà dei prelievi è positiva</span></label><label class="spunta"><input type="checkbox" id="breve"><span>Aspettativa di vita sotto i 10 anni</span></label></fieldset>
+            <fieldset><legend>Lunghezze nella biopsia, solo per ISUP 1</legend><div class="campi"><div class="campo"><label for="mmTumore">Tumore, in tutto</label><div class="riga"><input id="mmTumore" type="text" inputmode="decimal" autocomplete="off" placeholder="2" aria-describedby="mmTumore-stato"><span class="unita">mm</span></div><span class="stato" id="mmTumore-stato"></span></div><div class="campo"><label for="mmSano">Tessuto sano</label><div class="riga"><input id="mmSano" type="text" inputmode="decimal" autocomplete="off" placeholder="60" aria-describedby="mmSano-stato"><span class="unita">mm</span></div><span class="stato" id="mmSano-stato"></span></div></div><p class="aiuto">Somma di tutti i prelievi.</p></fieldset>
+            <fieldset><legend>Come è stato trovato</legend><div class="scelte"><label><input type="radio" name="trovato" value="screening" checked>Screening</label><label><input type="radio" name="trovato" value="clinica">Sintomi o altro</label></div></fieldset>
+
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Come decide, in ordine</summary><div><p><b>Se il tumore è già stato trovato</b>, la pagina ricava la classe di rischio EAU:<span data-rif="eau:11/69/86/88/89"></span></p><ol class="elenco"><li><b>Aspettativa di vita sotto i 10 anni</b>, tumore dentro la prostata, nessun sintomo: vigile attesa, in tutte le classi.</li><li><b>ISUP 4–5, PSA oltre 20 o tumore oltre la prostata</b>: rischio alto, niente sorveglianza.</li><li><b>Cribriforme o intraduttale, ISUP 3, oppure ISUP 2 con PSA 10–20</b>: cura.</li><li><b>ISUP 1 con PSA sotto 10</b>: sorveglianza attiva.</li><li><b>ISUP 2 con PSA sotto 10, o ISUP 1 con PSA 10–20</b>: sorveglianza in casi selezionati; da discutere se la density è da 0,25 in su o, con ISUP 2, se più di metà dei prelievi è positiva (criteri PRIAS).</li></ol></div></details>
+<details><summary>Le formule</summary><div><p><b>Tumore indolente</b>, solo Gleason 3+3<span data-rif="indolente"></span>: punti = −5·(ln PSA − 3) + 0,1·(volume − 20) − 3·(ln mm di tumore − 3) + 0,1·(mm sani − 40), meno 6 se non trovato con lo screening. x = −4,196 + 0,25·punti.</p><p>Rischio = 1 ÷ (1 + e<sup>−x</sup>).</p></div></details>
+<details><summary>Un esempio svolto</summary><div><p><b>Tumore indolente</b>, l'esempio dell'articolo<span data-rif="indolente"></span>: PSA 5, volume 60 ml, Gleason 3+3, 2 mm di tumore e 60 mm sani, trovato con lo screening. Punti: 7 + 4 + 7 + 2 = 20, cioè <b>69%</b>. La pagina non arrotonda i punti e dà 68%.</p></div></details>
+
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>La probabilità di tumore indolente non decide</b>: conta la classe di rischio EAU. Gli autori stessi definiscono ipotetiche le loro soglie (30% e 60%).<span data-rif="indolente"></span></li></ul></div></details>
+<details><summary>Limiti e verifica</summary><div><ul class="elenco"><li><b>Non considera</b> mutazioni BRCA, PSA libero, PHI, Stockholm3 e andamento del PSA.</li><li><b>Tumore indolente</b>: 278 uomini operati a Rotterdam tra il 1994 e il 2004, con sei prelievi e senza risonanza.<span data-rif="indolente"></span></li></ul></div></details>
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="rischio.html">Tumore della prostata: classe di rischio</a><a href="raddoppio-psa.html">Raddoppio del PSA</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="prostata.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

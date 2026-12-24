@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dopo prostatectomia: CAPRA-S</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Probabilità di recidiva e radioterapia.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="eau,capras,punti" data-referto="capra-s">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Dopo prostatectomia: CAPRA-S</h1>
+        <p class="scopo">Probabilità di recidiva e radioterapia</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'istologico</span></label>
+                <p class="aiuto"><b>Legge</b>: ISUP o Gleason, margini, capsula, vescicole, linfonodi, PSA.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+<input type="radio" name="quale" value="dopo" checked hidden>
+
+<div id="q-dopo" class="gruppo"><fieldset><legend>Prima dell'intervento</legend><div class="campi"><div class="campo"><label for="s-psa">PSA</label><div class="riga"><input id="s-psa" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ng/ml</span></div><div class="stato" id="s-psa-stato"></div></div></div></fieldset>
+<fieldset><legend>ISUP del pezzo operatorio</legend><div class="scelte"><label><input type="radio" name="s-isup" value="1"><span>1 (3+3)</span></label><label><input type="radio" name="s-isup" value="2"><span>2 (3+4)</span></label><label><input type="radio" name="s-isup" value="3"><span>3 (4+3)</span></label><label><input type="radio" name="s-isup" value="4"><span>4 (8)</span></label><label><input type="radio" name="s-isup" value="5"><span>5 (9–10)</span></label></div></fieldset>
+<fieldset><legend>Referto</legend><label class="spunta" id="riga-margine"><input type="checkbox" id="margine"><span>Margini positivi</span></label><label class="spunta" id="riga-epe"><input type="checkbox" id="epe"><span>Estensione oltre la capsula (pT3a)</span></label><label class="spunta" id="riga-svi"><input type="checkbox" id="svi"><span>Vescicole seminali invase (pT3b)</span></label><label class="spunta" id="riga-s-pn"><input type="checkbox" id="s-pn"><span>Linfonodi positivi (pN1)</span></label></fieldset>
+</div>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>I punti CAPRA-S</summary><div><div class="scorri"><table class="regole"><thead><tr><th></th><th>Punti</th></tr></thead><tbody><tr><td><b>PSA</b></td><td>fino a 6: 0 · 6,01–10: 1 · 10,01–20: 2 · oltre 20: 3</td></tr><tr><td><b>Gleason</b></td><td>6: 0 · 3+4: 1 · 4+3: 2 · 8–10: 3</td></tr><tr><td><b>Margini</b></td><td>positivi: 2</td></tr><tr><td><b>Vescicole seminali</b></td><td>invase: 2</td></tr><tr><td><b>Oltre la capsula</b></td><td>sì: 1</td></tr><tr><td><b>Linfonodi</b></td><td>positivi: 1</td></tr></tbody></table></div><p><span data-rif="punti,capras"></span> Le percentuali vengono da 3837 uomini operati negli Stati Uniti.</p></div></details>
+
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>CAPRA-S di 9 o più</b>: le percentuali sono quelle del gruppo «9 o più».</li><li><b>«Di solito si aspetta»</b> dopo prostatectomia, se non ci sono i criteri EAU per la radioterapia adiuvante: è una mia sintesi.</li></ul></div></details>
+<details><summary>Limiti</summary><div><ul class="elenco"><li><b>Solo malattia senza metastasi a distanza.</b></li><li><b>CAPRA-S alto</b>: pochi pazienti sopra 7 punti, percentuali incerte.</li></ul></div></details>
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="rischio.html">Tumore della prostata: classe di rischio</a><a href="raddoppio-psa.html">Raddoppio del PSA</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="rischio.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

@@ -1,25 +1,30 @@
 <!DOCTYPE html>
-<html lang="it">
-
-<head>
+<html lang="it"><head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dosaggio del warfarin</title>
     <meta name="author" content="Dr Jacopo Pieri">
-    <meta name="description" content="Aggiustamento della dose settimanale di warfarin in base all'INR, in compresse da 5 mg">
+    <meta name="description" content="Nuova dose settimanale in base all'INR, giorno per giorno.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
     <link rel="stylesheet" href="emogas.css">
     <link rel="stylesheet" href="strumenti.css">
 </head>
 
-<body>
-    <header>
+<body data-referto="warfarin">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
         <h1>Dosaggio del warfarin</h1>
-        <a href="index.html">Tutti gli strumenti</a>
-    </header>
+        <p class="scopo">Nuova dose settimanale in base all'INR, giorno per giorno</p></header>
 
     <main class="guida">
         <form>
-            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa per il paziente</button></div>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'INR</span></label>
+                <p class="aiuto"><b>Legge</b>: INR.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
             <fieldset><legend>INR di oggi</legend><div class="campi"><div class="campo"><label for="inr">INR</label><div class="riga"><input id="inr" type="text" inputmode="decimal" autocomplete="off" placeholder="2,5" aria-describedby="inr-stato"><span class="unita"></span></div><span class="stato" id="inr-stato"></span></div></div></fieldset>
             <fieldset><legend>Fascia da raggiungere</legend><div class="scelte"><label><input type="radio" name="target" value="2.5" checked>2–3<br>la più comune</label><label><input type="radio" name="target" value="3">2,5–3,5<br>alcune valvole meccaniche</label></div></fieldset>
             <fieldset><legend>Sta sanguinando?</legend><div class="scelte"><label><input type="radio" name="sangue" value="no" checked>No</label><label><input type="radio" name="sangue" value="minore">Poco</label><label><input type="radio" name="sangue" value="maggiore">Emorragia grave</label></div></fieldset>
@@ -28,14 +33,14 @@
             <fieldset><legend>Il paziente divide le compresse in</legend><div class="scelte"><label><input type="radio" name="passo" value="1" checked>Quarti</label><label><input type="radio" name="passo" value="2">Solo metà</label></div></fieldset>
             <fieldset><legend>Attenzione se</legend><label class="spunta"><input type="checkbox" id="causa"><span>C’è una causa temporanea: dose saltata o doppia, antibiotico, diarrea, digiuno</span></label><label class="spunta"><input type="checkbox" id="inizio"><span>Ha iniziato il warfarin da meno di un mese</span></label><label class="spunta"><input type="checkbox" id="valvola"><span>Valvola meccanica, oppure trombosi o embolia negli ultimi 3 mesi</span></label></fieldset>
             <a class="vai" href="#decisione">Vai alla decisione</a>
-        </form>
-        <div class="risultati">
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa per il paziente</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
             <section id="decisione" class="decisione" aria-live="polite"></section>
             <ul id="avvisi" class="avvisi"></ul>
             <div id="corpo" class="risultati"></div>
             <section class="non-stampare"><h2>Il percorso</h2><div id="percorso"></div></section>
 
-            <section class="non-stampare">
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section>
                 <h2>Schema completo, fascia 2–3</h2>
                 <div class="tavola"><table><thead><tr><th>INR, senza sanguinamento</th><th>Cosa fare</th></tr></thead><tbody>
                     <tr><td>sotto 1,5</td><td>Aumenta del 10–20%</td></tr>
@@ -49,8 +54,7 @@
                     <tr><td>oltre 10</td><td><b>Sospendi, vitamina K per bocca</b>, chiama subito</td></tr>
                 </tbody></table></div>
                 <p class="aiuto">Per la fascia 2,5–3,5 i limiti fino a 5 si spostano di mezzo punto in alto. Da 5 in su valgono gli stessi.</p>
-            </section>
-            <section class="non-stampare">
+            </section><section>
                 <h2>Perché piccole variazioni</h2>
                 <ul class="elenco">
                     <li><b>Il warfarin è lento</b>: l'INR di oggi riflette le dosi dei 2–3 giorni passati, e l'effetto pieno di una modifica arriva dopo circa una settimana.</li>
@@ -58,9 +62,7 @@
                     <li><b>Correzioni grandi fanno oscillare l'INR</b> da un estremo all'altro.</li>
                     <li><b>Prima di un intervento</b> usa la pagina <a href="doac.html">Anticoagulanti e interventi</a>.</li>
                 </ul>
-            </section>
-            <!-- documentazione -->
-<section class="documentazione non-stampare"><h2>Documentazione</h2><p class="premessa">Tutte le regole usate dalla pagina, per poterle controllare.</p>
+            </section><section class="documentazione"><h2>Come decide</h2>
 <details><summary>A chi serve e a chi no</summary><div><ul class="elenco"><li><b>Serve</b> per adulti che prendono warfarin (Coumadin, compresse da 5 mg) da almeno un mese.</li><li><b>Non serve per l'acenocumarolo</b> (Sintrom): ha durata e dosi diverse.</li><li><b>Non serve per iniziare la terapia</b>: ci vuole uno schema di induzione.</li><li><b>Se il paziente è seguito da un centro</b>, vale la dose del centro.</li></ul></div></details>
 <details><summary>Cosa inserire e quali limiti accetta</summary><div><div class="scorri"><table class="regole"><thead><tr><th>Dato</th><th>Cosa vuol dire</th></tr></thead><tbody><tr><td>INR</td><td>da 0,8 a 30</td></tr><tr><td>Fascia</td><td>2–3 per quasi tutti.<span data-rif="chest"></span> 2,5–3,5 per alcune valvole meccaniche<span data-rif="rcp"></span></td></tr><tr><td>Sanguinamento</td><td>se c'è, conta più dell'INR</td></tr><tr><td>INR precedenti</td><td>serve solo se il valore è fuori di mezzo punto al massimo</td></tr><tr><td>Terapia attuale</td><td>compresse per ogni giorno, da niente a 4. Un quarto vale 1,25 mg</td></tr><tr><td>Quarti o metà</td><td>quanto finemente il paziente riesce a dividere le compresse</td></tr><tr><td>Causa temporanea</td><td>corregge la causa e lascia la dose com'è</td></tr></tbody></table></div></div></details>
 <details><summary>Le regole complete</summary><div><p>Fascia 2–3, senza sanguinamento. Per la fascia 2,5–3,5 i limiti sotto 5 salgono di mezzo punto.</p><div class="scorri"><table class="regole larga"><thead><tr><th>INR</th><th>Prossima dose</th><th>Dose settimanale</th><th>Ricontrollo</th><th>Fonte</th></tr></thead><tbody><tr><td>sotto 1,5</td><td>normale</td><td>+10–20%</td><td>entro 1 settimana</td><td><span data-rif="cfp"></span></td></tr><tr><td>1,5–1,99, stabile</td><td>normale</td><td>uguale</td><td>1–2 settimane</td><td><span data-rif="chest"></span></td></tr><tr><td>1,5–1,99, non stabile</td><td>normale</td><td>+5–10%</td><td>entro 1 settimana</td><td><span data-rif="cfp"></span></td></tr><tr><td>2–3</td><td>normale</td><td>uguale</td><td>4–6 settimane se stabile</td><td><span data-rif="fcsa"></span></td></tr><tr><td>3,01–3,5, stabile</td><td>normale</td><td>uguale</td><td>1–2 settimane</td><td><span data-rif="chest"></span></td></tr><tr><td>3,01–3,5, non stabile</td><td>normale</td><td>−5–10%</td><td>entro 1 settimana</td><td><span data-rif="uw"></span></td></tr><tr><td>3,51–4</td><td>dimezzata o saltata</td><td>−10–20%</td><td>entro 1 settimana</td><td><span data-rif="fcsa"></span></td></tr><tr><td>4,01–4,99</td><td>saltata</td><td>−10–20%</td><td>entro 1 settimana</td><td><span data-rif="fcsa"></span></td></tr><tr><td>5–6</td><td>saltata</td><td>−10–20%</td><td>4–7 giorni</td><td><span data-rif="fcsa"></span></td></tr><tr><td>oltre 6 e fino a 10</td><td>saltata, vitamina K da decidere</td><td>−10–20%</td><td>il giorno dopo</td><td><span data-rif="fcsa,chest"></span></td></tr><tr><td>oltre 10</td><td>sospesa, vitamina K per bocca</td><td>decide lo specialista</td><td>ogni 24 ore</td><td><span data-rif="chest,fcsa"></span></td></tr></tbody></table></div></div></details>
@@ -69,14 +71,15 @@
 <details><summary>Sanguinamento</summary><div><ul class="elenco"><li><b>Grave</b>: in un organo critico, emoglobina scesa di almeno 2 g/dl o almeno 2 unità trasfuse.<span data-rif="fcsa"></span> Vitamina K 5–10 mg ev lenta e complesso protrombinico a 4 fattori.<span data-rif="chest"></span></li><li><b>Minore con INR alto</b>: riportalo presto nella fascia. <b>Con INR giusto</b>: cerca una causa locale.<span data-rif="fcsa"></span></li><li><b>Macroematuria</b>: INR ed emocromo sempre. Va comunque indagata.<span data-rif="fcsa"></span></li></ul></div></details>
 <details><summary>Scelte fatte dove le fonti divergono</summary><div><ul class="elenco"><li><b>INR 3,01–3,5</b>: il consenso italiano riduce già del 10–20%. Uso 5–10% se non è stabile, e nessuna modifica se lo era, come CHEST.<span data-rif="fcsa,uw,chest"></span></li><li><b>Vitamina K tra 6 e 10</b>: il consenso italiano la prevede, CHEST e ASH non di routine. La pagina riporta entrambe.<span data-rif="fcsa,chest,ash"></span></li><li><b>Intervallo massimo</b>: 4–6 settimane per il consenso italiano, fino a 12 per CHEST.<span data-rif="fcsa,chest"></span></li><li><b>Fascia 2,5–3,5</b>: spostare i limiti di mezzo punto è una scelta di questa pagina.</li></ul></div></details>
 <details><summary>Limiti e verifica</summary><div><ul class="elenco"><li><b>Visti solo su estratti</b>: gli aumenti per INR basso e la riduzione tra 3,01 e 3,5.</li><li><b>Non calcola le interazioni</b>: le elenca soltanto.</li><li><b>Differenze dalla versione precedente</b>: prima gli aumenti arrivavano al 50%, la dose calava anche con INR 2,8–3 e la sospensione tra 3,5 e 4,5 non veniva mostrata.</li><li><b>Prove</b>: oltre 290.000 combinazioni di INR, dose e tipo di divisione. Tutto gira nel browser: nessun dato viene salvato o inviato. Ultima revisione: dicembre 2026.</li></ul></div></details>
-</section>
-<!-- /documentazione -->
-<section class="non-stampare"><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">I nomogrammi pubblicati differiscono un po' tra loro: sopra 3,5 seguo il consenso italiano SIMG-FCSA. Tra 3,1 e 3,5 il consenso non fa eccezioni e chiede già il 10–20%: qui uso il 5–10%, come i nomogrammi americani, e nessuna modifica se il paziente era stabile, come CHEST. Le indicazioni senza numero sono pratica clinica generale. Solo per adulti e solo per il warfarin (Coumadin), non per l'acenocumarolo (Sintrom). Se il paziente è seguito da un centro anticoagulazione, vale la dose del centro.</p></section>
-        </div>
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">I nomogrammi pubblicati differiscono un po' tra loro: sopra 3,5 seguo il consenso italiano SIMG-FCSA. Tra 3,1 e 3,5 il consenso non fa eccezioni e chiede già il 10–20%: qui uso il 5–10%, come i nomogrammi americani, e nessuna modifica se il paziente era stabile, come CHEST. Le indicazioni senza numero sono pratica clinica generale. Solo per adulti e solo per il warfarin (Coumadin), non per l'acenocumarolo (Sintrom). Se il paziente è seguito da un centro anticoagulazione, vale la dose del centro.</p></section></div></details></div>
     </main>
 
     <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
     <script src="warfarin.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
 </body>
 
 </html>

@@ -1,12 +1,12 @@
 /* Colori della cartina al tornasole: rosso = acido, viola = neutro, blu = basico */
 :root {
     color-scheme: light dark;
-    --fondo: #fff; --campo: #f3f1f6; --link: #5d3f8a; --testo: #1d1826; --tenue: #5f5869; --linea: #d9d4e0;
+    --fondo: #fff; --campo: #f3f1f6; --link: #5d3f8a; --testo: #1d1826; --tenue: #5f5869; --linea: #d9d4e0; --bordo: #8d8599;
     --acido: #b0213f; --neutro: #5d3f8a; --basico: #1f4e9e; --avviso: #fff0cf; --avviso-bordo: #a86400;
 }
 @media (prefers-color-scheme: dark) {
     :root {
-        --fondo: #16131c; --campo: #221d2b; --link: #c4a6f2; --testo: #f1edf6; --tenue: #b3aabf; --linea: #3b3447;
+        --fondo: #16131c; --campo: #221d2b; --link: #c4a6f2; --testo: #f1edf6; --tenue: #b3aabf; --linea: #3b3447; --bordo: #7d748c;
         --avviso: #3a2b0c; --avviso-bordo: #e0a13a;
     }
 }

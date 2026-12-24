@@ -6,42 +6,117 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Strumenti medici</title>
     <meta name="author" content="Dr Jacopo Pieri">
-    <meta name="description" content="Indice di tool medici">
+    <meta name="description" content="Calcolatori e percorsi decisionali di urologia, con le fonti">
     <link rel="stylesheet" href="emogas.css">
     <link rel="stylesheet" href="strumenti.css">
 </head>
 
-<body>
-    <header>
-        <h1>Strumenti medici</h1>
-    </header>
-
+<body class="casa">
     <main class="indice">
-        <h2>Urologia</h2>
-        <ul>
-            <li><a href="torsione.html"><b>Sospetta torsione testicolare</b><span>Punteggio TWIST, quando andare in sala, detorsione manuale</span></a></li>
-            <li><a href="calcoli.html"><b>Colica e calcoli urinari</b><span>Quando drenare subito, quando aspettare, quale intervento, prevenzione</span></a></li>
-            <li><a href="ematuria.html"><b>Ematuria</b><span>Classe di rischio, esami da fare, coaguli in vescica</span></a></li>
-            <li><a href="ritenzione.html"><b>Ritenzione urinaria</b><span>Svuotamento, poliuria, quando togliere il catetere</span></a></li>
-            <li><a href="vescica.html"><b>Tumore della vescica dopo TURBT</b><span>Classe di rischio EAU, seconda resezione, instillazioni, date dei controlli</span></a></li>
-            <li><a href="prostata.html"><b>Rischio di tumore della prostata</b><span>Biopsia sì o no con PSA density e PI-RADS; tumore già trovato: sorvegliare o curare</span></a></li>
-            <li><a href="rene.html"><b>Tumore del rene</b><span>RENAL e PADUA con disegni e TC, Leibovich, controlli, Bosniak, IMDC</span></a></li>
-            <li><a href="rischio.html"><b>Rischio del tumore della prostata</b><span>Classi EAU 2026, CAPRA, CAPRA-S, cosa proporre</span></a></li>
-            <li><a href="testicolo.html"><b>Tumore del testicolo</b><span>Stadio, IGCCCG, terapia, calendario dei controlli</span></a></li>
-            <li><a href="diario.html"><b>Diario minzionale</b><span>Poliuria notturna, capacità vescicale, foglio per il paziente</span></a></li>
-            <li><a href="misure.html"><b>Calcolatori rapidi</b><span>Raddoppio del PSA, volume di prostata, vescica e testicoli, filtrato renale, conversioni</span></a></li>
-            <li><a href="andrologia.html"><b>Andrologia</b><span>Priapismo, frattura del pene, disfunzione erettile, testosterone, infertilità, curvatura</span></a></li>
-            <li><a href="spermiogramma.html"><b>Spermiogramma</b><span>I valori spiegati, anche da foto, quando ripeterlo e quali esami chiedere</span></a></li>
-            <li><a href="ipss.html"><b>IPSS</b><span>Sintomi urinari maschili: lo compila il paziente, si calcola da solo</span></a></li>
-            <li><a href="antibiogramma.html"><b>Antibiogramma urologico</b><span>Il farmaco adatto alla sede e all'intervento, anche da foto, e la profilassi con urine sterili</span></a></li>
-            <li><a href="doac.html"><b>Anticoagulanti e interventi</b><span>Quando sospendere e riprendere DOAC e warfarin, con calendario e urgenze</span></a></li>
-        </ul>
-        <h2>Generali</h2>
-        <ul>
-            <li><a href="emogas.html"><b>Analisi emogas</b><span>Interpretazione spiegata, anche da foto, e cosa fare subito</span></a></li>
-            <li><a href="warfarin.html"><b>Dosaggio del warfarin</b><span>Nuova dose settimanale in base all'INR, giorno per giorno, e cosa fare se è troppo alto</span></a></li>
-        </ul>
+        <div class="guida-indice">
+            <h1>Strumenti medici</h1>
+            <p class="sotto">Calcolatori e percorsi di urologia, con le fonti.</p>
+            <label class="cerca" for="cerca">Cerca<input type="search" id="cerca" autocomplete="off" placeholder="PSA, calcolo, catetere"></label>
+            <svg class="corpo" viewBox="0 0 368 306" role="group" aria-label="Scegli l'organo">
+                <a href="#rene"><g transform="translate(76 8) scale(.68)"><path d="M62 12C30 8 14 40 14 75s16 67 48 63c22-3 28-20 18-38-8-12-8-38 0-50 10-18 4-35-18-38Z" fill="#d98a7d" stroke="#8c3f36" stroke-width="2"/><path d="M78 50c-14-6-30 6-30 25s16 31 30 25c-6-12-6-38 0-50Z" fill="#f6e3b4"/><path d="M58 58l12 12h14l8 62M54 75h18M58 92l12-12" fill="none" stroke="#c79a2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(284 8) scale(-.68 .68)"><path d="M62 12C30 8 14 40 14 75s16 67 48 63c22-3 28-20 18-38-8-12-8-38 0-50 10-18 4-35-18-38Z" fill="#d98a7d" stroke="#8c3f36" stroke-width="2"/><path d="M78 50c-14-6-30 6-30 25s16 31 30 25c-6-12-6-38 0-50Z" fill="#f6e3b4"/><path d="M58 58l12 12h14l8 62M54 75h18M58 92l12-12" fill="none" stroke="#c79a2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path class="filo" d="M54 58H78"/><text x="8" y="63">Rene</text></a>
+                <a href="#vescica"><path class="via" d="M139 98C142 122 144 142 160 164M221 98C218 122 216 142 200 164"/><path class="vescica" d="M180 152C212 152 224 172 219 191C215 207 198 215 190 222H170C162 215 145 207 141 191C136 172 148 152 180 152Z"/><path class="urina" d="M146 184C158 179 169 189 180 184S203 179 214 184C213 199 198 209 189 217H171C162 209 147 199 146 184Z"/><path class="filo" d="M222 184H262"/><text x="268" y="189">Vescica</text></a>
+                <a href="#prostata"><path class="prostata" d="M180 222C196 220 206 226 204 236C202 247 190 251 180 251S158 247 156 236C154 226 164 220 180 222Z"/><path class="via" d="M180 216V252"/><path class="filo" d="M92 236H150"/><text x="8" y="241">Prostata</text></a>
+                <a href="#andrologia"><path class="pene" d="M171 251H189V281C189 295 171 295 171 281Z"/><path class="via" d="M180 252V288"/><path class="filo" d="M190 259H262"/><text x="268" y="264">Andrologia</text></a>
+                <a href="#testicolo"><ellipse class="testicolo" cx="152" cy="283" rx="13" ry="18" transform="rotate(10 152 283)"/><ellipse class="testicolo" cx="208" cy="283" rx="13" ry="18" transform="rotate(-10 208 283)"/><path class="epididimo" d="M139 272C134 283 138 296 146 301M221 272C226 283 222 296 214 301"/><path class="filo" d="M96 285H134"/><text x="8" y="290">Testicolo</text></a>
+            </svg>
+            <nav class="salta" aria-label="Altri argomenti"><a href="#urgenze">Urgenze</a><a href="#farmaci">Farmaci e infezioni</a><a href="#laboratorio">Laboratorio</a></nav>
+        </div>
+        <div class="gruppi">
+            <p class="legenda-foto"><svg class="macchina" viewBox="0 0 24 20" aria-hidden="true"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg> legge il referto da una foto</p>
+            <p id="niente" role="status" hidden>Nessuno strumento trovato.</p>
+            <section id="urgenze">
+                <h2>Urgenze</h2>
+                <ul>
+                    <li data-parole="twist dolore scrotale scroto acuto"><a href="torsione.html"><b>Sospetta torsione testicolare</b><span>Punteggio TWIST, quando andare in sala, detorsione manuale</span></a></li>
+                    <li data-parole="fenilefrina erezione"><a href="priapismo.html"><b>Priapismo</b><span>Ischemico o no, aspirazione, fenilefrina, shunt</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="trauma del pene"><a href="frattura.html"><b>Frattura del pene</b><span>Quando esplorare subito, quando fare l'ecografia, l'uretra</span></a></li>
+                    <li data-parole="litiasi uretere stent ecirs urs swl"><a href="calcoli.html"><b>Colica e calcoli urinari</b><span>Quando drenare, quando aspettare, quale intervento, prevenzione</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="catetere alfa-litico"><a href="ritenzione.html"><b>Ritenzione urinaria</b><span>Svuotamento, poliuria, quando togliere il catetere</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="sangue nelle urine microematuria"><a href="ematuria.html"><b>Ematuria</b><span>Classe di rischio, esami da fare, coaguli in vescica</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                </ul>
+            </section>
+            <section id="rene">
+                <h2>Rene</h2>
+                <ul>
+                    <li data-parole="nefrectomia parziale tumore del rene spare"><a href="nefrometria.html"><b>Massa renale: RENAL e PADUA</b><span>Punteggi con disegni e TC, e quale intervento proporre</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="cisti renale"><a href="bosniak.html"><b>Cisti renale: Bosniak</b><span>Cosa vuol dire ogni classe e cosa fare</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="leibovich follow-up pembrolizumab"><a href="rene-controlli.html"><b>Tumore del rene operato</b><span>Rischio di recidiva e date delle TC</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="metastasi oncologo"><a href="imdc.html"><b>Tumore del rene metastatico</b><span>Prognosi IMDC e nefrectomia citoriduttiva</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="creatinina gfr egfr insufficienza renale"><a href="filtrato.html"><b>Filtrato renale</b><span>CKD-EPI 2021, da creatinina, età e sesso</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                </ul>
+            </section>
+            <section id="vescica">
+                <h2>Vescica</h2>
+                <ul>
+                    <li data-parole="nmibc bcg turb cis"><a href="vescica.html"><b>Tumore della vescica dopo TURBT</b><span>Classe di rischio EAU, seconda resezione, instillazioni, controlli</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="post minzionale pvr"><a href="residuo.html"><b>Residuo vescicale</b><span>Dai tre diametri della vescica dopo la minzione</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="nicturia poliuria notturna"><a href="diario.html"><b>Diario minzionale</b><span>Poliuria notturna e capacità vescicale</span></a></li>
+                </ul>
+            </section>
+            <section id="prostata">
+                <h2>Prostata</h2>
+                <ul>
+                    <li data-parole="risonanza pirads psa density"><a href="prostata.html"><b>Biopsia della prostata: sì o no</b><span>Da PSA, PSA density e PI-RADS</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="active surveillance"><a href="tumore-indolente.html"><b>Sorveglianza attiva della prostata</b><span>Tumore già trovato: sorvegliare o curare, e quanto è probabile che sia indolente</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="gleason isup capra d'amico"><a href="rischio.html"><b>Tumore della prostata: classe di rischio</b><span>Classe EAU 2026, CAPRA, stadiazione, cosa proporre</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="radioterapia adiuvante recidiva"><a href="capra-s.html"><b>Dopo prostatectomia: CAPRA-S</b><span>Probabilità di recidiva e radioterapia</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="psadt velocità doubling time recidiva"><a href="raddoppio-psa.html"><b>Raddoppio del PSA</b><span>Tempo di raddoppio e velocità, e cosa cambia nelle diverse situazioni</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="ellissoide psa density adenoma ecografia"><a href="volume-prostata.html"><b>Volume della prostata</b><span>Dai tre diametri, con la PSA density</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="luts ipb prostata ingrossata"><a href="ipss.html"><b>IPSS</b><span>Sintomi urinari maschili: lo compila il paziente</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                </ul>
+            </section>
+            <section id="testicolo">
+                <h2>Testicolo</h2>
+                <ul>
+                    <li data-parole="nodulo orchiectomia seminoma"><a href="massa-testicolo.html"><b>Massa del testicolo</b><span>Cosa fare prima dell'orchiectomia</span></a></li>
+                    <li data-parole="seminoma igcccg marcatori"><a href="testicolo.html"><b>Tumore del testicolo operato</b><span>Stadio, prognosi IGCCCG, terapia, controlli</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="lambert orchidometro"><a href="volume-testicoli.html"><b>Volume dei testicoli</b><span>Dai diametri ecografici, con la differenza tra i due lati</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                </ul>
+            </section>
+            <section id="andrologia">
+                <h2>Andrologia</h2>
+                <ul>
+                    <li data-parole="sildenafil tadalafil cialis viagra impotenza"><a href="erezione.html"><b>Disfunzione erettile</b><span>Rischio cardiaco, quale farmaco, cosa fare se non basta</span></a></li>
+                    <li data-parole="ipogonadismo tosterone gel"><a href="testosterone.html"><b>Testosterone basso</b><span>Quando è davvero basso, chi trattare, chi no, controlli</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="seme liquido seminale"><a href="spermiogramma.html"><b>Spermiogramma</b><span>I valori spiegati, quando ripeterlo, quali esami chiedere</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="azoospermia varicocele tese"><a href="infertilita.html"><b>Infertilità maschile</b><span>Esami, genetica, tipo di azoospermia, varicocele, coppia</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="la peyronie ipp placca"><a href="curvatura.html"><b>Curvatura del pene</b><span>Peyronie e curvatura dalla nascita: quando e come operare</span></a></li>
+                </ul>
+            </section>
+            <section id="farmaci">
+                <h2>Farmaci e infezioni</h2>
+                <ul>
+                    <li data-parole="urinocoltura profilassi turp esbl"><a href="antibiogramma.html"><b>Antibiogramma urologico</b><span>Il farmaco adatto alla sede e all'intervento, e la profilassi con urine sterili</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="eparina apixaban eliquis xarelto coumadin sospensione"><a href="doac.html"><b>Anticoagulanti e interventi</b><span>Quando sospendere e riprendere DOAC e warfarin, urgenze</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="inr coumadin tao"><a href="warfarin.html"><b>Dosaggio del warfarin</b><span>Nuova dose settimanale in base all'INR, giorno per giorno</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                </ul>
+            </section>
+            <section id="laboratorio">
+                <h2>Laboratorio</h2>
+                <ul>
+                    <li data-parole="ega acidosi alcalosi potassio lattati"><a href="emogas.html"><b>Analisi emogas</b><span>Interpretazione spiegata, e cosa fare subito</span><svg class="macchina" viewBox="0 0 24 20" role="img" aria-label="Legge il referto da foto"><path d="M8.5 2h7l1.6 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.900z"/><circle cx="12" cy="11" r="4"/></svg></a></li>
+                    <li data-parole="unità di misura mmol"><a href="conversioni.html"><b>Conversioni</b><span>Creatinina, testosterone, acido urico, glicemia, calcio, urea</span></a></li>
+                </ul>
+            </section>
+        </div>
     </main>
+
+    <script>
+        const semplice = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), campo = document.getElementById("cerca");
+        const cerca = () => {
+            const parole = semplice(campo.value).split(/\s+/).filter(Boolean);
+            document.querySelectorAll(".indice li").forEach(li => { const t = semplice(li.textContent + " " + li.dataset.parole + " " + li.closest("section").querySelector("h2").textContent); li.hidden = !parole.every(p => t.includes(p)); });
+            document.querySelectorAll(".indice section").forEach(s => { s.hidden = !s.querySelector("li:not([hidden])"); });
+            document.getElementById("niente").hidden = !!document.querySelector(".indice li:not([hidden])");
+        };
+        campo.addEventListener("input", cerca);
+        cerca();
+    </script>
 </body>
 
 </html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Conversioni</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Creatinina, testosterone, acido urico, glicemia, calcio, urea.">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Conversioni</h1>
+        <p class="scopo">Creatinina, testosterone, acido urico, glicemia, calcio, urea</p></header>
+
+    <main class="guida">
+        <form>
+
+<input type="radio" name="quale" value="conversioni" checked hidden>
+
+<div id="c-conversioni" class="gruppo"><fieldset><legend>Esame</legend><select id="c-cosa" aria-label="Esame"></select></fieldset>
+<fieldset><legend>Verso</legend><div class="scelte"><label><input type="radio" name="c-verso" value="ab" checked><span id="c-ab"></span></label><label><input type="radio" name="c-verso" value="ba"><span id="c-ba"></span></label></div></fieldset>
+<fieldset><legend>Valore</legend><div class="campi"><div class="campo"><label for="c-x">Valore</label><div class="riga"><input id="c-x" type="text" inputmode="decimal" autocomplete="off"><span class="unita" id="c-unita"></span></div><div class="stato"></div></div></div></fieldset>
+</div>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Limiti</summary><div><ul class="elenco"><li><b>Le conversioni</b> vengono dal peso molecolare delle sostanze.</li></ul></div></details>
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="filtrato.html">Filtrato renale</a><a href="testosterone.html">Testosterone basso</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="misure.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

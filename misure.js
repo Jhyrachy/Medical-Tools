@@ -149,25 +149,26 @@ if (typeof document !== "undefined") {
 
     function aggiorna() {
         const q = scelto("quale") || "psa", contesto = scelto("contesto");
-        Object.keys(CALCOLI).forEach(k => { $("c-" + k).hidden = k !== q; });
-        $("chiedi-isup").hidden = !["rp", "rt"].includes(contesto);
-        $("chiedi-ritardo").hidden = contesto !== "rt";
+        if (q === "psa") {
+            $("chiedi-isup").hidden = !["rp", "rt"].includes(contesto);
+            $("chiedi-ritardo").hidden = contesto !== "rt";
+        }
         const [c, t, x, note, sez] = CALCOLI[q]();
         $("decisione").className = "decisione " + c;
         $("decisione").innerHTML = `<h2>${t}</h2><p>${x}</p>`;
         $("avvisi").innerHTML = note.map(y => `<li>${y}</li>`).join("");
         $("corpo").innerHTML = sez.map(([a, v]) => `<section><h2>${a}</h2>${Array.isArray(v) ? elenco(v) : v}</section>`).join("");
     }
-    function daIndirizzo() { const e = document.querySelector(`input[name=quale][value="${location.hash.slice(1)}"]`); if (e) e.checked = true; aggiorna(); }
-    $("c-cosa").innerHTML = Object.keys(CONVERSIONI).map(k => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join("");
-    for (let i = 0; i < 4; i++) riga();
-    $("altra").addEventListener("click", () => { if (righe < 12) riga(); $("altra").hidden = righe >= 12; });
+    if ($("c-cosa")) $("c-cosa").innerHTML = Object.keys(CONVERSIONI).map(k => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join("");
+    if ($("prelievi")) {
+        for (let i = 0; i < 4; i++) riga();
+        $("altra").addEventListener("click", () => { if (righe < 12) riga(); $("altra").hidden = righe >= 12; });
+    }
     $("fonti").innerHTML = elencoFonti(FONTI_MISURE);
     riempiRif(rif);
     document.querySelector("form").addEventListener("input", aggiorna);
     document.querySelector("form").addEventListener("submit", e => e.preventDefault());
-    $("svuota").addEventListener("click", () => { const q = scelto("quale"); document.querySelector("form").reset(); document.querySelector(`input[name=quale][value=${q}]`).checked = true; aggiorna(); scrollTo(0, 0); });
+    $("svuota").addEventListener("click", () => { document.querySelector("form").reset(); aggiorna(); scrollTo(0, 0); });
     $("stampa").addEventListener("click", () => print());
-    addEventListener("hashchange", daIndirizzo);
-    daIndirizzo();
+    aggiorna();
 }

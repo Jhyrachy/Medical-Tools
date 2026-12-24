@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Residuo vescicale</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Dai tre diametri della vescica dopo la minzione.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="chang,luts" data-referto="residuo">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Residuo vescicale</h1>
+        <p class="scopo">Dai tre diametri della vescica dopo la minzione</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa il referto dell'ecografia</span></label>
+                <p class="aiuto"><b>Legge</b>: i tre diametri della vescica dopo la minzione.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+<input type="radio" name="quale" value="residuo" checked hidden>
+
+<div id="c-residuo" class="gruppo"><fieldset><legend>Diametri della vescica</legend><div class="campi"><div class="campo"><label for="v-a">Lunghezza</label><div class="riga"><input id="v-a" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="v-a-stato"></div></div><div class="campo"><label for="v-b">Larghezza</label><div class="riga"><input id="v-b" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="v-b-stato"></div></div><div class="campo"><label for="v-c">Altezza</label><div class="riga"><input id="v-c" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="v-c-stato"></div></div></div></fieldset>
+</div>
+
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Volumi</summary><div><ul class="elenco"><li><b>Vescica</b>: 0,52 o 0,72. La vescica non è un ellissoide perfetto. <span data-rif="chang"></span></li></ul></div></details>
+
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Residuo</b>: mostro i due risultati, perché non c'è accordo su quale fattore usare.</li></ul></div></details>
+
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="ritenzione.html">Ritenzione urinaria</a><a href="diario.html">Diario minzionale</a><a href="ipss.html">IPSS</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="misure.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

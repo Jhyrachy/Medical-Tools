@@ -1,32 +1,29 @@
 <!DOCTYPE html>
-<html lang="it">
-
-<head>
+<html lang="it"><head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sospetta torsione del testicolo</title>
+    <title>Sospetta torsione testicolare</title>
     <meta name="author" content="Dr Jacopo Pieri">
-    <meta name="description" content="Percorso decisionale per lo scroto acuto e la sospetta torsione testicolare">
+    <meta name="description" content="Punteggio TWIST, quando andare in sala, detorsione manuale.">
     <link rel="stylesheet" href="emogas.css">
     <link rel="stylesheet" href="strumenti.css">
 </head>
 
 <body>
-    <header>
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
         <h1>Sospetta torsione testicolare</h1>
-        <a href="index.html">Tutti gli strumenti</a>
-    </header>
+        <p class="scopo">Punteggio TWIST, quando andare in sala, detorsione manuale</p></header>
 
     <main class="guida">
         <form>
-            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa lo schema</button></div>
+
             <label class="spunta forte"><input type="checkbox" id="forte"><span><b>Il mio sospetto è già forte</b><br>Dolore improvviso, esame tipico: non serve il punteggio.</span></label>
             <fieldset><legend>Paziente</legend><div class="scelte"><label><input type="radio" name="eta" value="neonato">Neonato</label><label><input type="radio" name="eta" value="ragazzo" checked>Bambino o ragazzo</label><label><input type="radio" name="eta" value="adulto">Adulto</label></div><div class="campi" style="margin-top:10px"><div class="campo"><label for="ore">Dolore da</label><div class="riga"><input id="ore" type="text" inputmode="decimal" autocomplete="off" placeholder="3" aria-describedby="ore-stato"><span class="unita">ore</span></div><span class="stato" id="ore-stato"></span></div></div></fieldset>
             <fieldset><legend>Punteggio TWIST</legend><div id="segni"></div></fieldset>
             <fieldset><legend>Il dolore è passato?</legend><label class="spunta"><input type="checkbox" id="risolto"><span>Sì, da solo e del tutto</span></label></fieldset>
             <fieldset><legend>Ecocolordoppler, se già fatto</legend><div class="scelte"><label><input type="radio" name="eco" value="no" checked>Non fatto</label><label><input type="radio" name="eco" value="assente">Flusso assente o ridotto</label><label><input type="radio" name="eco" value="vortice">Funicolo attorcigliato</label><label><input type="radio" name="eco" value="normale">Flusso presente</label></div></fieldset>
             <a class="vai" href="#decisione">Vai alla decisione</a>
-        </form>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa lo schema</button></div></form>
         <div class="risultati">
             <section id="decisione" class="decisione" aria-live="polite"></section>
             <ul id="avvisi" class="avvisi"></ul>
@@ -38,7 +35,8 @@
                 <div class="tavola"><table><thead><tr><th>Durata dei sintomi</th><th>Testicoli salvati</th><th>Salvati ma poi atrofici</th></tr></thead><tbody id="tempo"></tbody></table></div>
                 <p class="aiuto">I testicoli salvati vengono da 17 studi, l'atrofia da uno solo: non è una previsione per il singolo paziente. <sup class="rif"><a href="#fonte-5">5</a></sup> Conta anche quanto è girato: oltre 360° l'atrofia grave è comparsa già dopo 4 ore. <sup class="rif"><a href="#fonte-1">1</a></sup></p>
             </section>
-            <section>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section>
                 <h2>Schema completo</h2>
                 <div class="albero">
                     <div class="nodo">Dolore scrotale acuto: il sospetto clinico è forte?<br>Se sì, in sala. Se no, calcola il TWIST</div>
@@ -48,8 +46,7 @@
                         <div class="ramo blu"><h3>0–1 punti</h3><p><b>Poco probabile, non esclusa.</b> Cerca idatide, epididimite, ernia, Fournier.</p><p>Rivaluta di persona. Se qualcosa non torna, esplora.</p></div>
                     </div>
                 </div>
-            </section>
-            <section>
+            </section><section>
                 <h2>Quanto fidarsi del punteggio</h2>
                 <ul class="elenco">
                     <li><b>È nato per bambini e ragazzi.</b> <sup class="rif"><a href="#fonte-2">2</a></sup> Negli adulti lo studio dedicato è uno solo, su 68 pazienti: da 5 punti in su la torsione c'era in 27 casi su 30, fino a 2 punti in nessuno su 23. <sup class="rif"><a href="#fonte-3">3</a></sup></li>
@@ -60,9 +57,7 @@
                     <li><b>Può torcersi anche un testicolo ritenuto</b>: con dolore inguinale o addominale controlla che lo scroto non sia vuoto. <sup class="rif"><a href="#fonte-1">1</a></sup></li>
                     <li><b>Nei ragazzi il dolore può essere solo addominale</b>: visita sempre lo scroto.</li>
                 </ul>
-            </section>
-            <!-- documentazione -->
-<section class="documentazione non-stampare"><h2>Documentazione</h2><p class="premessa">Tutte le regole usate dalla pagina, per poterle controllare.</p>
+            </section><section class="documentazione"><h2>Come decide</h2>
 <details><summary>A chi serve e a chi no</summary><div><ul class="elenco"><li><b>Serve</b> davanti a uno scroto acuto, quando la torsione è possibile.</li><li><b>Non serve per escluderla da sola</b>: nessun punteggio lo fa.</li><li><b>Nel neonato</b> il punteggio non vale: la pagina manda dal chirurgo pediatra.</li><li><b>Dopo un trauma</b> la torsione è possibile lo stesso: il trauma non la esclude.</li></ul></div></details>
 <details><summary>Cosa inserire</summary><div><div class="scorri"><table class="regole"><thead><tr><th>Dato</th><th>Cosa vuol dire</th></tr></thead><tbody><tr><td>Sospetto già forte</td><td>porta subito in sala, senza punteggio</td></tr><tr><td>Dolore da</td><td>ore dall'inizio del dolore, da 0 a 1000. Non cambia la decisione, solo la stima dei testicoli salvati</td></tr><tr><td>Segni del TWIST</td><td>sì o no. Una risposta vuota conta come mancante, non come no</td></tr><tr><td>Dolore passato</td><td>fa pensare a una torsione intermittente</td></tr><tr><td>Ecocolordoppler</td><td>assente o ridotto e funicolo attorcigliato portano in sala. Il flusso presente non esclude</td></tr></tbody></table></div></div></details>
 <details><summary>Il punteggio TWIST</summary><div><div class="scorri"><table class="regole"><thead><tr><th>Segno</th><th>Punti</th></tr></thead><tbody><tr><td>Testicolo gonfio</td><td>2</td></tr><tr><td>Testicolo duro</td><td>2</td></tr><tr><td>Riflesso cremasterico assente</td><td>1</td></tr><tr><td>Nausea o vomito</td><td>1</td></tr><tr><td>Testicolo risalito</td><td>1</td></tr></tbody></table></div><p>Massimo 7. Lo schema originale chiama basso 0–2, intermedio 3–4, alto 5–7.<span data-rif="twist,adulti,valida"></span> Qui l'ecografia parte già da 2.</p></div></details>
@@ -70,14 +65,13 @@
 <details><summary>Un esempio svolto</summary><div><p>Ragazzo di 14 anni, dolore da 5 ore. Testicolo gonfio, duro, riflesso cremasterico assente. Niente nausea, testicolo non risalito.</p><ol class="elenco"><li>Punteggio: 2 + 2 + 1 = <b>5</b>.</li><li>Rischio alto: <b>in sala</b>, senza aspettare l'ecografia.</li><li>Entro 6 ore si salvano circa 97 testicoli su 100.<span data-rif="mellick"></span> Tra 13 e 18 ore circa 61.</li></ol></div></details>
 <details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Sbaglia per eccesso.</b> Un'esplorazione inutile pesa meno di un testicolo perso.</li><li><b>Ecografia da 2 punti, non da 3.</b> Su 15 torsioni, una aveva 2 punti; gli autori propongono di chiamare basso solo 0–1.<span data-rif="valida"></span> Negli adulti fino a 2 punti non ce n'era nessuna, ma i pazienti erano solo 23.<span data-rif="adulti"></span> L'EAU ritiene prudente abbassare le soglie dove la diagnostica è limitata.<span data-rif="eau"></span></li><li><b>Dopo 24 ore</b> l'EAU nel testo parla di esplorazione semielettiva, ma raccomanda di operare ogni torsione appena possibile. La pagina manda in sala subito a qualsiasi ora.<span data-rif="eau"></span></li><li><b>Dai 5 punti si va in sala senza ecografia</b>, anche se nei bambini il punteggio alto era giusto dal 56% al 100% dei casi secondo lo studio.<span data-rif="valida"></span></li><li><b>Detorsione verso l'esterno per prima</b>, come l'EAU.<span data-rif="eau"></span> Il tentativo al contrario se non riesce viene invece da uno studio in cui un terzo delle torsioni era nell'altro verso.<span data-rif="sessions"></span></li><li><b>Percentuali di salvataggio</b>: uso i 17 studi che riportano intervalli di 6 ore, 1283 pazienti. Con tutti i 30 studi: 90% entro 12 ore, 54% tra 13 e 24, 18% oltre. Salvato vuol dire non asportato, non per forza sano.<span data-rif="mellick"></span></li></ul></div></details>
 <details><summary>Limiti e verifica</summary><div><ul class="elenco"><li><b>Visti solo su estratti</b>: lo studio originale del TWIST e quello sul verso della torsione.</li><li><b>Fonte per l'adulto</b>: le linee guida EAU usate sono pediatriche. Per l'adulto c'è solo lo studio sul punteggio.<span data-rif="adulti"></span></li><li><b>Non sostituisce l'esame obiettivo</b> di un urologo.</li><li><b>Prove</b>: sono state controllate tutte le combinazioni di risposte. Il risultato "poco probabile" compare solo con tutte le risposte date, al massimo 1 punto, nessun sospetto forte e un'ecografia non sospetta. Tutto gira nel browser: nessun dato viene salvato o inviato. Ultima revisione: dicembre 2026.</li></ul></div></details>
-</section>
-<!-- /documentazione -->
-<section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto: non sostituisce il giudizio clinico.</p></section>
-        </div>
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="massa-testicolo.html">Massa del testicolo</a></nav></div>
     </main>
 
     <script src="strumenti.js"></script>
     <script src="torsione.js"></script>
+    <script src="pagina.js"></script>
+
 </body>
 
 </html>

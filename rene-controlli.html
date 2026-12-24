@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tumore del rene operato</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Rischio di recidiva e date delle TC.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="eau" data-referto="rene-controlli">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Tumore del rene operato</h1>
+        <p class="scopo">Rischio di recidiva e date delle TC</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'istologico</span></label>
+                <p class="aiuto"><b>Legge</b>: istotipo, pT, linfonodi, grado, diametro, necrosi, trombo.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+<input type="radio" name="quale" value="dopo" checked hidden>
+
+<div id="q-dopo" class="gruppo"><fieldset><legend>Istotipo</legend><div class="scelte"><label><input type="radio" name="tipo" value="cc"><span>Cellule chiare</span></label><label><input type="radio" name="tipo" value="pap"><span>Papillare</span></label><label><input type="radio" name="tipo" value="altro"><span>Altro</span></label></div></fieldset>
+<fieldset><legend>pT</legend><div class="scelte"><label><input type="radio" name="pt" value="1a"><span>1a</span></label><label><input type="radio" name="pt" value="1b"><span>1b</span></label><label><input type="radio" name="pt" value="2"><span>2</span></label><label><input type="radio" name="pt" value="3"><span>3</span></label><label><input type="radio" name="pt" value="4"><span>4</span></label></div><label class="spunta" id="riga-pn"><input type="checkbox" id="pn"><span>Linfonodi positivi (pN1)</span></label></fieldset>
+<fieldset><legend>Grado</legend><div class="scelte"><label><input type="radio" name="grado" value="1"><span>G1</span></label><label><input type="radio" name="grado" value="2"><span>G2</span></label><label><input type="radio" name="grado" value="3"><span>G3</span></label><label><input type="radio" name="grado" value="4"><span>G4</span></label></div></fieldset>
+<fieldset><legend>Diametro</legend><div class="campi"><div class="campo"><label for="pd">Diametro</label><div class="riga"><input id="pd" type="text" inputmode="decimal" autocomplete="off"><span class="unita">cm</span></div><div class="stato" id="pd-stato"></div></div></div></fieldset>
+<div id="solo-cc" class="gruppo"><label class="spunta" id="riga-necrosi"><input type="checkbox" id="necrosi"><span>Necrosi tumorale</span></label></div>
+<div id="solo-pap" class="gruppo"><label class="spunta" id="riga-trombo"><input type="checkbox" id="trombo"><span>Trombo tumorale</span></label></div>
+<fieldset><legend>Data dell'intervento</legend><input type="date" id="data" aria-label="Data dell'intervento"></fieldset>
+</div>
+
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Leibovich 2003</summary><div><p>Solo cellule chiare. pT1a 0, pT1b 2, pT2 3, pT3–4 4; pN1 2; 10 cm o più 1; G3 1, G4 3; necrosi 1. Basso 0–2, intermedio 3–5, alto 6 o più. <span data-rif="eau:30"></span></p></div></details>
+<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Calendario dei non a cellule chiare</b>: usa i criteri scritti nella tabella 9.1 EAU. La stessa guida, nel testo, consiglia l'UISS.</li></ul></div></details>
+<details><summary>Limiti</summary><div><ul class="elenco"><li><b>Tumori ereditari o multipli</b>: seguono altre regole.</li></ul></div></details>
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="nefrometria.html">Massa renale: RENAL e PADUA</a><a href="imdc.html">Tumore del rene metastatico</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="rene.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

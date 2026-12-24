@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Volume della prostata</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Dai tre diametri, con la PSA density.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="eau,guo,wasserman,luts" data-referto="volume-prostata">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Volume della prostata</h1>
+        <p class="scopo">Dai tre diametri, con la PSA density</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa il referto dell'ecografia o della risonanza</span></label>
+                <p class="aiuto"><b>Legge</b>: i tre diametri della prostata e il PSA, se c'è.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+<input type="radio" name="quale" value="prostata" checked hidden>
+
+<div id="c-prostata" class="gruppo"><fieldset><legend>Diametri della prostata</legend><div class="campi"><div class="campo"><label for="p-l">Lunghezza</label><div class="riga"><input id="p-l" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="p-l-stato"></div></div><div class="campo"><label for="p-w">Larghezza</label><div class="riga"><input id="p-w" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="p-w-stato"></div></div><div class="campo"><label for="p-h">Altezza</label><div class="riga"><input id="p-h" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="p-h-stato"></div></div></div><p class="aiuto">Larghezza sul piano trasversale. Lunghezza e altezza sul sagittale mediano.</p></fieldset>
+<fieldset><legend>PSA (facoltativo)</legend><div class="campi"><div class="campo"><label for="p-psa">PSA</label><div class="riga"><input id="p-psa" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ng/ml</span></div><div class="stato" id="p-psa-stato"></div></div></div></fieldset>
+</div>
+
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Volumi</summary><div><ul class="elenco"><li><b>Prostata</b>: lunghezza × larghezza × altezza × π/6, cioè 0,52. <span data-rif="wasserman"></span></li><li><b>Esempio</b>: prostata 50 × 48 × 40 mm. 50 × 48 × 40 = 96.000 mm³, cioè 96 ml. × 0,52 = <b>50 ml</b>.</li></ul></div></details>
+
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="prostata.html">Biopsia della prostata: sì o no</a><a href="raddoppio-psa.html">Raddoppio del PSA</a><a href="ipss.html">IPSS</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="misure.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

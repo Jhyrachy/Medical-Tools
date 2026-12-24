@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Volume dei testicoli</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Dai diametri ecografici, con la differenza tra i due lati.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="srh,esur,esteves" data-referto="volume-testicoli">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Volume dei testicoli</h1>
+        <p class="scopo">Dai diametri ecografici, con la differenza tra i due lati</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa il referto dell'ecografia</span></label>
+                <p class="aiuto"><b>Legge</b>: i diametri dei due testicoli.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+<input type="radio" name="quale" value="testicolo" checked hidden>
+
+<div id="c-testicolo" class="gruppo"><fieldset><legend>Testicolo destro</legend><div class="campi"><div class="campo"><label for="d-l">Lunghezza</label><div class="riga"><input id="d-l" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="d-l-stato"></div></div><div class="campo"><label for="d-w">Larghezza</label><div class="riga"><input id="d-w" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="d-w-stato"></div></div><div class="campo"><label for="d-h">Altezza</label><div class="riga"><input id="d-h" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="d-h-stato"></div></div></div></fieldset>
+<fieldset><legend>Testicolo sinistro</legend><div class="campi"><div class="campo"><label for="s-l">Lunghezza</label><div class="riga"><input id="s-l" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="s-l-stato"></div></div><div class="campo"><label for="s-w">Larghezza</label><div class="riga"><input id="s-w" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="s-w-stato"></div></div><div class="campo"><label for="s-h">Altezza</label><div class="riga"><input id="s-h" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mm</span></div><div class="stato" id="s-h-stato"></div></div></div></fieldset>
+</div>
+
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Volumi</summary><div><ul class="elenco"><li><b>Testicolo</b>: 0,71, formula di Lambert. <span data-rif="srh:143,esur"></span></li></ul></div></details>
+
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="spermiogramma.html">Spermiogramma</a><a href="infertilita.html">Infertilità maschile</a><a href="massa-testicolo.html">Massa del testicolo</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="misure.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

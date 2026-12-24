@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Priapismo</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Ischemico o no, aspirazione, fenilefrina, shunt.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="srh,aua" data-referto="priapismo">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Priapismo</h1>
+        <p class="scopo">Ischemico o no, aspirazione, fenilefrina, shunt</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'emogas del corpo cavernoso</span></label>
+                <p class="aiuto"><b>Legge</b>: pH, pO₂ e pCO₂.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+            <input type="radio" name="problema" value="priapismo" checked hidden>
+            <div class="gruppo" id="p-priapismo"><fieldset><legend>Erezione</legend><div class="campi"><div class="campo"><label for="ore">Dura da</label><div class="riga"><input id="ore" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ore</span></div><div class="stato" id="ore-stato"></div></div></div><p class="aiuto">È rigido e fa male?</p><div class="scelte"><label><input type="radio" name="rigido" value="si" checked>Sì</label><label><input type="radio" name="rigido" value="no">No</label></div><label class="spunta"><input type="checkbox" id="trauma"><span>Dopo un trauma al perineo o al pene</span></label><label class="spunta"><input type="checkbox" id="iniezione"><span>Dopo un'iniezione intracavernosa<br><small>Alprostadil, papaverina o miscele</small></span></label><label class="spunta"><input type="checkbox" id="falce"><span>Anemia falciforme nota</span></label><label class="spunta"><input type="checkbox" id="fallito"><span>Già provato<br><small>Aspirazione e fenilefrina per un'ora, senza effetto</small></span></label></fieldset><fieldset><legend>Emogas dal corpo cavernoso, se fatto</legend><div class="campi"><div class="campo"><label for="ph">pH</label><div class="riga"><input id="ph" type="text" inputmode="decimal" autocomplete="off"><span class="unita"></span></div><div class="stato" id="ph-stato"></div></div><div class="campo"><label for="po2">pO₂</label><div class="riga"><input id="po2" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mmHg</span></div><div class="stato" id="po2-stato"></div></div><div class="campo"><label for="pco2">pCO₂</label><div class="riga"><input id="pco2" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mmHg</span></div><div class="stato" id="pco2-stato"></div></div></div></fieldset></div>
+
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section><h2>Il percorso</h2><div id="percorso"></div></section>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Priapismo: le regole</summary><div><ol class="elenco"><li><b>Emogas ischemico</b> se vale anche uno solo: pH sotto 7,25, pO₂ sotto 30, pCO₂ sopra 60. <span data-rif="srh"></span></li><li><b>Emogas arterioso</b> solo se ci sono tutti e tre: pH da 7,35, pO₂ sopra 60, pCO₂ sotto 50. In mezzo, resta dubbio. I limiti dell'arterioso li ho scelti io, larghi: il sangue arterioso tipico ha pO₂ sopra 90 e pCO₂ sotto 40. <span data-rif="srh"></span></li><li><b>Senza emogas</b>, rigido e dolente vale come ischemico.</li><li><b>Sotto 4 ore</b> senza emogas: osservazione.</li><li><b>Primo tentativo, a qualunque durata</b>: aspirazione e fenilefrina, anche oltre 48 ore. <span data-rif="srh,aua"></span></li><li><b>Dopo un'iniezione intracavernosa</b>, fino a 24 ore: prima la fenilefrina, senza aspirare. <span data-rif="srh,aua"></span> Il limite di 24 ore è una mia scelta.</li></ol><p>Se il tentativo fallisce, decide la durata: <span data-rif="srh"></span></p><div class="scorri"><table class="regole"><thead><tr><th>Durata</th><th>Cosa fare</th></tr></thead><tbody><tr><td>sotto 36 ore</td><td>shunt distale o decompressione peno-scrotale</td></tr><tr><td>36–48 ore</td><td>risonanza: shunt se il muscolo è vivo, protesi se c'è necrosi</td></tr><tr><td>oltre 48 ore</td><td>protesi precoce</td></tr></tbody></table></div></div></details><details><summary>Priapismo: un esempio e le scelte</summary><div><p>Uomo di 38 anni, erezione dolorosa da 10 ore. Emogas: pH 7,05, pO₂ 18, pCO₂ 85. Ischemico, entro 24 ore: <b>aspira e inietta fenilefrina</b>.</p><ul class="elenco"><li><b>Dose di fenilefrina</b>: 200 µg fino a 1 mg in un'ora è quella dell'EAU, la più prudente. L'AUA dà 100–500 µg per volta, fino a un'ora. <span data-rif="srh,aua"></span></li><li><b>Tempi e danno</b>: se si risolve entro 24 ore l'erezione si recupera nel 78–100% dei casi. Oltre 36–48 ore si perde in più del 90%. <span data-rif="srh"></span> Per l'AUA il recupero è già improbabile dopo 36 ore. <span data-rif="aua"></span></li><li><b>Shunt oltre 48 ore</b>: l'AUA lo ammette ancora, ma accetta anche di passare alla protesi. <span data-rif="aua"></span> La pagina segue l'EAU.</li></ul></div></details>
+
+            <details><summary>Limiti</summary><div><ul class="elenco"><li><b>Vale per l'uomo adulto.</b></li><li><b>I dettagli chirurgici senza numero</b> sono pratica generale.</li></ul></div></details></section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="frattura.html">Frattura del pene</a><a href="torsione.html">Sospetta torsione testicolare</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="andrologia.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

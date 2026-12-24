@@ -70,7 +70,7 @@ if (typeof document !== "undefined") {
                 fragile && t.startsWith("T1") && (d > 4 ? `<b>Oltre 4 cm</b>: né radiofrequenza né crioablazione di routine.${rif("eau:44")}` : d > 3 && `<b>Oltre 3 cm</b>: evita la radiofrequenza di routine.${rif("eau:44")}`),
                 fragile && t.startsWith("T2") && "<b>Non operabile e oltre 7 cm</b>: caso da discutere in gruppo multidisciplinare.",
                 alta && !fragile && "<b>Complessità alta</b>: non esclude la parziale. Pesa esperienza del chirurgo e centro, e avvisa della possibile conversione a radicale."]]);
-            sez.push(["Prima di decidere", [`<b>Funzione separata dei due reni</b> (scintigrafia) se il filtrato è ridotto, il rene è unico o i tumori sono più di uno.${rif("eau:18")}`, `<b>TC torace</b>: si può evitare solo in cT1a cN0 senza sintomi, anemia o piastrine alte.${rif("eau:20/24")}`, `<b>Visita nefrologica</b> se il filtrato previsto scende sotto 45. <a href="misure.html#filtrato">Calcola il filtrato</a>${rif("eau:30")}`]]);
+            sez.push(["Prima di decidere", [`<b>Funzione separata dei due reni</b> (scintigrafia) se il filtrato è ridotto, il rene è unico o i tumori sono più di uno.${rif("eau:18")}`, `<b>TC torace</b>: si può evitare solo in cT1a cN0 senza sintomi, anemia o piastrine alte.${rif("eau:20/24")}`, `<b>Visita nefrologica</b> se il filtrato previsto scende sotto 45. <a href="filtrato.html">Calcola il filtrato</a>${rif("eau:30")}`]]);
             if (r.fR || r.fP) sez.push(["Cosa aspettarsi", [`<b>Risultato ideale dopo parziale robotica</b>, su 91 pazienti: RENAL basso 85%, intermedio 50%, alto 20%. PADUA basso 92%, intermedio 61%, alto 28%.${rif("trifecta")}`, `<b>Il più accurato</b> in un confronto su 202 candidati era SPARE.${rif("eau:17/18")}`]]);
             return [alta ? "rosso" : r.fR || r.fP ? "viola" : "", manca.length === 3 ? `c${t}: completa i disegni` : [r.renal != null && `RENAL ${r.renal}${lato}`, r.padua != null && `PADUA ${r.padua}`].filter(Boolean).join(" · ") || `SPARE ${r.spare}`, `c${t}, se limitato al rene.${manca.length && manca.length < 3 ? " Mancano dati per " + manca.join(" e ") + "." : ""}`, [], sez];
         },
@@ -106,7 +106,6 @@ if (typeof document !== "undefined") {
     };
     avviaPagina(FONTI_RENE, { diam: [0.3, 30], pd: [0.3, 30] }, S => {
         const q = S.v("quale");
-        Object.keys(VISTE).forEach(k => S.mostra("q-" + k, k === q));
         return VISTE[q](S);
     });
 }

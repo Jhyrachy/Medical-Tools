@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Infertilità maschile</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Esami, genetica, tipo di azoospermia, varicocele, coppia.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="srh,fertile,oms,cura,varico,azoo" data-referto="infertilita">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Infertilità maschile</h1>
+        <p class="scopo">Esami, genetica, tipo di azoospermia, varicocele, coppia</p></header>
+
+    <main class="guida">
+        <form>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa gli esami ormonali</span></label>
+                <p class="aiuto"><b>Legge</b>: FSH. Per i valori del seme usa la pagina <a href="spermiogramma.html">Spermiogramma</a>, che li porta qui.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
+            <input type="radio" name="problema" value="fertilita" checked hidden>
+
+            <div class="gruppo" id="p-fertilita"><fieldset><legend>Spermiogramma</legend><div class="campi"><div class="campo"><label for="volume">Volume</label><div class="riga"><input id="volume" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ml</span></div><div class="stato" id="volume-stato"></div></div><div class="campo"><label for="conc">Concentrazione</label><div class="riga"><input id="conc" type="text" inputmode="decimal" autocomplete="off"><span class="unita">milioni/ml</span></div><div class="stato" id="conc-stato"></div></div><div class="campo"><label for="motili">Motilità totale</label><div class="riga"><input id="motili" type="text" inputmode="decimal" autocomplete="off"><span class="unita">%</span></div><div class="stato" id="motili-stato"></div></div><div class="campo"><label for="progressiva">Motilità progressiva</label><div class="riga"><input id="progressiva" type="text" inputmode="decimal" autocomplete="off"><span class="unita">%</span></div><div class="stato" id="progressiva-stato"></div></div><div class="campo"><label for="forme">Forme normali</label><div class="riga"><input id="forme" type="text" inputmode="decimal" autocomplete="off"><span class="unita">%</span></div><div class="stato" id="forme-stato"></div></div></div><p class="aiuto">Azoospermia: scrivi 0 nella concentrazione.</p></fieldset><fieldset><legend>Visita ed esami</legend><div class="campi"><div class="campo"><label for="fsh">FSH</label><div class="riga"><input id="fsh" type="text" inputmode="decimal" autocomplete="off"><span class="unita">UI/l</span></div><div class="stato" id="fsh-stato"></div></div><div class="campo"><label for="asse">Asse del testicolo</label><div class="riga"><input id="asse" type="text" inputmode="decimal" autocomplete="off"><span class="unita">cm</span></div><div class="stato" id="asse-stato"></div></div></div><label class="spunta"><input type="checkbox" id="deferente"><span>Deferente assente, da uno o due lati</span></label><label class="spunta"><input type="checkbox" id="varicocele"><span>Varicocele palpabile</span></label><label class="spunta"><input type="checkbox" id="varico-destro"><span>Varicocele solo destro, o comparso all'improvviso</span></label><label class="spunta"><input type="checkbox" id="prende-t"><span>Prende testosterone o anabolizzanti</span></label></fieldset></div>
+
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section><h2>Il percorso</h2><div id="percorso"></div></section>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Infertilità: le regole</summary><div><div class="scorri"><table class="regole"><thead><tr><th>Dato</th><th>Limite OMS 2021</th></tr></thead><tbody><tr><td>Volume</td><td>1,4 ml</td></tr><tr><td>Concentrazione</td><td>16 milioni/ml</td></tr><tr><td>Numero totale</td><td>39 milioni per eiaculato, calcolato dalla pagina</td></tr><tr><td>Motilità totale</td><td>42%</td></tr><tr><td>Motilità progressiva</td><td>30%</td></tr><tr><td>Forme normali</td><td>4%</td></tr></tbody></table></div><p><span data-rif="oms"></span> Sono i valori del 5% più basso tra uomini che hanno concepito: non separano fertile da sterile.</p><ul class="elenco"><li><b>Cariotipo</b> sotto 10 milioni/ml, <b>cromosoma Y</b> sotto 5 (obbligo fino a 1). <span data-rif="srh"></span></li><li><b>Congelamento</b> sotto 4 milioni/ml. <span data-rif="fertile"></span></li><li><b>Azoospermia ostruttiva</b>: deferente assente, oppure FSH fino a 7,6 con asse oltre 4,6 cm. <span data-rif="azoo"></span> L'EAU usa un criterio simile: FSH normale e almeno un testicolo sopra 15 ml. <span data-rif="srh"></span></li><li><b>Varicocele</b>: si propone solo se palpabile, con seme alterato. <span data-rif="srh"></span> Con l'azoospermia non di routine: le prove sono deboli. <span data-rif="srh,varico"></span></li><li><b>Esempio</b>: 3 milioni/ml, varicocele palpabile. Cariotipo, cromosoma Y, congelamento, e proposta di correzione.</li></ul></div></details>
+
+            <details><summary>Limiti</summary><div><ul class="elenco"><li><b>Vale per l'uomo adulto.</b></li></ul></div></details></section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="spermiogramma.html">Spermiogramma</a><a href="volume-testicoli.html">Volume dei testicoli</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
+    <script src="andrologia.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>

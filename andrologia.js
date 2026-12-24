@@ -185,7 +185,7 @@ if (typeof document !== "undefined") {
             if (r.esito === "asintomatico") return ["blu", "Senza sintomi non si tratta", "Un numero basso da solo non è una malattia da curare.", [["Cosa fare", ["<b>Chiedi in modo diretto</b> di desiderio, erezioni mattutine, energia e fratture.", "<b>Cerca le cause</b>: peso, diabete, sonno, farmaci."]]], passi, cautela];
             if (r.esito === "normale") return ["blu", "Il testosterone non spiega i sintomi", `Da 12 nmol/l in su (circa 3,5 ng/ml) la terapia non funziona.${rif("srh")}`, [["Cosa fare", ["<b>Cerca altro</b>: depressione, sonno, farmaci, tiroide, coppia.", `<b>Se è vicino al limite</b> e c'è obesità, diabete o età avanzata: calcola il testosterone libero con SHBG e albumina. È basso sotto 220 pmol/l (64 pg/ml).${rif("srh")}`]]], passi, cautela];
             if (r.esito === "ripeti") return ["viola", "Basso: ripeti il prelievo", "Un solo valore non basta per la diagnosi.", [["Il secondo prelievo", [PRELIEVO, "<b>Aggiungi LH, FSH, SHBG e prolattina</b>."]]], passi, cautela];
-            if (r.esito === "figli") return ["rosso", "Vuole figli: niente testosterone", "Il testosterone blocca gli spermatozoi, fino all'azoospermia.", [["Cosa fare", [`<b>Mai testosterone</b> se vuole figli, adesso o tra poco.${rif("srh")}`, ORIGINE, `<b>Difetto centrale</b>: gonadotropine (hCG, con o senza FSH), con l'endocrinologo.${rif("srh")}`, "<b>Spermiogramma</b> adesso: vedi «Infertilità»."]]], passi, cautela];
+            if (r.esito === "figli") return ["rosso", "Vuole figli: niente testosterone", "Il testosterone blocca gli spermatozoi, fino all'azoospermia.", [["Cosa fare", [`<b>Mai testosterone</b> se vuole figli, adesso o tra poco.${rif("srh")}`, ORIGINE, `<b>Difetto centrale</b>: gonadotropine (hCG, con o senza FSH), con l'endocrinologo.${rif("srh")}`, "<b>Spermiogramma</b> adesso: <a href=\"infertilita.html\">apri l'infertilità</a>."]]], passi, cautela];
             if (r.esito === "controindicato") return ["rosso", "Prima risolvi le controindicazioni", `Trovate: ${contro.join("; ")}.`, [["Cosa fare", ["<b>PSA o prostata sospetta</b>: prima lo studio per tumore.", "<b>Ematocrito alto</b>: cerca fumo, apnee, disidratazione.", `<b>Scompenso cardiaco</b>: decide il cardiologo. Il testosterone può far trattenere liquidi.${rif("srh")}`, `<b>Tumore della prostata già operato</b>: solo se a basso rischio, dopo almeno un anno, con PSA sotto 0,01 e senza recidiva. Spiega che mancano dati a lungo termine.${rif("srh")}`]]], passi, cautela];
             if (r.esito === "lh") return ["viola", "Manca l'LH", "Il testosterone è basso. Prima di trattare, serve sapere dove sta il difetto.", [["Cosa fare", ["<b>LH e FSH</b>, più prolattina se non sono alti."]]], passi, cautela];
             if (r.esito === "confine") return ["viola", "Zona di confine: valuta una prova", `Tra 8 e 12 nmol/l l'EAU ammette la terapia, ma il beneficio è minore che sotto 8.${rif("srh")}`, [["Cosa fare", [`<b>Testosterone libero</b>: sotto 220 pmol/l (64 pg/ml) sostiene la terapia.${rif("srh")}`, "<b>Se è obeso</b>, il calo di peso fa salire il testosterone da solo, di poco.", `<b>Prova di 6 mesi</b>, e continua solo se i sintomi migliorano.${rif("bssm")}`, ORIGINE]], CONTROLLI], passi, cautela];
@@ -225,7 +225,7 @@ if (typeof document !== "undefined") {
             if (r.esito === "congenita-lascia") return ["blu", "Non serve operare", `Si opera solo se crea un problema funzionale.${rif("ped")}`, [["Cosa fare", ["<b>Rassicura</b>: non peggiora con il tempo.", "<b>Se è comparsa da adulto</b>, scegli «Comparsa dopo»: è un'altra malattia."]]], passi, []];
             if (r.esito === "manca") return ["", "Inserisci da quanto dura e da quanto è stabile", "Da questo dipende se si può operare.", [["Intanto", [PRIMA, NON]]], passi, avvisi];
             if (r.esito === "attiva") return ["viola", "Fase attiva: non operare", "La placca può ancora cambiare: in quasi metà dei casi la curvatura peggiora, il dolore invece di solito passa.", [["Cosa fare", [`<b>FANS per il dolore.</b>${rif("srh")}`, `<b>Trazione o dispositivo a vuoto</b>: possono ridurre la deformità, con prove deboli.${rif("srh")}`, `<b>Tadalafil</b> se c'è anche disfunzione erettile.${rif("srh")}`, `<b>Acido ialuronico nella placca</b>: può ridurre dolore e curvatura, dati ancora limitati.${rif("srh")}`, NON, `<b>Onde d'urto</b>: solo per il dolore, non raddrizzano.${rif("srh")}`, "<b>Rivedilo ogni 3–6 mesi</b> con foto. Diventa stabile quando non cambia da almeno 3 mesi, con almeno 12 dall'inizio, o da 6 mesi."]]], passi, avvisi];
-            if (r.esito === "protesi") return ["viola", "Protesi, con raddrizzamento", "La curvatura è stabile ma l'erezione non basta nemmeno con i farmaci: raddrizzare soltanto non serve.", [["Cosa fare", [`<b>Protesi</b>, con raddrizzamento nella stessa seduta se la curvatura che resta supera 30°.${rif("srh")}`, `<b>Mai la tecnica «sliding»</b>: rischio di necrosi del glande.${rif("srh")}`, "<b>Prima controlla</b> che i farmaci siano stati provati bene: vedi «Disfunzione erettile».", CONSENSO]]], passi, avvisi];
+            if (r.esito === "protesi") return ["viola", "Protesi, con raddrizzamento", "La curvatura è stabile ma l'erezione non basta nemmeno con i farmaci: raddrizzare soltanto non serve.", [["Cosa fare", [`<b>Protesi</b>, con raddrizzamento nella stessa seduta se la curvatura che resta supera 30°.${rif("srh")}`, `<b>Mai la tecnica «sliding»</b>: rischio di necrosi del glande.${rif("srh")}`, "<b>Prima controlla</b> che i farmaci siano stati provati bene: <a href=\"erezione.html\">disfunzione erettile</a>.", CONSENSO]]], passi, avvisi];
             if (r.esito === "lascia") return ["blu", "Stabile e non dà problemi: non operare", "Si opera la funzione, non l'aspetto.", [["Cosa fare", ["<b>Rassicura</b>: non è un tumore.", "<b>Torna</b> se cambia o se i rapporti diventano difficili.", `<b>Cerca</b> disfunzione erettile, diabete e Dupuytren.`]]], passi, avvisi];
             if (r.esito === "misura") return ["viola", "Misura la curvatura", "È stabile e impedisce i rapporti: per scegliere l'intervento servono i gradi.", [["Cosa fare", [PRIMA]]], passi, avvisi];
             const COLL = r.collagenasi && `<b>Collagenasi nella placca</b>: sarebbe l'alternativa tra 30 e 90°, ma <b>è stata ritirata dal mercato europeo</b>.${rif("srh")}`;
@@ -236,7 +236,6 @@ if (typeof document !== "undefined") {
 
     function aggiorna() {
         const p = scelto("problema");
-        Object.keys(PROBLEMI).forEach(k => { $("p-" + k).hidden = k !== p; $("d-" + k).hidden = k !== p; });
         const [colore, titolo, testo, sezioni, passi, avvisi] = PROBLEMI[p]();
         $("decisione").className = "decisione " + colore;
         $("decisione").innerHTML = `<h2>${titolo}</h2><p>${testo}</p>`;
@@ -245,22 +244,19 @@ if (typeof document !== "undefined") {
         $("avvisi").innerHTML = avvisi.filter(Boolean).map(x => `<li>${x}</li>`).join("");
     }
 
-    //andrologia.html#frattura apre direttamente quel problema
+    //I valori dello spermiogramma arrivano da spermiogramma.html dopo il cancelletto: non lasciano il telefono
     const daIndirizzo = () => {
-        const [nome, ...dati] = location.hash.slice(1).split("&"), e = document.querySelector(`input[name=problema][value="${nome.replace(/\W/g, "")}"]`);
-        if (e) e.checked = true;
-        //I valori dello spermiogramma arrivano da spermiogramma.html dopo il cancelletto: non lasciano il telefono
-        dati.map(x => x.split("=")).forEach(([k, v]) => {
+        if (scelto("problema") !== "fertilita") return;
+        location.hash.slice(1).split("&").map(x => x.split("=")).forEach(([k, v]) => {
             if (["volume", "conc", "motili", "progressiva", "forme"].includes(k) && /^\d+(\.\d+)?$/.test(v)) $(k).value = v.replace(".", ",");
             if (["varicocele", "deferente", "prende-t"].includes(k)) $(k).checked = true;
         });
-        return !!e;
     };
     daIndirizzo();
-    addEventListener("hashchange", () => { if (daIndirizzo()) aggiorna(); });
+    addEventListener("hashchange", () => { daIndirizzo(); aggiorna(); });
     document.querySelector("form").addEventListener("input", aggiorna);
     document.querySelector("form").addEventListener("submit", e => e.preventDefault());
-    $("svuota").addEventListener("click", () => { const p = scelto("problema"); document.querySelector("form").reset(); document.querySelector(`input[name=problema][value=${p}]`).checked = true; aggiorna(); scrollTo(0, 0); });
+    $("svuota").addEventListener("click", () => { document.querySelector("form").reset(); aggiorna(); scrollTo(0, 0); });
     $("stampa").addEventListener("click", () => print());
     aggiorna();
 }

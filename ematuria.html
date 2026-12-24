@@ -1,25 +1,30 @@
 <!DOCTYPE html>
-<html lang="it">
-
-<head>
+<html lang="it"><head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ematuria</title>
     <meta name="author" content="Dr Jacopo Pieri">
-    <meta name="description" content="Classi di rischio AUA/SUFU 2025 per la microematuria, esami da fare e gestione della macroematuria">
+    <meta name="description" content="Classe di rischio, esami da fare, coaguli in vescica.">
+    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
     <link rel="stylesheet" href="emogas.css">
     <link rel="stylesheet" href="strumenti.css">
 </head>
 
-<body>
-    <header>
+<body data-referto="ematuria">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
         <h1>Ematuria</h1>
-        <a href="index.html">Tutti gli strumenti</a>
-    </header>
+        <p class="scopo">Classe di rischio, esami da fare, coaguli in vescica</p></header>
 
     <main class="guida">
         <form>
-            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div>
+            <div class="foto">
+                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'esame delle urine</span></label>
+                <p class="aiuto"><b>Legge</b>: emazie per campo ed età.</p>
+                <p id="foto-stato" class="foto-stato" role="status"></p>
+                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+            </div>
+
 <fieldset><legend>Come si vede il sangue?</legend><div class="scelte"><label><input type="radio" name="tipo" value="macro"><span>A occhio nudo</span></label><label><input type="radio" name="tipo" value="micro"><span>Al microscopio</span></label><label><input type="radio" name="tipo" value="stick"><span>Solo allo stick</span></label></div></fieldset>
 <fieldset><legend>Paziente</legend><div class="scelte"><label><input type="radio" name="sesso" value="M"><span>Uomo</span></label><label><input type="radio" name="sesso" value="F"><span>Donna</span></label></div><br><div class="campi"><div class="campo"><label for="eta">Età</label><div class="riga"><input id="eta" type="text" inputmode="decimal" autocomplete="off"><span class="unita">anni</span></div><div class="stato" id="eta-stato"></div></div></div></fieldset>
 <div id="g-macro" class="gruppo"><fieldset><legend>Adesso</legend><label class="spunta" id="riga-instabile"><input type="checkbox" id="instabile"><span>Pressione bassa, tachicardia o emoglobina in calo</span></label><label class="spunta" id="riga-coaguli"><input type="checkbox" id="coaguli"><span>Coaguli, oppure non riesce a urinare</span></label></fieldset>
@@ -32,24 +37,27 @@
 </div>
 <fieldset><legend>Altro</legend><label class="spunta" id="riga-infezione"><input type="checkbox" id="infezione"><span>Infezione urinaria</span></label><label class="spunta" id="riga-anticoag"><input type="checkbox" id="anticoag"><span>Prende anticoagulanti o antiaggreganti</span></label><label class="spunta" id="riga-contrasto"><input type="checkbox" id="contrasto"><span>Non può fare il contrasto iodato</span></label><label class="spunta" id="riga-gravidanza"><input type="checkbox" id="gravidanza"><span>Gravidanza</span></label></fieldset>
             <a class="vai" href="#decisione">Vai alla decisione</a>
-        </form>
-        <div class="risultati">
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
             <section id="decisione" class="decisione" aria-live="polite"></section>
             <ul id="avvisi" class="avvisi"></ul>
             <div id="corpo" class="risultati"></div>
-            <section class="documentazione non-stampare"><h2>Documentazione</h2>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
 <details><summary>Le classi di rischio</summary><div><div class="scorri"><table class="regole"><thead><tr><th></th><th>Basso</th><th>Intermedio</th><th>Alto</th></tr></thead><tbody><tr><td><b>Criteri</b></td><td>tutti</td><td>almeno uno</td><td>almeno uno</td></tr><tr><td><b>Emazie</b></td><td>3–10</td><td>11–25</td><td>più di 25</td></tr><tr><td><b>Oppure</b></td><td></td><td>3–25 al secondo esame</td><td>macroematuria in passato</td></tr><tr><td><b>Donna</b></td><td>meno di 60</td><td>60 o più</td><td>mai solo per età</td></tr><tr><td><b>Uomo</b></td><td>meno di 40</td><td>40–59</td><td>60 o più</td></tr><tr><td><b>Pacchetti-anno</b></td><td>meno di 10</td><td>10–30</td><td>più di 30</td></tr><tr><td><b>Altri fattori</b></td><td>nessuno</td><td>almeno uno</td><td>con un criterio alto</td></tr></tbody></table></div><p>Tabella 4 della linea guida. <span data-rif="aua:16"></span></p></div></details>
 <details><summary>Gli altri fattori</summary><div><p>Disturbi irritativi, radioterapia pelvica, ciclofosfamide o ifosfamide, tumore uroteliale o sindrome di Lynch in famiglia, benzene o ammine aromatiche, corpo estraneo cronico nelle vie urinarie. L'elenco non è completo. <span data-rif="aua:13,alg"></span></p></div></details>
 <details><summary>Un esempio svolto</summary><div><p>Donna di 64 anni, 5–8 emazie per campo, mai fumato.</p><ol class="elenco"><li>Emazie 3–10 e fumo assente: criteri da rischio basso.</li><li>Ha più di 60 anni: basta questo per il <b>rischio intermedio</b>.</li><li>Cistoscopia ed ecografia renale, non TC.</li><li>Un uomo identico sarebbe a <b>rischio alto</b>, con uro-TC.</li></ol></div></details>
 <details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Lynch in famiglia</b> qui obbliga a studiare le alte vie. Se è anche familiarità per tumore uroteliale, spunta tutte e due le voci.</li><li><b>Con macroematuria in atto</b> la pagina non calcola una classe: va sempre studiata.</li><li><b>Infezione con macroematuria</b>: propongo gli accertamenti comunque. La linea guida parla solo di microematuria.</li><li><b>Catetere da almeno 22 Ch</b>: è l'indicazione di due revisioni, non di una linea guida.</li></ul></div></details>
 <details><summary>Limiti</summary><div><ul class="elenco"><li><b>Solo adulti.</b></li><li><b>La tabella 3 nel PDF ufficiale è tagliata</b>: la colonna dei fattori aggiuntivi è stata completata con l'algoritmo dell'AUA. <span data-rif="alg"></span></li><li><b>I laboratori con citometria</b> contano le emazie per microlitro: chiedi l'equivalente per campo. <span data-rif="aua:12/27"></span></li><li><b>È una linea guida americana</b>: altre società usano soglie diverse.</li><li><b>I numeri di pagina</b> sono quelli del PDF. In fondo al foglio possono differire di uno.</li></ul></div></details>
-</section>
-            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section>
-        </div>
+</section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="vescica.html">Tumore della vescica dopo TURBT</a><a href="calcoli.html">Colica e calcoli urinari</a></nav></div>
     </main>
 
     <script src="strumenti.js"></script>
+    <script src="lettore.js"></script>
     <script src="ematuria.js"></script>
+    <script src="referto.js"></script>
+    <script src="pagina.js"></script>
+
 </body>
 
 </html>

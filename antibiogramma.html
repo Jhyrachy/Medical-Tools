@@ -1,12 +1,10 @@
 <!DOCTYPE html>
-<html lang="it">
-
-<head>
+<html lang="it"><head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Antibiogramma urologico</title>
     <meta name="author" content="Dr Jacopo Pieri">
-    <meta name="description" content="Dall'antibiogramma al farmaco adatto alla sede urologica, anche da foto">
+    <meta name="description" content="Il farmaco adatto alla sede e all'intervento, e la profilassi con urine sterili.">
     <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
     <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
     <link rel="stylesheet" href="emogas.css">
@@ -14,14 +12,13 @@
 </head>
 
 <body>
-    <header>
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
         <h1>Antibiogramma urologico</h1>
-        <a href="index.html">Tutti gli strumenti</a>
-    </header>
+        <p class="scopo">Il farmaco adatto alla sede e all'intervento, e la profilassi con urine sterili</p></header>
 
     <main class="guida">
         <form>
-            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div>
+
             <fieldset><legend>Situazione</legend><div class="scelte"><label><input type="radio" name="situazione" value="intervento" checked>Prima di un intervento</label><label><input type="radio" name="situazione" value="cistite">Cistite</label><label><input type="radio" name="situazione" value="febbre">Febbre: pielonefrite, prostatite acuta</label><label><input type="radio" name="situazione" value="cronica">Prostatite cronica</label><label><input type="radio" name="situazione" value="epididimite">Epididimite</label><label><input type="radio" name="situazione" value="asintomatica">Nessun sintomo</label></div></fieldset>
             <fieldset id="campo-procedura"><legend>Intervento</legend><select id="procedura" aria-label="Intervento"></select><p class="aiuto">Urinocoltura:</p><div class="scelte"><label><input type="radio" name="coltura" value="positiva" checked>Positiva</label><label><input type="radio" name="coltura" value="negativa">Sterile</label></div></fieldset>
             <fieldset><legend>Paziente</legend><div id="campo-sesso"><div class="scelte"><label><input type="radio" name="sesso" value="uomo" checked>Uomo</label><label><input type="radio" name="sesso" value="donna">Donna</label></div></div>
@@ -38,7 +35,8 @@
                 <p class="aiuto">Una tabella alla volta, da vicino e senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p>
                 <p class="aiuto"><b>Lettura sperimentale</b>: provata su due fogli veri dello stesso laboratorio e su altri simulati. Controlla ogni riga, anche quelle non evidenziate.</p>
                 <p id="foto-stato" class="foto-stato" role="status"></p>
-                <details><summary>Oppure incolla il testo</summary><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Ciprofloxacina 0,25 S&#10;Cotrimoxazolo R"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
+                <details><summary>Oppure incolla il testo</summary><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Ciprofloxacina 0,25 S
+Cotrimoxazolo R"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
             </div>
             <fieldset><legend>Germe</legend><div id="ceppi" class="ceppi"></div><select id="germe" aria-label="Germe"></select>
                 <div id="campo-esbl"><label class="spunta"><input type="checkbox" id="esbl"><span>Il referto segnala <b>ESBL</b></span></label></div>
@@ -48,14 +46,14 @@
             <details><summary>Altri farmaci</summary><div id="rari"></div></details>
             </div>
             <a class="vai" href="#decisione">Vai alla decisione</a>
-        </form>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
         <div class="risultati">
             <section id="verifica" class="verifica" hidden></section>
             <section id="decisione" class="decisione" aria-live="polite"></section>
             <section id="infettivologo" class="infettivologo" aria-live="polite" hidden></section>
             <ul id="avvisi" class="avvisi"></ul>
             <div id="corpo" class="risultati"></div>
-            <section class="documentazione non-stampare"><h2>Documentazione</h2><p class="premessa">Tutte le regole usate dalla pagina, per poterle controllare.</p>
+            <section class="documentazione non-stampare"><h2>Documentazione</h2>
 <details><summary>A chi serve e a chi no</summary><div><ul class="elenco"><li><b>Serve</b> quando hai già l'antibiogramma e devi scegliere il farmaco per una sede urologica, o decidere la profilassi con urine sterili.</li><li><b>Non serve</b> per la terapia empirica, prima del risultato.</li><li><b>Non vale</b> per bambini, sepsi già in corso (chiama), endocardite, ascessi e germi non elencati.</li></ul></div></details>
 <details><summary>Cosa inserire</summary><div><div class="scorri"><table class="regole"><thead><tr><th>Dato</th><th>Cosa cambia</th></tr></thead><tbody><tr><td>Situazione</td><td>la sede che il farmaco deve raggiungere</td></tr><tr><td>Uomo o donna</td><td>cistite e febbre si curano in modo diverso</td></tr><tr><td>Germe</td><td>resistenze naturali, regole di specie, avvisi</td></tr><tr><td>S, I, R</td><td>quelli del laboratorio: la pagina non ricalcola le MIC</td></tr><tr><td>Filtrato renale</td><td>sotto 30 esclude la nitrofurantoina, sotto 20 gli aminoglicosidi; se manca, la pagina non lo controlla</td></tr><tr><td>Allergie e gravidanza</td><td>escludono interi gruppi di farmaci</td></tr></tbody></table></div></div></details>
 <details><summary>Le regole, in ordine</summary><div><ol class="elenco"><li><b>R</b>: escluso.</li><li><b>Resistenza naturale</b>: escluso anche se è «S», con avviso.<span data-rif="resistenze"></span></li><li><b>Regole di specie</b>: enterococchi con cotrimoxazolo o, fuori dalla vescica, chinoloni; stafilococchi resistenti alla meticillina con i beta-lattamici.<span data-rif="tabelle"></span></li><li><b>Allergie, gravidanza, rene.</b><span data-rif="eau:19,aware"></span></li><li><b>Paziente grave</b>: esclusi i farmaci solo per bocca.</li><li><b>Sede</b>: adatto, alternativa, solo se non c'è altro, escluso.<span data-rif="eau:20/28/43,prostata"></span></li><li><b>I</b>: resta utilizzabile, ma con la dose aumentata.<span data-rif="tabelle,dosi"></span></li></ol><p>A parità di gruppo vengono prima i farmaci indicati dall'EAU per quella sede; i carbapenemici restano in fondo.</p></div></details>
@@ -76,13 +74,15 @@
 <details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Cotrimoxazolo prima dei chinoloni</b> prima di un intervento sulla prostata: arriva altrettanto bene e ha meno rischi gravi. L'EAU non dà un ordine.</li><li><b>Prima di operare rene, uretere o vescica</b>: cotrimoxazolo e cefuroxima per primi, perché sono nell'elenco EAU; l'ordine è una scelta di questa pagina.<span data-rif="eau:68"></span></li><li><b>Nitrofurantoina e fosfomicina prima di URS, RIRS, PCNL, ECIRS</b>: solo se non c'è altro, perché puliscono l'urina ma non proteggono bene rene e sangue.<span data-rif="nitro,settegiorni"></span></li><li><b>ECIRS come la percutanea</b>: non ho trovato studi solo sull'ECIRS.</li><li><b>Febbre nell'uomo trattata come prostata</b>, anche senza prostatite certa: l'EAU chiede almeno 14 giorni.<span data-rif="eau:29"></span></li><li><b>Allergia lieve alla penicillina</b>: esclude penicilline e cefalexina, non le altre cefalosporine.<span data-rif="aware"></span></li><li><b>«S» per farmaci da cistite</b>: non vale fuori dalla vescica, anche se il referto non lo scrive.<span data-rif="tabelle"></span></li><li><b>Chinoloni nella cistite</b>: in fondo, mai per primi.<span data-rif="eau:20"></span></li><li><b>Profilassi, EAU e AUA</b>: dove non concordano viene prima l'EAU, più recente, e la pagina riporta entrambe. Succede per la TURB (EAU solo se il rischio è alto, AUA sempre) e per i chinoloni nella biopsia transrettale (AUA sì, in Europa no).<span data-rif="eau:68,aua"></span></li></ul></div></details>
 <details><summary>Limiti e verifica</summary><div><ul class="elenco"><li><b>Non conosce</b> le resistenze del tuo ospedale, le interazioni, il peso e il dosaggio renale preciso.</li><li><b>Il cotrimoxazolo</b> può alzare potassio e INR: attento con warfarin, ACE-inibitori e sartani.</li><li><b>La lettura da foto</b> è stata provata su due fogli veri dello stesso laboratorio e su referti simulati.</li><li><b>Letti solo i passaggi usati</b>: raccomandazioni brasiliane sulla profilassi e sui germi multiresistenti, revisione sulle protesi, riassunti delle guide IDSA ed ESCMID, chinoloni, studio sulla consulenza, studi sui calcoli e sulla nitrofurantoina. Tre studi sulle concentrazioni in vescica e rene, dal 1976 al 1986, sono visti solo su estratti. Le guide IDSA 2026 ed ESCMID 2022 originali non sono state lette.</li></ul></div></details>
 </section>
-            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section>
-        </div>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section></div></details></div>
     </main>
 
     <script src="strumenti.js"></script>
     <script src="lettore.js"></script>
     <script src="antibiogramma.js"></script>
+    <script src="pagina.js"></script>
+
 </body>
 
 </html>

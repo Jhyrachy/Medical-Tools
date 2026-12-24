@@ -4,68 +4,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tumore del rene</title>
-    <meta name="author" content="Dr Jacopo Pieri">
-    <meta name="description" content="RENAL, PADUA e SPARE con disegni e TC, rischio di recidiva e calendario dei controlli, Bosniak, IMDC">
+    <title>Pagina spostata</title>
+    <meta http-equiv="refresh" content="3; url=index.html#rene">
     <link rel="stylesheet" href="emogas.css">
-    <link rel="stylesheet" href="strumenti.css">
+    <script>
+        //Ora ogni strumento ha la sua pagina: i vecchi indirizzi portano a quella giusta
+        const NUOVE = {};
+        location.replace(NUOVE[location.hash.slice(1).split("&")[0]] ? NUOVE[location.hash.slice(1).split("&")[0]] + ".html" : "index.html#rene");
+    </script>
 </head>
 
 <body>
-    <header>
-        <h1>Tumore del rene</h1>
-        <a href="index.html">Tutti gli strumenti</a>
-    </header>
-
-    <main class="guida">
-        <form>
-            <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div>
-<fieldset><legend>Cosa ti serve?</legend><div class="scelte"><label><input type="radio" name="quale" value="prima" checked><span>RENAL e PADUA</span></label><label><input type="radio" name="quale" value="dopo"><span>Dopo l'intervento</span></label><label><input type="radio" name="quale" value="cisti"><span>Cisti di Bosniak</span></label><label><input type="radio" name="quale" value="metastasi"><span>Metastatico (IMDC)</span></label></div></fieldset>
-<div id="q-prima" class="gruppo"><fieldset><legend>Diametro massimo</legend><div class="campi"><div class="campo"><label for="diam">Diametro</label><div class="riga"><input id="diam" type="text" inputmode="decimal" autocomplete="off"><span class="unita">cm</span></div><div class="stato" id="diam-stato"></div></div></div></fieldset>
-<fieldset><legend>Quanto sporge</legend><div class="scelte figure" data-figure="eso"></div></fieldset>
-<fieldset><legend>Distanza da seno renale o via escretrice</legend><div class="scelte figure" data-figure="vic"></div></fieldset>
-<fieldset><legend>Linee polari (RENAL)</legend><div class="scelte figure" data-figure="polo"></div></fieldset>
-<fieldset><legend>Faccia</legend><div class="scelte"><label><input type="radio" name="lato" value="a"><span>Anteriore</span></label><label><input type="radio" name="lato" value="p"><span>Posteriore</span></label><label><input type="radio" name="lato" value="x"><span>Nessuna delle due</span></label></div></fieldset>
-<fieldset><legend>Posizione in altezza (PADUA)</legend><div class="scelte figure due" data-figure="long"></div></fieldset>
-<fieldset><legend>Bordo renale</legend><div class="scelte figure due" data-figure="bordo"></div></fieldset>
-<fieldset><legend>Seno renale</legend><div class="scelte figure due" data-figure="seno"></div></fieldset>
-<fieldset><legend>Via escretrice</legend><div class="scelte figure due" data-figure="via"></div></fieldset>
-<fieldset><legend>Paziente</legend><label class="spunta" id="riga-unico"><input type="checkbox" id="unico"><span>Rene unico o insufficienza renale</span></label><label class="spunta" id="riga-fragile"><input type="checkbox" id="fragile"><span>Non operabile</span></label><label class="spunta" id="riga-breve"><input type="checkbox" id="breve"><span>Molto fragile, aspettativa di vita ridotta</span></label></fieldset>
-</div>
-<div id="q-dopo" class="gruppo"><fieldset><legend>Istotipo</legend><div class="scelte"><label><input type="radio" name="tipo" value="cc"><span>Cellule chiare</span></label><label><input type="radio" name="tipo" value="pap"><span>Papillare</span></label><label><input type="radio" name="tipo" value="altro"><span>Altro</span></label></div></fieldset>
-<fieldset><legend>pT</legend><div class="scelte"><label><input type="radio" name="pt" value="1a"><span>1a</span></label><label><input type="radio" name="pt" value="1b"><span>1b</span></label><label><input type="radio" name="pt" value="2"><span>2</span></label><label><input type="radio" name="pt" value="3"><span>3</span></label><label><input type="radio" name="pt" value="4"><span>4</span></label></div><label class="spunta" id="riga-pn"><input type="checkbox" id="pn"><span>Linfonodi positivi (pN1)</span></label></fieldset>
-<fieldset><legend>Grado</legend><div class="scelte"><label><input type="radio" name="grado" value="1"><span>G1</span></label><label><input type="radio" name="grado" value="2"><span>G2</span></label><label><input type="radio" name="grado" value="3"><span>G3</span></label><label><input type="radio" name="grado" value="4"><span>G4</span></label></div></fieldset>
-<fieldset><legend>Diametro</legend><div class="campi"><div class="campo"><label for="pd">Diametro</label><div class="riga"><input id="pd" type="text" inputmode="decimal" autocomplete="off"><span class="unita">cm</span></div><div class="stato" id="pd-stato"></div></div></div></fieldset>
-<div id="solo-cc" class="gruppo"><label class="spunta" id="riga-necrosi"><input type="checkbox" id="necrosi"><span>Necrosi tumorale</span></label></div>
-<div id="solo-pap" class="gruppo"><label class="spunta" id="riga-trombo"><input type="checkbox" id="trombo"><span>Trombo tumorale</span></label></div>
-<fieldset><legend>Data dell'intervento</legend><input type="date" id="data" aria-label="Data dell'intervento"></fieldset>
-</div>
-<div id="q-cisti" class="gruppo"><fieldset><legend>Classe di Bosniak</legend><div class="scelte"><label><input type="radio" name="bosniak" value="1"><span>I</span></label><label><input type="radio" name="bosniak" value="2"><span>II</span></label><label><input type="radio" name="bosniak" value="2F"><span>IIF</span></label><label><input type="radio" name="bosniak" value="3"><span>III</span></label><label><input type="radio" name="bosniak" value="4"><span>IV</span></label></div></fieldset>
-</div>
-<div id="q-metastasi" class="gruppo"><fieldset><legend>Fattori IMDC</legend><label class="spunta" id="riga-i-ps"><input type="checkbox" id="i-ps"><span>Karnofsky sotto 80%</span></label><label class="spunta" id="riga-i-anno"><input type="checkbox" id="i-anno"><span>Meno di un anno dalla diagnosi alla terapia sistemica</span></label><label class="spunta" id="riga-i-hb"><input type="checkbox" id="i-hb"><span>Emoglobina sotto il limite</span></label><label class="spunta" id="riga-i-ca"><input type="checkbox" id="i-ca"><span>Calcio corretto sopra il limite<br><small>Oltre 10,2 mg/dl.</small></span></label><label class="spunta" id="riga-i-neu"><input type="checkbox" id="i-neu"><span>Neutrofili sopra il limite</span></label><label class="spunta" id="riga-i-plt"><input type="checkbox" id="i-plt"><span>Piastrine sopra il limite</span></label></fieldset>
-</div>
-            <a class="vai" href="#decisione">Vai alla decisione</a>
-        </form>
-        <div class="risultati">
-            <section id="decisione" class="decisione" aria-live="polite"></section>
-            <ul id="avvisi" class="avvisi"></ul>
-            <div id="corpo" class="risultati"></div>
-            <section class="documentazione non-stampare"><h2>Documentazione</h2>
-<details open><summary>TC vere, con i punti difficili</summary><div><figure class="foto"><img src="figure/rene-tc-7.jpg" width="605" height="150" alt="TC assiale e coronale di massa renale sinistra" loading="lazy"><figcaption><b>Rene sinistro, 3,8 cm.</b> Vale 1 punto di raggio, ma è vicina al limite dei 4 cm. Sporge per circa metà. In <i>c</i> arriva a meno di 4 mm dalla via escretrice: 3 punti. <span data-rif="annals"></span><br><small><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10699184/">Arora M, et al. Urol Ann 2023;15:373–382</a>, immagine non modificata, licenza <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</small></figcaption></figure><figure class="foto"><img src="figure/rene-tc-8.jpg" width="605" height="205" alt="TC coronale, sagittale e assiale di massa del polo inferiore destro" loading="lazy"><figcaption><b>Polo inferiore destro.</b> Le linee gialle sono le linee polari. In <i>a</i> le supera per meno di metà: 2 punti. In <i>b</i> e <i>c</i> sembra passare la mezzeria: 3 punti. Due radiologi hanno dato punti diversi. <span data-rif="annals"></span><br><small><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10699184/">Arora M, et al. Urol Ann 2023;15:373–382</a>, immagine non modificata, licenza <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</small></figcaption></figure><figure class="foto"><img src="figure/rene-tc-9.jpg" width="605" height="200" alt="TC sagittale, coronale e assiale di massa renale destra" loading="lazy"><figcaption><b>Rene destro.</b> In <i>b</i> sembra tutta dentro: 3 punti. In <i>a</i> e <i>c</i> il profilo sporge un poco: 2 punti. <b>Guarda sempre tutti e tre i piani.</b> <span data-rif="annals"></span><br><small><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10699184/">Arora M, et al. Urol Ann 2023;15:373–382</a>, immagine non modificata, licenza <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</small></figcaption></figure></div></details>
-<details><summary>I punti di RENAL e PADUA</summary><div><div class="scorri"><table class="regole"><thead><tr><th></th><th>1 punto</th><th>2 punti</th><th>3 punti</th></tr></thead><tbody><tr><td><b>Diametro</b></td><td>4 cm o meno</td><td>tra 4 e 7</td><td>RENAL: 7 o più. PADUA: oltre 7</td></tr><tr><td><b>Quanto sporge</b></td><td>metà o più</td><td>meno di metà</td><td>tutto dentro</td></tr><tr><td><b>Vicinanza</b> (RENAL)</td><td>7 mm o più</td><td>tra 4 e 7</td><td>4 mm o meno</td></tr><tr><td><b>Linee polari</b> (RENAL)</td><td>tutto fuori</td><td>ne attraversa una</td><td>oltre metà, mezzeria, o in mezzo</td></tr><tr><td><b>Altezza</b> (PADUA)</td><td>superiore o inferiore</td><td>in mezzo</td><td></td></tr><tr><td><b>Bordo</b> (PADUA)</td><td>laterale</td><td>mediale</td><td></td></tr><tr><td><b>Seno</b> (PADUA)</td><td>libero</td><td>coinvolto</td><td></td></tr><tr><td><b>Via escretrice</b> (PADUA)</td><td>libera</td><td>spostata o infiltrata</td><td></td></tr></tbody></table></div><p><span data-rif="oconnor,corradi"></span> Fasce RENAL: 4–6 bassa, 7–9 intermedia, 10–12 alta. Fasce PADUA: 6–7 bassa, 8–9 intermedia, 10–14 alta. <span data-rif="trifecta"></span></p></div></details>
-<details><summary>SPARE, il PADUA semplificato</summary><div><p>Diametro 0, 2 o 4 punti; sporgenza 0, 1 o 2; seno coinvolto 3; bordo mediale 2. Fasce: 0–3 bassa, 4–7 intermedia, 8–10 alta. <span data-rif="annals"></span></p></div></details>
-<details><summary>Dove sono le linee</summary><div><ul class="elenco"><li><b>Linee polari (RENAL)</b>: dove il labbro mediale del parenchima si interrompe per grasso del seno, vasi o via escretrice. La mezzeria sta a metà tra le due. <span data-rif="annals"></span></li><li><b>Linee del seno (PADUA)</b>: passano ai margini superiore e inferiore del seno renale. Le due definizioni sono vicine ma non identiche.</li><li><b>Lettera h nel RENAL</b>: si aggiunge a mano se il tumore tocca arteria o vena renale principale.</li></ul></div></details>
-<details><summary>Un esempio svolto</summary><div><p>Tumore di 5 cm, sporge per meno di metà, a 3 mm dal calice, attraversa una linea polare, bordo laterale, seno libero, calice spostato.</p><ol class="elenco"><li><b>RENAL</b>: 2 + 2 + 3 + 2 = <b>9</b>, intermedio.</li><li><b>PADUA</b>: 2 + 2 + 1 + 1 + 1 + 2 = <b>9</b>, intermedio.</li><li>cT1b: nefrectomia parziale, se fattibile.</li></ol></div></details>
-<details><summary>Leibovich 2003</summary><div><p>Solo cellule chiare. pT1a 0, pT1b 2, pT2 3, pT3–4 4; pN1 2; 10 cm o più 1; G3 1, G4 3; necrosi 1. Basso 0–2, intermedio 3–5, alto 6 o più. <span data-rif="eau:30"></span></p></div></details>
-<details><summary>Scelte fatte</summary><div><ul class="elenco"><li><b>Diametro di 7 cm esatti</b>: 3 punti nel RENAL, 2 nel PADUA, T1b nel TNM. Alcune revisioni usano lo stesso limite per tutti.</li><li><b>I disegni sono originali e schematici</b>: servono a capire la voce, non a misurare.</li><li><b>Una figura pubblicata</b> riporta al contrario i punti della vicinanza. Qui valgono quelli della tabella: più vicino, più punti. <span data-rif="oconnor"></span></li><li><b>Calendario dei non a cellule chiare</b>: usa i criteri scritti nella tabella 9.1 EAU. La stessa guida, nel testo, consiglia l'UISS.</li><li><b>Intervalli per la IIF</b> (6 mesi, poi ogni anno): pratica clinica. L'EAU dice solo «fino a 5 anni».</li></ul></div></details>
-<details><summary>Limiti</summary><div><ul class="elenco"><li><b>I punteggi non decidono da soli</b>: contano paziente ed esperienza del chirurgo. <span data-rif="eau:18"></span></li><li><b>Due radiologi</b> danno lo stesso RENAL nel 79% dei casi. <span data-rif="annals"></span></li><li><b>Le percentuali di riuscita</b> vengono da un solo centro con 91 pazienti.</li><li><b>Tumori ereditari o multipli</b>: seguono altre regole.</li></ul></div></details>
-</section>
-            <section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto, non validato: non sostituisce il giudizio clinico.</p></section>
-        </div>
-    </main>
-
-    <script src="strumenti.js"></script>
-    <script src="rene.js"></script>
+    <main><p>Questa pagina è stata divisa. <a href="index.html#rene">Apri l'elenco degli strumenti</a>.</p></main>
 </body>
 
 </html>

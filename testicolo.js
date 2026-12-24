@@ -34,7 +34,7 @@ if (typeof document !== "undefined") {
         return ["rosso", "Orchiectomia inguinale", "Prima: ecografia di entrambi i testicoli, marcatori, seme da conservare.", [], [
             ["Prima dell'intervento", [`<b>AFP, beta-hCG e LDH</b>, poi di nuovo dopo l'orchiectomia.${rif("eau:14")}`, `<b>Conservazione del seme</b>: proponila a tutti, prima di qualsiasi cura.${rif("eau:14")}`, `<b>Protesi testicolare</b>: offrila a tutti.${rif("eau:14")}`, `<b>TC torace, addome e pelvi con contrasto</b>. Niente PET né scintigrafia ossea.${rif("eau:14")}`, `<b>Risonanza encefalo</b> se hCG molto alta, molte metastasi polmonari o sintomi neurologici.${rif("eau:14")}`]],
             ["Quando cambiare strada", [`<b>Metastasi estese e pericolo di vita</b>: prima chemioterapia, poi orchiectomia. Chiama subito l'oncologo.${rif("eau:14")}`, `<b>Lesione probabilmente benigna</b>: valuta l'enucleazione con esame estemporaneo.${rif("eau:14")}`]],
-            ["L'altro testicolo", [`<b>Biopsia</b> da discutere se il rischio è alto: criptorchidismo, volume sotto 12 ml, seme scarso.${rif("eau:13/14", "srh:140")}`, "<a href=\"misure.html#testicolo\">Calcola il volume dei testicoli</a>"]]]];
+            ["L'altro testicolo", [`<b>Biopsia</b> da discutere se il rischio è alto: criptorchidismo, volume sotto 12 ml, seme scarso.${rif("eau:13/14", "srh:140")}`, "<a href=\"volume-testicoli.html\">Calcola il volume dei testicoli</a>"]]]];
     }
     function dopo(S) {
         const tipo = S.v("tipo"), pT = S.v("pt"), m = S.v("m"), n = Number(S.v("n")), stato = S.v("marcatori"), lvi = S.c("lvi");

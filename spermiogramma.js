@@ -281,7 +281,7 @@ if (typeof document !== "undefined") {
         return { d, sbagliati };
     };
 
-    const collegamento = d => "andrologia.html#fertilita" + ["volume", "conc", "motili", "progressiva", "forme"].filter(k => d[k] != null).map(k => `&${k}=${d[k]}`).join("") + (d.varicocele ? "&varicocele=1" : "") + (d.deferente ? "&deferente=1" : "") + (d.testosterone ? "&prende-t=1" : "");
+    const collegamento = d => "infertilita.html#valori" + ["volume", "conc", "motili", "progressiva", "forme"].filter(k => d[k] != null).map(k => `&${k}=${d[k]}`).join("") + (d.varicocele ? "&varicocele=1" : "") + (d.deferente ? "&deferente=1" : "") + (d.testosterone ? "&prende-t=1" : "");
 
     function aggiorna() {
         const { d: dati, sbagliati } = leggi(), r = valutaSeme(dati), d = r.d, nome = maiuscola(r.nomi.join(", ") || "nei limiti");

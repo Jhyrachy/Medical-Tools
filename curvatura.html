@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Curvatura del pene</title>
+    <meta name="author" content="Dr Jacopo Pieri">
+    <meta name="description" content="Peyronie e curvatura dalla nascita: quando e come operare.">
+    <link rel="stylesheet" href="emogas.css">
+    <link rel="stylesheet" href="strumenti.css">
+</head>
+
+<body data-fonti="srh,peyronie,ped">
+    <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
+        <h1>Curvatura del pene</h1>
+        <p class="scopo">Peyronie e curvatura dalla nascita: quando e come operare</p></header>
+
+    <main class="guida">
+        <form>
+
+            <input type="radio" name="problema" value="curvatura" checked hidden>
+
+            <div class="gruppo" id="p-curvatura"><fieldset><legend>Quando è comparsa</legend><div class="scelte"><label><input type="radio" name="origine" value="dopo" checked>Comparsa dopo</label><label><input type="radio" name="origine" value="nascita">Dalla nascita</label></div></fieldset><div id="solo-acquisita"><fieldset><legend>Andamento e deformità</legend><div class="campi"><div class="campo"><label for="mesi">Iniziata da</label><div class="riga"><input id="mesi" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mesi</span></div><div class="stato" id="mesi-stato"></div></div><div class="campo"><label for="stabile">Senza cambiamenti da</label><div class="riga"><input id="stabile" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mesi</span></div><div class="stato" id="stabile-stato"></div></div><div class="campo"><label for="gradi">Curvatura</label><div class="riga"><input id="gradi" type="text" inputmode="decimal" autocomplete="off"><span class="unita">°</span></div><div class="stato" id="gradi-stato"></div></div></div><label class="spunta"><input type="checkbox" id="complessa"><span>Clessidra, cerniera o pene già molto accorciato</span></label><label class="spunta"><input type="checkbox" id="non-erige"><span>L'erezione non basta, nemmeno con i farmaci</span></label></fieldset></div><fieldset><legend>Rapporti</legend><label class="spunta"><input type="checkbox" id="impedisce"><span>La curvatura li impedisce o li rende dolorosi</span></label></fieldset></div>
+            <a class="vai" href="#decisione">Vai alla decisione</a>
+        <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
+        <div class="risultati">
+            <section id="decisione" class="decisione" aria-live="polite"></section>
+            <ul id="avvisi" class="avvisi"></ul>
+            <div id="corpo" class="risultati"></div>
+            <section><h2>Il percorso</h2><div id="percorso"></div></section>
+
+        <details class="dietro non-stampare" id="dietro"><summary><b>Regole, limiti e fonti</b><span>Come decide questa pagina e da dove viene ogni indicazione</span></summary><div class="interno"><section class="documentazione"><h2>Come decide</h2>
+
+<details><summary>Curvatura: le regole</summary><div><ol class="elenco"><li><b>Dalla nascita</b>: si opera solo se impedisce la funzione, dopo la pubertà. <span data-rif="srh,ped"></span></li><li><b>Fase stabile</b>: ferma da 6 mesi, oppure da 3 mesi se è iniziata da almeno 12. <span data-rif="srh"></span></li><li><b>Fase attiva</b>: non si opera.</li><li><b>Erezione insufficiente anche con farmaci</b>: protesi.</li><li><b>Rapporti possibili</b>: non si opera.</li><li><b>Oltre 60° o deformità complessa</b>: innesto. <b>Altrimenti</b>: plicatura. <span data-rif="srh"></span></li></ol><p><b>Esempio</b>: iniziata da 18 mesi, ferma da 6, 45°, rapporti impediti, erezione buona. Plicatura.</p><ul class="elenco"><li><b>Fase stabile</b>: per operare l'EAU chiede 3–6 mesi senza cambiamenti, oppure più di 9–12 mesi dall'inizio. La pagina è un po' più prudente: vuole almeno 3 mesi fermi in ogni caso. <span data-rif="srh"></span></li><li><b>Collagenasi</b>: l'EAU la raccomanda ancora tra 30 e 90°, ma riporta che è stata ritirata dal mercato europeo. <span data-rif="srh"></span></li></ul></div></details>
+
+            <details><summary>Limiti</summary><div><ul class="elenco"><li><b>Curvatura dalla nascita</b>: vale anche per il ragazzo dopo la pubertà. Il resto riguarda l'adulto.</li><li><b>I dettagli chirurgici senza numero</b> sono pratica generale.</li></ul></div></details></section><section><h2>Fonti</h2><div id="fonti"></div><p class="aiuto">Le indicazioni senza numero sono pratica clinica generale. Strumento di supporto: non sostituisce il giudizio clinico.</p></section></div></details><nav class="vedi non-stampare" aria-label="Strumenti collegati"><b>Vedi anche</b><a href="erezione.html">Disfunzione erettile</a></nav></div>
+    </main>
+
+    <script src="strumenti.js"></script>
+    <script src="andrologia.js"></script>
+    <script src="pagina.js"></script>
+
+</body>
+
+</html>
