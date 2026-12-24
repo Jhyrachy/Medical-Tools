@@ -5,11 +5,11 @@ Medical decision support pages, in Italian. They support clinical judgement and 
 
 GLI STRUMENTI
 Una pagina per ogni strumento. [foto] = legge i dati dal referto fotografato, sempre con conferma.
-priapismo.html          Priapismo. Ischemico o no, aspirazione, fenilefrina, shunt [foto]
+priapismo.html          Priapismo. Ischemico o no, aspirazione, fenilefrina, shunt
 frattura.html           Frattura del pene. Quando esplorare subito, quando fare l'ecografia, l'uretra
 erezione.html           Disfunzione erettile. Rischio cardiaco, quale farmaco, cosa fare se non basta
 testosterone.html       Testosterone basso. Quando è davvero basso, chi trattare, chi no, controlli [foto]
-infertilita.html        Infertilità maschile. Esami, genetica, tipo di azoospermia, varicocele, coppia [foto]
+infertilita.html        Infertilità maschile. Esami, genetica, tipo di azoospermia, varicocele, coppia
 curvatura.html          Curvatura del pene. Peyronie e curvatura dalla nascita: quando e come operare
 raddoppio-psa.html      Raddoppio del PSA. Tempo di raddoppio e velocità, e cosa cambia nelle diverse situazioni [foto]
 volume-prostata.html    Volume della prostata. Dai tre diametri, con la PSA density [foto]
@@ -17,10 +17,10 @@ residuo.html            Residuo vescicale. Dai tre diametri della vescica dopo l
 volume-testicoli.html   Volume dei testicoli. Dai diametri ecografici, con la differenza tra i due lati [foto]
 filtrato.html           Filtrato renale. CKD-EPI 2021, da creatinina, età e sesso [foto]
 conversioni.html        Conversioni. Creatinina, testosterone, acido urico, glicemia, calcio, urea
-nefrometria.html        Massa renale: RENAL e PADUA. Punteggi con disegni e TC, e quale intervento proporre [foto]
+nefrometria.html        Massa renale: RENAL e PADUA. Punteggi con disegni e TC, e quale intervento proporre
 rene-controlli.html     Tumore del rene operato. Rischio di recidiva e date delle TC [foto]
-bosniak.html            Cisti renale: Bosniak. Cosa vuol dire ogni classe e cosa fare [foto]
-imdc.html               Tumore del rene metastatico. Prognosi IMDC e nefrectomia citoriduttiva [foto]
+bosniak.html            Cisti renale: Bosniak. Cosa vuol dire ogni classe e cosa fare
+imdc.html               Tumore del rene metastatico. Prognosi IMDC e nefrectomia citoriduttiva
 rischio.html            Tumore della prostata: classe di rischio. Classe EAU 2026, CAPRA, stadiazione, cosa proporre [foto]
 capra-s.html            Dopo prostatectomia: CAPRA-S. Probabilità di recidiva e radioterapia [foto]
 massa-testicolo.html    Massa del testicolo. Cosa fare prima dell'orchiectomia
@@ -29,13 +29,13 @@ prostata.html           Biopsia della prostata: sì o no. Da PSA, PSA density e 
 tumore-indolente.html   Sorveglianza attiva della prostata. Tumore già trovato: sorvegliare o curare, e quanto è probabile che sia indolente [foto]
 torsione.html           Sospetta torsione testicolare. Punteggio TWIST, quando andare in sala, detorsione manuale
 calcoli.html            Colica e calcoli urinari. Quando drenare, quando aspettare, quale intervento, prevenzione [foto]
-ematuria.html           Ematuria. Classe di rischio, esami da fare, coaguli in vescica [foto]
-ritenzione.html         Ritenzione urinaria. Svuotamento, poliuria, quando togliere il catetere [foto]
+ematuria.html           Ematuria. Classe di rischio, esami da fare, coaguli in vescica
+ritenzione.html         Ritenzione urinaria. Svuotamento, poliuria, quando togliere il catetere
 vescica.html            Tumore della vescica dopo TURBT. Classe di rischio EAU, seconda resezione, instillazioni, controlli [foto]
-ipss.html               IPSS. Sintomi urinari maschili: lo compila il paziente [foto]
+ipss.html               IPSS. Sintomi urinari maschili: lo compila il paziente
 diario.html             Diario minzionale. Poliuria notturna e capacità vescicale
-doac.html               Anticoagulanti e interventi. Quando sospendere e riprendere DOAC e warfarin, urgenze [foto]
-warfarin.html           Dosaggio del warfarin. Nuova dose settimanale in base all'INR, giorno per giorno [foto]
+doac.html               Anticoagulanti e interventi. Quando sospendere e riprendere DOAC e warfarin, urgenze
+warfarin.html           Dosaggio del warfarin. Nuova dose settimanale in base all'INR, giorno per giorno
 spermiogramma.html      Spermiogramma. I valori spiegati, quando ripeterlo, quali esami chiedere [foto]
 antibiogramma.html      Antibiogramma urologico. Il farmaco adatto alla sede e all'intervento, e la profilassi con urine sterili [foto]
 emogas.html             Analisi emogas. Interpretazione spiegata, e cosa fare subito [foto]

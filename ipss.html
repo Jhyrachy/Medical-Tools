@@ -5,32 +5,24 @@
     <title>IPSS</title>
     <meta name="author" content="Dr Jacopo Pieri">
     <meta name="description" content="Sintomi urinari maschili: lo compila il paziente.">
-    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
     <link rel="stylesheet" href="emogas.css">
     <link rel="stylesheet" href="strumenti.css">
 </head>
 
-<body data-referto="ipss">
+<body>
     <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
         <h1>IPSS</h1>
         <p class="scopo">Sintomi urinari maschili: lo compila il paziente</p></header>
 
     <main class="guida">
         <form>
-            <div class="foto">
-                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'ecografia</span></label>
-                <p class="aiuto"><b>Legge</b>: residuo e volume della prostata.</p>
-                <p id="foto-stato" class="foto-stato" role="status"></p>
-                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
-            </div>
 
             <p class="aiuto"><b>Per il paziente:</b> pensi all'ultimo mese e scelga quante volte è successo. Le risposte restano su questo dispositivo.</p>
             <div id="domande" class="gruppo"></div>
             <fieldset><legend>Per il medico</legend><div class="campi"><div class="campo"><label for="prima">IPSS precedente</label><div class="riga"><input id="prima" type="text" inputmode="numeric" autocomplete="off"><span class="unita">su 35</span></div><div class="stato" id="prima-stato"></div></div><div class="campo"><label for="residuo">Residuo</label><div class="riga"><input id="residuo" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ml</span></div><div class="stato" id="residuo-stato"></div></div><div class="campo"><label for="volume">Prostata</label><div class="riga"><input id="volume" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ml</span></div><div class="stato" id="volume-stato"></div></div></div><div id="segnali"></div></fieldset>
             <a class="vai" href="#decisione">Vai al risultato</a>
         <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
-        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+        <div class="risultati">
             <section id="decisione" class="decisione" aria-live="polite"></section>
             <ul id="avvisi" class="avvisi"></ul>
             <div id="corpo" class="risultati"></div>
@@ -45,9 +37,7 @@
     </main>
 
     <script src="strumenti.js"></script>
-    <script src="lettore.js"></script>
     <script src="ipss.js"></script>
-    <script src="referto.js"></script>
     <script src="pagina.js"></script>
 
 </body>

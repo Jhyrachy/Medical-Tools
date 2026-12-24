@@ -5,25 +5,17 @@
     <title>Massa renale: RENAL e PADUA</title>
     <meta name="author" content="Dr Jacopo Pieri">
     <meta name="description" content="Punteggi con disegni e TC, e quale intervento proporre.">
-    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
     <link rel="stylesheet" href="emogas.css">
     <link rel="stylesheet" href="strumenti.css">
 </head>
 
-<body data-fonti="eau,oconnor,corradi,trifecta,annals" data-referto="nefrometria">
+<body data-fonti="eau,oconnor,corradi,trifecta,annals">
     <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
         <h1>Massa renale: RENAL e PADUA</h1>
         <p class="scopo">Punteggi con disegni e TC, e quale intervento proporre</p></header>
 
     <main class="guida">
         <form>
-            <div class="foto">
-                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa il referto della TC</span></label>
-                <p class="aiuto"><b>Legge</b>: diametro, faccia e bordo. Gli altri punti si scelgono guardando le immagini.</p>
-                <p id="foto-stato" class="foto-stato" role="status"></p>
-                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
-            </div>
 
 <input type="radio" name="quale" value="prima" checked hidden>
 <div id="q-prima" class="gruppo"><fieldset><legend>Diametro massimo</legend><div class="campi"><div class="campo"><label for="diam">Diametro</label><div class="riga"><input id="diam" type="text" inputmode="decimal" autocomplete="off"><span class="unita">cm</span></div><div class="stato" id="diam-stato"></div></div></div></fieldset>
@@ -40,7 +32,7 @@
 
             <a class="vai" href="#decisione">Vai alla decisione</a>
         <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
-        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+        <div class="risultati">
             <section id="decisione" class="decisione" aria-live="polite"></section>
             <ul id="avvisi" class="avvisi"></ul>
             <div id="corpo" class="risultati"></div>
@@ -58,9 +50,7 @@
     </main>
 
     <script src="strumenti.js"></script>
-    <script src="lettore.js"></script>
     <script src="rene.js"></script>
-    <script src="referto.js"></script>
     <script src="pagina.js"></script>
 
 </body>

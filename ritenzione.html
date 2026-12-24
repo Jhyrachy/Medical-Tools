@@ -5,25 +5,17 @@
     <title>Ritenzione urinaria</title>
     <meta name="author" content="Dr Jacopo Pieri">
     <meta name="description" content="Svuotamento, poliuria, quando togliere il catetere.">
-    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
     <link rel="stylesheet" href="emogas.css">
     <link rel="stylesheet" href="strumenti.css">
 </head>
 
-<body data-referto="ritenzione">
+<body>
     <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
         <h1>Ritenzione urinaria</h1>
         <p class="scopo">Svuotamento, poliuria, quando togliere il catetere</p></header>
 
     <main class="guida">
         <form>
-            <div class="foto">
-                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa gli esami o l'ecografia</span></label>
-                <p class="aiuto"><b>Legge</b>: creatinina, età, volume della prostata.</p>
-                <p id="foto-stato" class="foto-stato" role="status"></p>
-                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
-            </div>
 
 <fieldset><legend>Paziente</legend><div class="scelte"><label><input type="radio" name="sesso" value="M"><span>Uomo</span></label><label><input type="radio" name="sesso" value="F"><span>Donna</span></label></div></fieldset>
 <fieldset><legend>Ritenzione</legend><div class="scelte"><label><input type="radio" name="forma" value="acuta"><span>Acuta, dolorosa</span></label><label><input type="radio" name="forma" value="cronica"><span>Cronica, poco dolore</span></label></div></fieldset>
@@ -35,7 +27,7 @@
 <fieldset><legend>Quando è stato messo il catetere</legend><input type="date" id="data" aria-label="Data del catetere"></fieldset>
             <a class="vai" href="#decisione">Vai alla decisione</a>
         <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
-        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+        <div class="risultati">
             <section id="decisione" class="decisione" aria-live="polite"></section>
             <ul id="avvisi" class="avvisi"></ul>
             <div id="corpo" class="risultati"></div>
@@ -50,9 +42,7 @@
     </main>
 
     <script src="strumenti.js"></script>
-    <script src="lettore.js"></script>
     <script src="ritenzione.js"></script>
-    <script src="referto.js"></script>
     <script src="pagina.js"></script>
 
 </body>

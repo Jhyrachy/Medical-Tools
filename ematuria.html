@@ -5,25 +5,17 @@
     <title>Ematuria</title>
     <meta name="author" content="Dr Jacopo Pieri">
     <meta name="description" content="Classe di rischio, esami da fare, coaguli in vescica.">
-    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
     <link rel="stylesheet" href="emogas.css">
     <link rel="stylesheet" href="strumenti.css">
 </head>
 
-<body data-referto="ematuria">
+<body>
     <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
         <h1>Ematuria</h1>
         <p class="scopo">Classe di rischio, esami da fare, coaguli in vescica</p></header>
 
     <main class="guida">
         <form>
-            <div class="foto">
-                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'esame delle urine</span></label>
-                <p class="aiuto"><b>Legge</b>: emazie per campo ed età.</p>
-                <p id="foto-stato" class="foto-stato" role="status"></p>
-                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
-            </div>
 
 <fieldset><legend>Come si vede il sangue?</legend><div class="scelte"><label><input type="radio" name="tipo" value="macro"><span>A occhio nudo</span></label><label><input type="radio" name="tipo" value="micro"><span>Al microscopio</span></label><label><input type="radio" name="tipo" value="stick"><span>Solo allo stick</span></label></div></fieldset>
 <fieldset><legend>Paziente</legend><div class="scelte"><label><input type="radio" name="sesso" value="M"><span>Uomo</span></label><label><input type="radio" name="sesso" value="F"><span>Donna</span></label></div><br><div class="campi"><div class="campo"><label for="eta">Età</label><div class="riga"><input id="eta" type="text" inputmode="decimal" autocomplete="off"><span class="unita">anni</span></div><div class="stato" id="eta-stato"></div></div></div></fieldset>
@@ -38,7 +30,7 @@
 <fieldset><legend>Altro</legend><label class="spunta" id="riga-infezione"><input type="checkbox" id="infezione"><span>Infezione urinaria</span></label><label class="spunta" id="riga-anticoag"><input type="checkbox" id="anticoag"><span>Prende anticoagulanti o antiaggreganti</span></label><label class="spunta" id="riga-contrasto"><input type="checkbox" id="contrasto"><span>Non può fare il contrasto iodato</span></label><label class="spunta" id="riga-gravidanza"><input type="checkbox" id="gravidanza"><span>Gravidanza</span></label></fieldset>
             <a class="vai" href="#decisione">Vai alla decisione</a>
         <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
-        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+        <div class="risultati">
             <section id="decisione" class="decisione" aria-live="polite"></section>
             <ul id="avvisi" class="avvisi"></ul>
             <div id="corpo" class="risultati"></div>
@@ -53,9 +45,7 @@
     </main>
 
     <script src="strumenti.js"></script>
-    <script src="lettore.js"></script>
     <script src="ematuria.js"></script>
-    <script src="referto.js"></script>
     <script src="pagina.js"></script>
 
 </body>

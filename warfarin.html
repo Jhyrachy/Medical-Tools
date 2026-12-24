@@ -5,25 +5,17 @@
     <title>Dosaggio del warfarin</title>
     <meta name="author" content="Dr Jacopo Pieri">
     <meta name="description" content="Nuova dose settimanale in base all'INR, giorno per giorno.">
-    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
     <link rel="stylesheet" href="emogas.css">
     <link rel="stylesheet" href="strumenti.css">
 </head>
 
-<body data-referto="warfarin">
+<body>
     <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
         <h1>Dosaggio del warfarin</h1>
         <p class="scopo">Nuova dose settimanale in base all'INR, giorno per giorno</p></header>
 
     <main class="guida">
         <form>
-            <div class="foto">
-                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'INR</span></label>
-                <p class="aiuto"><b>Legge</b>: INR.</p>
-                <p id="foto-stato" class="foto-stato" role="status"></p>
-                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
-            </div>
 
             <fieldset><legend>INR di oggi</legend><div class="campi"><div class="campo"><label for="inr">INR</label><div class="riga"><input id="inr" type="text" inputmode="decimal" autocomplete="off" placeholder="2,5" aria-describedby="inr-stato"><span class="unita"></span></div><span class="stato" id="inr-stato"></span></div></div></fieldset>
             <fieldset><legend>Fascia da raggiungere</legend><div class="scelte"><label><input type="radio" name="target" value="2.5" checked>2–3<br>la più comune</label><label><input type="radio" name="target" value="3">2,5–3,5<br>alcune valvole meccaniche</label></div></fieldset>
@@ -34,7 +26,7 @@
             <fieldset><legend>Attenzione se</legend><label class="spunta"><input type="checkbox" id="causa"><span>C’è una causa temporanea: dose saltata o doppia, antibiotico, diarrea, digiuno</span></label><label class="spunta"><input type="checkbox" id="inizio"><span>Ha iniziato il warfarin da meno di un mese</span></label><label class="spunta"><input type="checkbox" id="valvola"><span>Valvola meccanica, oppure trombosi o embolia negli ultimi 3 mesi</span></label></fieldset>
             <a class="vai" href="#decisione">Vai alla decisione</a>
         <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa per il paziente</button></div></form>
-        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+        <div class="risultati">
             <section id="decisione" class="decisione" aria-live="polite"></section>
             <ul id="avvisi" class="avvisi"></ul>
             <div id="corpo" class="risultati"></div>
@@ -75,9 +67,7 @@
     </main>
 
     <script src="strumenti.js"></script>
-    <script src="lettore.js"></script>
     <script src="warfarin.js"></script>
-    <script src="referto.js"></script>
     <script src="pagina.js"></script>
 
 </body>

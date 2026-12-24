@@ -5,32 +5,24 @@
     <title>Priapismo</title>
     <meta name="author" content="Dr Jacopo Pieri">
     <meta name="description" content="Ischemico o no, aspirazione, fenilefrina, shunt.">
-    <!-- La pagina può collegarsi solo al proprio sito: la foto del referto non può uscire dal dispositivo -->
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
     <link rel="stylesheet" href="emogas.css">
     <link rel="stylesheet" href="strumenti.css">
 </head>
 
-<body data-fonti="srh,aua" data-referto="priapismo">
+<body data-fonti="srh,aua">
     <header><a class="indietro" href="index.html">Tutti gli strumenti</a>
         <h1>Priapismo</h1>
         <p class="scopo">Ischemico o no, aspirazione, fenilefrina, shunt</p></header>
 
     <main class="guida">
         <form>
-            <div class="foto">
-                <label class="scatta"><input type="file" id="foto" accept="image/*"><span>Fotografa l'emogas del corpo cavernoso</span></label>
-                <p class="aiuto"><b>Legge</b>: pH, pO₂ e pCO₂.</p>
-                <p id="foto-stato" class="foto-stato" role="status"></p>
-                <details><summary>Consigli per la foto, o incolla il testo</summary><p class="aiuto">Da vicino, foglio piatto, senza ombre. Copri nome, codice fiscale e data di nascita. La foto resta sul tuo dispositivo.</p><p class="aiuto"><b>Lettura sperimentale</b>: provata solo su referti simulati. Controlla ogni dato.</p><textarea id="incolla" rows="4" aria-label="Testo del referto" placeholder="Incolla qui il testo del referto"></textarea><button type="button" id="leggi-testo">Leggi il testo</button></details>
-            </div>
 
             <input type="radio" name="problema" value="priapismo" checked hidden>
             <div class="gruppo" id="p-priapismo"><fieldset><legend>Erezione</legend><div class="campi"><div class="campo"><label for="ore">Dura da</label><div class="riga"><input id="ore" type="text" inputmode="decimal" autocomplete="off"><span class="unita">ore</span></div><div class="stato" id="ore-stato"></div></div></div><p class="aiuto">È rigido e fa male?</p><div class="scelte"><label><input type="radio" name="rigido" value="si" checked>Sì</label><label><input type="radio" name="rigido" value="no">No</label></div><label class="spunta"><input type="checkbox" id="trauma"><span>Dopo un trauma al perineo o al pene</span></label><label class="spunta"><input type="checkbox" id="iniezione"><span>Dopo un'iniezione intracavernosa<br><small>Alprostadil, papaverina o miscele</small></span></label><label class="spunta"><input type="checkbox" id="falce"><span>Anemia falciforme nota</span></label><label class="spunta"><input type="checkbox" id="fallito"><span>Già provato<br><small>Aspirazione e fenilefrina per un'ora, senza effetto</small></span></label></fieldset><fieldset><legend>Emogas dal corpo cavernoso, se fatto</legend><div class="campi"><div class="campo"><label for="ph">pH</label><div class="riga"><input id="ph" type="text" inputmode="decimal" autocomplete="off"><span class="unita"></span></div><div class="stato" id="ph-stato"></div></div><div class="campo"><label for="po2">pO₂</label><div class="riga"><input id="po2" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mmHg</span></div><div class="stato" id="po2-stato"></div></div><div class="campo"><label for="pco2">pCO₂</label><div class="riga"><input id="pco2" type="text" inputmode="decimal" autocomplete="off"><span class="unita">mmHg</span></div><div class="stato" id="pco2-stato"></div></div></div></fieldset></div>
 
             <a class="vai" href="#decisione">Vai alla decisione</a>
         <div class="azioni"><button type="button" id="svuota">Ricomincia</button><button type="button" id="stampa">Stampa</button></div></form>
-        <div class="risultati"><section id="verifica" class="verifica" hidden></section>
+        <div class="risultati">
             <section id="decisione" class="decisione" aria-live="polite"></section>
             <ul id="avvisi" class="avvisi"></ul>
             <div id="corpo" class="risultati"></div>
@@ -44,9 +36,7 @@
     </main>
 
     <script src="strumenti.js"></script>
-    <script src="lettore.js"></script>
     <script src="andrologia.js"></script>
-    <script src="referto.js"></script>
     <script src="pagina.js"></script>
 
 </body>

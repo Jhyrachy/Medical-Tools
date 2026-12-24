@@ -14,23 +14,12 @@ const ESAMI = {
     testosterone: { nome: "Testosterone totale", unita: "ng/ml", limiti: [0.02, 20], parole: /TESTOSTERONE/, no: /LIBERO|FREE|BIODISP|DIIDRO|URIN/, scritte: [[/NMOL/, 1 / 3.467], [/NG ?\/ ?DL/, 0.01], [/NG ?\/ ?ML|U?G ?\/ ?L/, 1]], serveUnita: true },
     libero: { nome: "Testosterone libero", unita: "pmol/l", limiti: [5, 2000], parole: /TESTOSTERONE LIBERO|FREE TESTOSTERONE|TESTOSTERONE FREE/, no: /%/, scritte: [[/PMOL/, 1], [/PG ?\/ ?ML/, 3.467], [/NG ?\/ ?DL/, 34.67]], serveUnita: true },
     ematocrito: { nome: "Ematocrito", unita: "%", limiti: [10, 75], parole: /EMATOCRITO|\bHCT\b|\bHT\b/ },
-    fsh: { nome: "FSH", unita: "UI/l", limiti: [0.05, 200], parole: /\bF\.?S\.?H\b|FOLLICOLO/ },
     lh: { nome: "LH", unita: "UI/l", limiti: [0.05, 200], parole: /\bL\.?H\b|LUTEINIZZANTE/, no: /LDH|LHRH/ },
     prolattina: { nome: "Prolattina", unita: "", limiti: [0.1, 20000], parole: /PROLATTINA|\bPRL\b/ },
     afp: { nome: "AFP", unita: "ng/ml", limiti: [0, 1e7], parole: /\bA\.?F\.?P\b|ALFA ?-? ?(1 ?-? ?)?FETO ?-? ?PROTEINA/ },
     hcg: { nome: "hCG", unita: "UI/l", limiti: [0, 1e8], parole: /\bB?-? ?H\.?C\.?G\b|GONADOTROPINA CORIONICA/ },
     ldh: { nome: "LDH", unita: "U/l", limiti: [20, 1e5], parole: /\bL\.?D\.?H\b|LATTICO ?-? ?DEIDROGENASI|LATTATO DEIDROGENASI/ },
-    emoglobina: { nome: "Emoglobina", unita: "", limiti: [2, 250], parole: /EMOGLOBINA|\bHGB?\b|\bHB\b/, no: /GLICATA|A1C|MEDIA|CORPUSCOLARE|MCH/ },
-    calcio: { nome: "Calcio", unita: "", limiti: [0.5, 20], parole: /\bCALCIO\b|\bCALCEMIA\b/, no: /IONIZZATO|IONICO|URIN/ },
-    neutrofili: { nome: "Neutrofili", unita: "", limiti: [0, 100000], parole: /NEUTROFILI/, no: /%/ },
-    piastrine: { nome: "Piastrine", unita: "", limiti: [1, 3000000], parole: /PIASTRINE|\bPLT\b/, no: /MEDIO|VOLUME/ },
-    inr: { nome: "INR", unita: "", limiti: [0.5, 20], parole: /[IL1|][.,]? ?N[.,]? ?R\b/, critico: true },
-    ph: { nome: "pH", unita: "", limiti: [6.3, 7.8], parole: /\bPH\b/, no: /URIN/, critico: true },
-    po2: { nome: "pO₂", unita: "mmHg", limiti: [1, 300], parole: /\bP ?[O0] ?2\b/, critico: true },
-    pco2: { nome: "pCO₂", unita: "mmHg", limiti: [5, 250], parole: /\bP ?C[O0] ?2\b/, critico: true },
-    peso: { nome: "Peso", unita: "kg", limiti: [30, 250], parole: /\bPESO( CORPOREO)?\b/, no: /SPECIFICO/ },
-    eta: { nome: "Età", unita: "anni", limiti: [1, 110], parole: /\bETA\b|\bANNI\b/ },
-    doac: { nome: "Livello del DOAC", unita: "ng/ml", limiti: [0, 1000], parole: /APIXABAN|RIVAROXABAN|EDOXABAN|DABIGATRAN|ANTI ?-? ?XA|FATTORE XA/, critico: true }
+    eta: { nome: "Età", unita: "anni", limiti: [1, 110], parole: /\bETA\b|\bANNI\b/ }
 };
 
 //Perché un valore va confermato
@@ -38,7 +27,7 @@ const MOTIVI = {
     discorde: "Due letture della foto hanno dato risultati diversi.", unica: "L'ho trovato in una sola lettura su due.", sbiadito: "Il numero è poco leggibile.",
     carattere: "Una lettera letta come cifra.", unita: "Non ho trovato l'unità di misura: controlla che sia quella indicata.", convertito: "Convertito da un'altra unità di misura.",
     limiti: "È fuori dai valori possibili: correggilo.", riga: "Era sulla riga sotto il nome dell'esame.", parole: "Dedotto dalle parole del referto.", minore: "Sul referto c'è il segno «&lt;»: il valore vero è più basso.",
-    maggiore: "Sul referto c'è il segno «&gt;»: il valore vero è più alto.", critico: "Un errore qui cambia la decisione.", calcolato: "Calcolato dai tre diametri × 0,52.", righe: "Sul referto ce n'è più di uno, diversi tra loro.", confronto: "Confrontato con i limiti scritti sul referto.",
+    maggiore: "Sul referto c'è il segno «&gt;»: il valore vero è più alto.", calcolato: "Calcolato dai tre diametri × 0,52.", righe: "Sul referto ce n'è più di uno, diversi tra loro.", confronto: "Confrontato con i limiti scritti sul referto.",
     data: "Controlla che sia la data del prelievo.", virgola: "Forse manca la virgola: l'ho rimessa io."
 };
 
@@ -97,7 +86,6 @@ function esameIn(k, righe) {
     if (!trovati.length) return null;
     const v = trovati[0];
     if (!v.dubbio && trovati.some(x => x.valore !== v.valore)) v.dubbio = "righe";
-    if (!v.dubbio && E.critico) v.dubbio = "critico";
     return v;
 }
 
@@ -196,6 +184,8 @@ function dataIn(righe) {
 
 /* ---------- 3. Cosa serve a ogni pagina ---------- */
 
+//Solo le pagine in cui i dati che decidono stanno nel referto. Se servono le immagini, la visita o un numero solo, la foto non aiuta.
+
 /* Ogni voce: { id oppure radio, nome, unita, da(righe) }. Il valore di un esame finisce nel campo "id"; una scelta nel gruppo "radio"; un reperto nella casella "id".
    tipo: numero (predefinito), scelta (con opzioni), casella, data */
 const esame = (k, id, piu) => Object.assign({ id, nome: ESAMI[k].nome, unita: ESAMI[k].unita, limiti: ESAMI[k].limiti, da: r => esameIn(k, r) }, piu);
@@ -235,19 +225,12 @@ const PAGINE = {
     testosterone: [esame("testosterone", "tt", { fissa: ["unita", "ngml"] }), esame("libero", "libero"), esame("ematocrito", "ht"), esame("psa", "psa"),
         { radio: "lh", nome: "LH", tipo: "scelta", opzioni: [["basso", "Basso"], ["normale", "Normale"], ["alto", "Alto"]], da: r => { const v = esameIn("lh", r); return v && v.limiti && v.limiti[0] != null ? { valore: v.originale < v.limiti[0] ? "basso" : v.originale > v.limiti[1] ? "alto" : "normale", riga: v.riga, dubbio: "confronto" } : null; } },
         rispetto("prolattina", "prolattina", "Prolattina alta", "alto")],
-    infertilita: [esame("fsh", "fsh")],
-    priapismo: [esame("ph", "ph"), esame("po2", "po2"), esame("pco2", "pco2")],
-    nefrometria: [{ id: "diam", nome: "Diametro massimo", unita: "cm", limiti: [0.3, 30], da: r => { const v = misura(r, /MASSA|LESIONE|NEOFORMAZIONE|NODUL|TUMOR|ETEROPLAS|FORMAZIONE ESPANSIVA|FORMAZIONE SOLIDA/, /LINFONOD|SURREN|EPATIC|CISTI SEMPLIC|POLMON|CALCOL/); return v && Object.assign(v, { valore: tondo(v.valore / 10) }); } },
-        { radio: "lato", nome: "Faccia", tipo: "scelta", opzioni: [["a", "Anteriore"], ["p", "Posteriore"], ["x", "Nessuna delle due"]], da: r => scelta(r, [[/ANTERIOR/, "a", /POSTERIOR|PARARENAL|FASCIA/], [/POSTERIOR/, "p", /ANTERIOR|PARARENAL|FASCIA/]]) },
-        { radio: "bordo", nome: "Bordo renale", tipo: "scelta", opzioni: [["1", "Laterale"], ["2", "Mediale"]], da: r => scelta(r, [[/(MARGINE|BORDO|VERSANTE|LABBRO)\s+LATERALE/, "1"], [/(MARGINE|BORDO|VERSANTE|LABBRO)\s+MEDIALE/, "2"]]) }],
     "rene-controlli": [{ radio: "tipo", nome: "Istotipo", tipo: "scelta", opzioni: [["cc", "Cellule chiare"], ["pap", "Papillare"], ["altro", "Altro"]], da: r => scelta(r, [[/CELLULE CHIARE/, "cc"], [/PAPILLAR/, "pap", /NECROSI PAPILLARE|PAPILLA RENALE/], [/CROMOFOB|DOTTI COLLETTORI|MIDOLLARE/, "altro"]]) },
         { radio: "pt", nome: "pT", tipo: "scelta", opzioni: [["1a", "1a"], ["1b", "1b"], ["2", "2"], ["3", "3"], ["4", "4"]], da: r => scelta(r, [[/P\s?T\s?1\s?A/, "1a"], [/P\s?T\s?1\s?B/, "1b"], [/P\s?T\s?2/, "2"], [/P\s?T\s?3/, "3"], [/P\s?T\s?4/, "4"]]) },
         { id: "pn", nome: "Linfonodi positivi (pN1)", tipo: "casella", da: r => { const v = scelta(r, [[/P\s?N\s?[1-3]/, true], [/P\s?N\s?[0OX]/, false]]); return v; } },
         { radio: "grado", nome: "Grado", tipo: "scelta", opzioni: [["1", "G1"], ["2", "G2"], ["3", "G3"], ["4", "G4"]], da: r => scelta(r, [4, 3, 2, 1].map(g => [new RegExp(`(?:GRADO|ISUP|FUHRMAN)[^\\d]{0,24}${g}\\b|\\bG\\s?${g}\\b`), String(g)]), true) },
         { id: "pd", nome: "Diametro", unita: "cm", limiti: [0.3, 30], da: r => { const v = misura(r, /DIAMETR|DIMENSION|NEOPLASI|TUMOR|MISURA|LESIONE/, /LINFONOD|MARGIN|SURREN|PEZZO|RENE DI/); return v && Object.assign(v, { valore: tondo(v.valore / 10) }); } },
         casella("necrosi", "Necrosi tumorale", /NECROSI/), casella("trombo", "Trombo tumorale", /TROMB/)],
-    bosniak: [{ radio: "bosniak", nome: "Classe di Bosniak", tipo: "scelta", opzioni: [["1", "I"], ["2", "II"], ["2F", "IIF"], ["3", "III"], ["4", "IV"]], da: r => { const B = "BOSNIAK[^IV\\d]{0,20}(?:TIPO |CLASSE |CATEGORIA |GRADO )?"; return scelta(r, [[new RegExp(B + "(IV|4)\\b"), "4"], [new RegExp(B + "(III|3)\\b"), "3"], [new RegExp(B + "(II|2)\\s?-?\\s?F\\b"), "2F"], [new RegExp(B + "(II|2)\\b"), "2"], [new RegExp(B + "(I|1)\\b"), "1"]], true); } }],
-    imdc: [rispetto("emoglobina", "i-hb", "Emoglobina sotto il limite", "basso"), rispetto("calcio", "i-ca", "Calcio sopra il limite (va corretto per l'albumina)", "alto"), rispetto("neutrofili", "i-neu", "Neutrofili sopra il limite", "alto"), rispetto("piastrine", "i-plt", "Piastrine sopra il limite", "alto")],
     rischio: [esame("psa", "psa"), gradi("isup"), casella("crib", "Cribriforme o intraduttale", /CRIBRIFORM|INTRADUTTAL/), esame("eta", "eta"),
         ...["positivi", "totali"].map((id, i) => ({ id, nome: i ? "Prelievi totali" : "Prelievi positivi", unita: "n", limiti: [i, 60], da: r => { let v = null; r.forEach((x, n) => { const m = pulisci(x).match(/(\d{1,2})\s*(?:\/|SU|DI)\s*(\d{1,2})\s*(?:PRELIEV|FRUSTOL|BIOPSI|CAMPION|CORE)/) || pulisci(x).match(/(?:PRELIEV|FRUSTOL|CORE)\w*\s*(?:POSITIV\w*)?\s*[:=]?\s*(\d{1,2})\s*(?:\/|SU|DI)\s*(\d{1,2})/); if (m && !v && +m[1] <= +m[2]) v = { valore: +m[i + 1], riga: n, dubbio: "parole" }; }); return v; } }))],
     "capra-s": [esame("psa", "s-psa"), gradi("s-isup", "ISUP del pezzo operatorio"), casella("margine", "Margini positivi", /MARGIN/, /POSITIV|INTERESSAT|COINVOLT|INFILTRAT|RAGGIUNT/),
@@ -273,13 +256,7 @@ const PAGINE = {
     calcoli: [{ id: "mm", nome: "Dimensione massima", unita: "mm", limiti: [1, 100], da: r => misura(r, /CALCOL|CONCREZION|LITIAS/, /PIELIC\w* DI|PELVI (RENALE )?(DILATATA|DI \d)|CISTI|LINFONOD/) },
         { id: "hu", nome: "Densità", unita: "HU", limiti: [10, 3000], da: r => { let v = null; r.forEach((x, i) => { const m = pulisci(x).match(/(\d{2,4})\s*(?:H\.?U\b|U\.?H\b)|(?:\bHU\b|\bUH\b|UNITA HOUNSFIELD|DENSITA)\D{0,14}(\d{2,4})/); if (m && !v) v = { valore: Number(m[1] || m[2]), grezzo: m[1] || m[2], riga: i, dubbio: "parole" }; }); return v; } },
         { radio: "sede", nome: "Sede", tipo: "scelta", opzioni: [["prossimale", "Uretere prossimale"], ["distale", "Uretere medio o distale"], ["rene", "Pelvi, calice superiore o medio"], ["inferiore", "Calice inferiore"], ["vescica", "Vescica"]], da: r => scelta(r.map((x, i) => /CALCOL|CONCREZION|LITIAS/.test(pulisci(x)) ? x + " " + (r[i + 1] || "") : ""), [[/URETERE (PROSSIMALE|LOMBARE)|GIUNTO PIELO|TRATTO (PROSSIMALE|LOMBARE)/, "prossimale"], [/URETERE (DISTALE|MEDIO|PELVICO|TERMINALE|ILIACO)|GIUNTO (URETERO ?-? ?VESCICALE|VESCICO)|TRATTO (DISTALE|MEDIO|PELVICO|TERMINALE|ILIACO|INTRAMURALE)/, "distale"], [/CALICE INFERIORE|CALICI INFERIORI|GRUPPO CALICEALE INFERIORE|CALICEALE INFERIORE/, "inferiore"], [/PELVI|CALICE (SUPERIORE|MEDIO)|CALICEALE (SUPERIORE|MEDIO)/, "rene"], [/VESCICA|ENDOVESCICAL/, "vescica"]]) },
-        { radio: "idro", nome: "Idronefrosi", tipo: "scelta", opzioni: sI, da: r => { const v = reperto(r, /IDRONEFROSI|IDROURETERONEFROSI|DILATAZIONE (DELLE CAVITA|CALICO|PIELO)/); return v && Object.assign(v, { valore: v.valore ? "si" : "no" }); } }],
-    ematuria: [{ radio: "gr", nome: "Emazie per campo", tipo: "scelta", opzioni: [["0", "Meno di 3"], ["3", "3–10"], ["11", "11–25"], ["26", "Più di 25"]], da: r => { let v = null; r.forEach((x, i) => { const s = pulisci(x), m = s.match(/EMAZIE|ERITROCITI|GLOBULI ROSSI|\bRBC\b/); if (!m || v || /U ?L\b|MMC|MM3/.test(s.replace(/CAMPO/, ""))) return; const [t] = cifre(s.slice(m.index)), n = t.match(/(\d+)\s*(?:[-–]\s*(\d+))?/), tante = /TAPPET|NUMEROSISSIM/.test(t); if (!n && !tante) return; const g = tante ? 99 : Number(n[2] || n[1]); v = { valore: g < 3 ? "0" : g <= 10 ? "3" : g <= 25 ? "11" : "26", riga: i, dubbio: "parole" }; }); return v; } },
-        { radio: "tipo", nome: "Come si vede", tipo: "scelta", opzioni: [["micro", "Al microscopio"]], da: r => { const g = PAGINE.ematuria[0].da(r); return g && { valore: "micro", riga: g.riga, dubbio: "parole" }; } }, esame("eta", "eta"), sesso("sesso", "M", "F")],
-    ritenzione: [esame("creatinina", "creat"), esame("eta", "eta"), volumeProstata("prostata")],
-    ipss: [{ id: "residuo", nome: "Residuo", unita: "ml", limiti: [0, 3000], da: r => { let v = null; r.forEach((x, i) => { const s = cifre(pulisci(x))[0], m = /RESIDUO|POST ?-? ?MINZ/.test(s) && s.slice(s.search(/RESIDUO|POST ?-? ?MINZ/)).match(/(\d+(?:[.,]\d+)?)\s*(ML|CC)\b/); if (m && !v) v = { valore: Number(m[1].replace(",", ".")), grezzo: m[1], riga: i, dubbio: "parole" }; }); return v; } }, volumeProstata("volume")],
-    doac: [esame("creatinina", "creatinina", { critico: true }), esame("eta", "anni"), sesso("sesso", "m", "f"), esame("peso", "peso"), esame("doac", "livello")],
-    warfarin: [esame("inr", "inr")]
+        { radio: "idro", nome: "Idronefrosi", tipo: "scelta", opzioni: sI, da: r => { const v = reperto(r, /IDRONEFROSI|IDROURETERONEFROSI|DILATAZIONE (DELLE CAVITA|CALICO|PIELO)/); return v && Object.assign(v, { valore: v.valore ? "si" : "no" }); } }]
 };
 const chiave = v => v.id || v.radio;
 
@@ -289,7 +266,6 @@ function leggiReferto(pagina, righe) {
     for (const v of PAGINE[pagina]) {
         const x = v.da(righe);
         if (!x) continue;
-        if (v.critico && !x.dubbio) x.dubbio = "critico";
         if (typeof x.valore === "number" && v.limiti && (x.valore < v.limiti[0] || x.valore > v.limiti[1])) x.dubbio = "limiti";
         valori[chiave(v)] = x;
     }
