@@ -2,6 +2,8 @@
 const PMCR = "https://pmc.ncbi.nlm.nih.gov/articles/";
 const FONTI_RENE = [
     ["eau", "EAU Guidelines on Renal Cell Carcinoma, aggiornamento limitato marzo 2026.", "https://uroweb.org/guidelines/renal-cell-carcinoma", true],
+    ["kutikov", "Kutikov A, Uzzo RG. The R.E.N.A.L. nephrometry score: a comprehensive standardized system for quantitating renal tumor size, location and depth. J Urol 2009;182(3):844–853. doi:10.1016/j.juro.2009.05.035.", "https://doi.org/10.1016/j.juro.2009.05.035", true],
+    ["ficarra", "Ficarra V, Novara G, Secco S, et al. Preoperative aspects and dimensions used for an anatomical (PADUA) classification of renal tumours in patients who are candidates for nephron-sparing surgery. Eur Urol 2009;56(5):786–793. doi:10.1016/j.eururo.2009.07.040.", "https://doi.org/10.1016/j.eururo.2009.07.040", true],
     ["oconnor", "O'Connor E, Timm B, Lawrentschuk N, Ischia J. Open partial nephrectomy: current review. Transl Androl Urol 2020;9(6):3149–3159. doi:10.21037/tau-20-474. Tabella 3: punti di RENAL e PADUA.", PMCR + "PMC7807322/", true],
     ["corradi", "Corradi R, Vertosick E, Nguyen D, et al. Nephrometry scores and perioperative outcomes following robotic partial nephrectomy. Int Braz J Urol 2017;43(6):1075–1083. doi:10.1590/S1677-5538.IBJU.2016.0571.", PMCR + "PMC5734070/", true],
     ["trifecta", "Karamık K, Aktaş Y, Erdemir AG, et al. Predicting Strict Trifecta Outcomes after Robot-Assisted Partial Nephrectomy: Comparison of RENAL, PADUA, and C-Index Scores. J Kidney Cancer VHL 2021;8(4):1–12. doi:10.15586/jkcvhl.v8i4.183.", PMCR + "PMC8490181/", true],
@@ -42,7 +44,7 @@ if (typeof document !== "undefined") {
         eso: [[rene([[9, 75, 14]]), "Metà o più fuori"], [rene([[21, 75, 14]]), "Meno di metà fuori"], [rene([[31, 75, 11]]), "Tutto dentro"]],
         vic: [[rene([[12, 75, 11]]), "7 mm o più"], [rene([[28, 75, 12]]), "Tra 4 e 7 mm"], [rene([[36, 75, 13]]), "4 mm o meno"]],
         polo: [[rene([[32, 30, 11], [34, 122, 10]], linee), "Tutto fuori dalle linee polari"], [rene([[24, 44, 11]], linee), "Attraversa una linea, per metà o meno"], [rene([[20, 53, 8], [18, 76, 9], [34, 91, 7]], linee + oriz(75, 1)), "Più di metà oltre la linea, sulla mezzeria, o tutto in mezzo"]],
-        long: [[rene([[32, 30, 11], [34, 122, 10]], linee), "Superiore o inferiore"], [rene([[18, 75, 13]], linee), "In mezzo, per metà o più"]],
+        long: [[rene([[32, 30, 11], [34, 122, 10]], linee), "Superiore o inferiore, anche se passa la linea per metà o meno"], [rene([[18, 75, 13]], linee), "In mezzo, o oltre la linea per più di metà"]],
         bordo: [[rene([[15, 60, 11]], vert), "Laterale"], [rene([[84, 34, 11]], vert), "Mediale"]],
         seno: [[rene([[15, 60, 11]]), "Non coinvolto"], [rene([[44, 70, 14]]), "Coinvolto"]],
         via: [[rene([[15, 60, 11]]), "Libera"], [rene([[56, 60, 12]]), "Spostata o infiltrata"]]
@@ -59,7 +61,7 @@ if (typeof document !== "undefined") {
             const righe = [["RENAL", r.renal == null ? "–" : r.renal + (lato || ""), "4–12", r.fR || "da completare"], ["PADUA", r.padua == null ? "–" : r.padua + (["a", "p"].includes(lato) ? lato : ""), "6–14", r.fP || "da completare"], ["SPARE", r.spare == null ? "–" : r.spare, "0–10", r.fS || "da completare"]];
             const voce = (n, p) => `${n} ${p}`;
             const sez = [["Punteggi", tabella(["", "Punti", "Intervallo", "Complessità"], righe.map(a => [`<b>${a[0]}</b>`, `<b>${a[1]}</b>`, a[2], a[3]]))]];
-            if (r.renal != null) sez.push(["Come si arriva al RENAL", [`${voce("Raggio", r.R)} + ${voce("Esofitico", x.eso)} + ${voce("Vicinanza", x.vic)} + ${voce("Linee polari", x.polo)} = <b>${r.renal}</b>.${rif("oconnor")}`, lato && `<b>Lettera ${lato}</b>: ${{ a: "anteriore", p: "posteriore", x: "né anteriore né posteriore" }[lato]}. Non dà punti.`]]);
+            if (r.renal != null) sez.push(["Come si arriva al RENAL", [`${voce("Raggio", r.R)} + ${voce("Esofitico", x.eso)} + ${voce("Vicinanza", x.vic)} + ${voce("Linee polari", x.polo)} = <b>${r.renal}</b>.${rif("kutikov")}`, lato && `<b>Lettera ${lato}</b>: ${{ a: "anteriore", p: "posteriore", x: "né anteriore né posteriore" }[lato]}. Non dà punti.`]]);
             sez.push(["Cosa fare", breve ? [`<b>Vigile attesa</b>: aspettativa di vita ridotta e paziente molto fragile.${rif("eau:44")}`] : [
                 t.startsWith("T1") && !fragile && `<b>Nefrectomia parziale</b>, se fattibile. Nei T1 è la raccomandazione forte.${rif("eau:35")}`,
                 t.startsWith("T2") && !fragile && (unico ? `<b>Nefrectomia parziale se tecnicamente possibile</b>: rene unico o insufficienza renale.${rif("eau:35")}` : `<b>Nefrectomia radicale</b> laparoscopica o robotica.${rif("eau:40")}`),

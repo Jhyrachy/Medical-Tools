@@ -17,7 +17,7 @@ const FONTI_ANTIBIOGRAMMA = [
     ["brasile", "Truzzi JC, Figueiredo AA, Correia JAP, et al. Infection Prophylaxis in Urological Diagnostic and Surgical Procedures – A narrative review and Recommendations. Int Braz J Urol 2025;51(6):e20250333. doi:10.1590/S1677-5538.IBJU.2025.0333.", PMCA + "PMC12588627/", true],
     ["aua", "American Urological Association. Urologic Procedures and Antimicrobial Prophylaxis, 2019: testo e Tabella V, farmaci per procedura.", "https://www.auanet.org/guidelines-and-quality/quality-and-measurement/quality-improvement/clinical-consensus-statement-and-quality-improvement-issue-brief-(ccs-and-qiib)/urologic-procedures-and-antimicrobial-prophylaxis", true],
     ["protesi", "Bratosin F, Cut TG, Nara Y, et al. Systemic Perioperative Antimicrobial Prophylaxis for Penile Prosthesis Implantation: A Systematic Review. Antibiotics 2026;15(10):958. doi:10.3390/antibiotics15100958.", PMCA + "PMC13700889/", true],
-    ["idsa", "Granata G, Gentile I, Maraolo AE. IDSA 2026 Guidance on the Treatment of Gram-Negative Infections: What Is New and What Should Change at the Bedside? Infect Dis Rep 2026;18(6):127. doi:10.3390/idr18060127. Editoriale che riassume la guida IDSA 2026.", PMCA + "PMC13797673/", true],
+    ["idsa", "Tamma PD, Bonomo RA, Heil EL, Justo JA, Satlin MJ, Mathers AJ. Infectious Diseases Society of America 2026 Guidance on the Treatment of Antimicrobial-Resistant Gram-Negative Infections. Clin Infect Dis 2026. doi:10.1093/cid/ciag481.", "https://doi.org/10.1093/cid/ciag481", true],
     ["escmid", "Paul M, Carrara E, Retamar P, et al. European Society of Clinical Microbiology and Infectious Diseases (ESCMID) guidelines for the treatment of infections caused by multidrug-resistant Gram-negative bacilli. Clin Microbiol Infect 2022;28(4):521–547. doi:10.1016/j.cmi.2021.11.025.", "https://doi.org/10.1016/j.cmi.2021.11.025", true],
     ["sbi", "Zavascki AP, Chebabo A, Cunha CA, et al. Guideline for antimicrobial treatment of multidrug-resistant Gram-negative infections: practice recommendations of the Brazilian Society of Infectious Diseases. Braz J Infect Dis 2025;29(6):104589. doi:10.1016/j.bjid.2025.104589.", PMCA + "PMC12589972/", true],
     ["chinoloni", "Kherroubi L, Bacon J, Rahman KM. Navigating fluoroquinolone resistance in Gram-negative bacteria: a comprehensive evaluation. JAC Antimicrob Resist 2024;6(4):dlae127. doi:10.1093/jacamr/dlae127.", PMCA + "PMC11323783/", true],
@@ -94,6 +94,7 @@ const GERMI = {
 };
 
 //ESBL segnalato dal laboratorio, o probabile per la resistenza alle cefalosporine di terza generazione
+const AMPC_IDSA = ["ecloacae", "kaerogenes", "cfreundii"];
 const FORSE_ESBL = ["kpneumoniae", "koxytoca", "ecoli", "pmirabilis"];
 //Situazioni in cui l'EAU vuole una copertura larga: paziente grave o vie urinarie ostruite. Con batteri nel sangue si resta prudenti
 const critico = d => !!(d.grave || d.ostruzione || d.batteriemia);
@@ -270,20 +271,33 @@ function valutaFarmaco(id, esito, d, sede) {
     if (classe === "carbapenemico" && esbl && ["rene", "prostata", "epididimo"].includes(sede)) {
         const primo = critico(d) && id !== "ertapenem";
         livello = primo ? "si" : "alt"; prio = primo ? -2 : 0;
-        perche.push(primo ? ["ESBL con paziente grave, ostruzione o batteri nel sangue: è la prima scelta. Restringi la cura appena possibile.", "eau:30", "idsa"] : ["Con un germe ESBL è giustificato: decidilo con l'infettivologo.", "eau:28", "escmid"]);
-        if (id === "ertapenem" && d.grave) perche.push(["Non nello shock settico: lì meropenem o imipenem.", "escmid"]);
+        perche.push(primo ? ["ESBL con paziente grave, ostruzione o batteri nel sangue: è la prima scelta. Restringi la cura appena possibile.", "eau:30", "idsa:8"] : ["Con un germe ESBL è giustificato: decidilo con l'infettivologo.", "eau:28", "escmid"]);
+        if (id === "ertapenem" && d.grave) perche.push(["Paziente grave o albumina bassa: meglio meropenem o imipenem.", "idsa:8", "escmid"]);
     } else if (classe === "carbapenemico") perche.push(["Da tenere per i germi multiresistenti.", "eau:28"]);
-    if (esbl && !/^vescica/.test(sede) && (id === "amoxclav" || classe === "cefalosporina" && !["ceftazavi", "ceftolotazo"].includes(id))) { livello = "ris"; perche.push(id === "amoxclav" ? ["Germe ESBL: fuori dalla vescica l'ESCMID lo ammette solo se l'infezione non è grave, l'IDSA no. Senti l'infettivologo.", "escmid"] : id === "cefepime" ? ["Germe ESBL: fuori dalla vescica ESCMID e IDSA dicono di evitarlo, anche se «S».", "escmid"] : ["Germe ESBL: può risultare «S», ma mancano dati clinici che funzioni.", "sbi"]); }
+    if (esbl && !/^vescica/.test(sede) && (id === "amoxclav" || classe === "cefalosporina" && !["ceftazavi", "ceftolotazo"].includes(id))) { livello = "ris"; perche.push(id === "amoxclav" ? ["Germe ESBL: fuori dalla vescica l'ESCMID lo ammette solo se l'infezione non è grave, l'IDSA non lo elenca. Senti l'infettivologo.", "escmid", "idsa:7"] : id === "cefepime" ? ["Germe ESBL: fuori dalla vescica ESCMID e IDSA dicono di evitarlo, anche se «S».", "escmid", "idsa:10"] : ["Germe ESBL: può risultare «S», ma mancano dati clinici che funzioni.", "sbi"]); }
+    if (esbl && /^vescica/.test(sede)) {
+        if (id === "amoxclav") { livello = "ris"; perche.push(["Germe ESBL: l'IDSA lo sconsiglia anche nella cistite.", "idsa:6"]); }
+        else if (id === "fosfomicina" && livello !== "no") {
+            if (d.germe !== "ecoli") livello = "ris"; else if (livello === "si") livello = "alt";
+            perche.push(d.germe === "ecoli" ? ["Germe ESBL: per l'IDSA è un'alternativa. In uno studio una bustina ha funzionato meno di 5 giorni di nitrofurantoina (58% contro 70%).", "idsa:4/6"] : ["Germe ESBL diverso da E. coli: l'IDSA sconsiglia la bustina, perché molti hanno un gene che inattiva il farmaco.", "idsa:6"]);
+        } else if (id === "nitrofurantoina" || id === "pivmecillinam" || id === "cotrimoxazolo") perche.push(["Con un ESBL è tra le prime scelte IDSA per la cistite.", "idsa:4"]);
+    }
+    if (esbl && ["rene", "prostata"].includes(sede) && (classe === "chinolone" || id === "cotrimoxazolo")) perche.push(["Con un ESBL sensibile è tra le prime scelte IDSA per l'infezione urinaria complicata, prostatite compresa.", "idsa:2/7"]);
+    //AmpC inducibile: solo i germi a rischio moderato per l'IDSA
+    if (AMPC_IDSA.includes(d.germe) && ["rene", "prostata", "epididimo"].includes(sede)) {
+        if (["ceftriaxone", "ceftazidima", "cefpodoxima", "cefuroxima", "piptazo"].includes(id) && livello !== "no") { livello = "ris"; perche.push([id === "piptazo" || id === "ceftriaxone" || id === "ceftazidima" ? "Il germe può produrre AmpC: l'IDSA lo sconsiglia nelle infezioni invasive, anche se «S»." : "Il germe può produrre AmpC: stessa cautela che l'IDSA indica per il ceftriaxone.", "idsa:14"]); }
+        if (id === "cefepime" && !esbl) perche.push(["Il germe può produrre AmpC: se «S», è la cefalosporina che l'IDSA indica.", "idsa:13"]);
+    }
     const altroChinolone = { ciprofloxacina: "levofloxacina", levofloxacina: "ciprofloxacina" }[id];
     if (altroChinolone && d.esiti[altroChinolone] === "R") { livello = "ris"; perche.push([`Resiste a ${nomeDi(altroChinolone).toLowerCase()}: la resistenza è spesso comune a tutti i chinoloni.`, "chinoloni"]); }
     if (classe === "aminoglicoside" && ["rene", "prostata"].includes(sede)) perche.push(["Non studiato da solo nella pielonefrite: di solito si associa, e solo nei primi giorni.", "eau:28"]);
-    if (classe === "aminoglicoside" && esbl && !d.grave && ["rene", "prostata"].includes(sede)) perche.push(["Con un ESBL l'ESCMID lo ammette, senza shock settico.", "escmid"]);
+    if (classe === "aminoglicoside" && esbl && !d.grave && ["rene", "prostata"].includes(sede)) perche.push(["Con un ESBL è un'alternativa: l'ESCMID lo ammette senza shock settico, l'IDSA nell'infezione urinaria complicata.", "escmid", "idsa:7"]);
     if (["ceftazavi", "ceftolotazo", "colistina"].includes(id)) perche.push(["Farmaco di riserva: decidilo con l'infettivologo."]);
     if (id === "ampicillina" && /^vescica/.test(sede) && tipo !== "enterococco") perche.push(["L'EAU sconsiglia le aminopenicilline nella cistite.", "eau:20"]);
     if (id === "piptazo" && (d.esiti.ceftriaxone === "R" || esbl)) {
-        const possibile = esbl && !critico(d) && !/^vescica/.test(sede);
+        const possibile = esbl && !critico(d) && !AMPC_IDSA.includes(d.germe) && !/^vescica/.test(sede) && sede !== "epididimo";
         livello = livello === "no" ? "no" : possibile && livello !== "ris" ? "alt" : "ris";
-        perche.push(possibile ? ["Con un ESBL si può considerare se il paziente non è critico e non ha batteri nel sangue. Il test può dare «S» false: chiedi conferma al laboratorio.", "idsa", "sbi"] : esbl && critico(d) ? ["Con un ESBL e un'infezione grave si preferisce un carbapenemico.", "idsa", "escmid"] : ["Germe resistente alle cefalosporine di terza generazione: senti l'infettivologo.", "sbi"],
+        perche.push(possibile ? ["Con un ESBL si può considerare se il paziente non è critico e non ha batteri nel sangue. Il test può dare «S» false: chiedi conferma al laboratorio.", "idsa:9", "sbi"] : esbl && critico(d) ? ["Con un ESBL e un'infezione grave si preferisce un carbapenemico.", "idsa:8/9", "escmid"] : esbl && sede === "epididimo" ? ["Con un ESBL l'IDSA lo ammette solo nelle infezioni urinarie: l'epididimo non è tra quelle.", "idsa:2/9"] : ["Germe resistente alle cefalosporine di terza generazione: senti l'infettivologo.", "sbi"],
             ["Niente dose ridotta (ogni 8 ore in 30 minuti).", "dosi"]);
     }
 
@@ -320,9 +334,9 @@ function avvisiReferto(d) {
     const sospetti = Object.keys(e).filter(id => e[id] && e[id] !== "R" && naturale(d.germe, id));
     if (sospetti.length) a.push([`<b>Risultato improbabile</b>: ${g[0]} è resistente per natura a ${sospetti.map(nomeDi).join(", ")}. Potrebbe essere sbagliato il germe, il test o la lettura.`, "resistenze"]);
     if (d.esbl && tipo === "entero") a.push(["<b>Germe ESBL</b>: penicilline e cefalosporine possono funzionare poco anche se «S», soprattutto fuori dalla vescica.", "escmid", "sbi"], ["<b>Perché il laboratorio scrive comunque «S»</b>: EUCAST chiede di riferire il risultato com'è, anche con ESBL.", "tabelle"]);
-    else if (FORSE_ESBL.includes(d.germe) && e.ceftriaxone === "R") a.push(["<b>Possibile ESBL</b>: resiste alle cefalosporine di terza generazione. Non è una prova certa: chiedi conferma al laboratorio.", "idsa"]);
+    else if (FORSE_ESBL.includes(d.germe) && e.ceftriaxone === "R") a.push(["<b>Possibile ESBL</b>: resiste alle cefalosporine di terza generazione. Non è una prova certa: chiedi conferma al laboratorio.", "idsa:4"]);
     if (tipo === "entero" && ["meropenem", "imipenem", "ertapenem"].some(id => e[id] === "R")) a.push(["<b>Resistente a un carbapenemico</b>: avvisa il reparto per l'isolamento. Un carbapenemico può non funzionare anche se risulta «S» o «I».", "tabelle"]);
-    if (g && g[3]) a.push(["<b>Può produrre AmpC</b>: con un'infezione grave non fidarti delle cefalosporine di terza generazione, anche se «S».", "resistenze", "sbi"]);
+    if (g && g[3]) a.push(AMPC_IDSA.includes(d.germe) ? ["<b>Può produrre AmpC</b>: ceftriaxone, ceftazidima e piperacillina-tazobactam sono sconsigliati nelle infezioni invasive, anche se «S». Dopo ceftriaxone la resistenza compare in circa 1 caso su 5.", "idsa:12/14", "resistenze"] : ["<b>Può produrre AmpC</b>, ma per l'IDSA il rischio è più basso. Con un'infezione grave resta prudente con le cefalosporine di terza generazione.", "idsa:12", "sbi"]);
     if (d.germe === "saureus") a.push(["<b>S. aureus nelle urine può venire dal sangue</b>: fai le emocolture.", "eau:30"]);
     if (tipo === "stafilo" && e.oxacillina === "R") a.push(["<b>Stafilococco resistente alla meticillina</b>: nessun beta-lattamico tra quelli elencati va bene.", "tabelle"]);
     const strani = tipo === "enterococco" ? ["linezolid"].concat(d.germe === "efaecalis" ? ["ampicillina"] : []) : tipo === "stafilo" ? ["vancomicina", "linezolid"] : [];
@@ -410,7 +424,7 @@ function infettivologo(d, r) {
     const critica = critico(d) || !!d.ascesso;
     for (const c of ceppi) {
         const tipo = GERMI[c.germe][1], n = GERMI[c.germe][0], uno = Object.assign({}, d, c);
-        if (tipo !== "enterococco" && tipo !== "stafilo" && R(c, "meropenem", "imipenem", "ertapenem") && !(naturale(c.germe, "ertapenem") && !R(c, "meropenem", "imipenem"))) subito.push([`<b>${n} resistente a un carbapenemico</b>: servono farmaci di riserva.`, "idsa", "sbi"]);
+        if (tipo !== "enterococco" && tipo !== "stafilo" && R(c, "meropenem", "imipenem", "ertapenem") && !(naturale(c.germe, "ertapenem") && !R(c, "meropenem", "imipenem"))) subito.push([`<b>${n} resistente a un carbapenemico</b>: servono farmaci di riserva.`, "idsa:17", "sbi"]);
         if (tipo === "enterococco" && R(c, "vancomicina", "linezolid") && !naturale(c.germe, "vancomicina")) (attiva || critica ? subito : prima).push([`<b>${n} resistente a vancomicina o linezolid</b>: restano poche scelte.`]);
         if (tipo === "stafilo" && R(c, "oxacillina")) (attiva || critica ? subito : prima).push([`<b>${n} resistente alla meticillina</b>: scelta e livelli del farmaco.`, "eau:30"]);
         if (c.germe === "saureus") (attiva || critica ? subito : prima).push(["<b>S. aureus nelle urine</b>: può essere il segno di batteri nel sangue. Fai prima le emocolture.", "eau:30"]);
